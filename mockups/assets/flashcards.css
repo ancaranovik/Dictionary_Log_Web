@@ -1,0 +1,70 @@
+/* Flashcards */
+.fc-main { flex: 1; width: 100%; max-width: 640px; margin: 0 auto; padding: var(--s-6) var(--s-6) var(--s-12); display: flex; flex-direction: column; align-items: center; gap: var(--s-6); }
+.deck { position: relative; width: 100%; height: 420px; perspective: 1400px; }
+.card { position: absolute; inset: 0; cursor: pointer; touch-action: pan-y; transition: transform var(--dur-slow) var(--ease-out), opacity var(--dur-slow) var(--ease-out); }
+.card.under { pointer-events: none; }
+.card.under-1 { transform: translateY(14px) scale(0.955); opacity: 0.9; }
+.card.under-2 { transform: translateY(26px) scale(0.91); opacity: 0.6; }
+.card.under-1.rise { transform: none; opacity: 1; }
+.card.under-2.rise { transform: translateY(14px) scale(0.955); opacity: 0.9; }
+.card.dragging { transition: none; cursor: grabbing; }
+.card-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform var(--dur-flip) var(--ease-out); }
+.card.flipped .card-inner { transform: rotateY(180deg); }
+.card-face {
+  position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  display: flex; flex-direction: column; gap: var(--s-3);
+  padding: var(--s-6);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 4px 0 var(--line), 0 20px 40px -24px rgba(34, 48, 117, 0.35);
+}
+.card.under .card-face { box-shadow: 0 4px 0 var(--line); }
+.card-back { transform: rotateY(180deg); overflow-y: auto; }
+.card-top { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); }
+.card-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-2); text-align: center; }
+.card-term { font-size: clamp(2.25rem, 1.6rem + 2.5vw, 3.25rem); }
+.card-ipa { font-size: var(--fs-xl); }
+.card-say { align-self: center; }
+.card-back-term { font-weight: 700; color: var(--ink); font-size: var(--fs-lg); }
+.card-en { font-size: var(--fs-lg); color: var(--ink); line-height: 1.5; }
+.card-vn { color: var(--text); }
+.card-ex { margin-top: auto; padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--surface-soft); font-size: var(--fs-sm); display: flex; flex-direction: column; gap: 4px; }
+.card-ex mark { background: var(--lime-wash); color: var(--ink); font-weight: 700; padding: 0 3px; border-radius: 4px; }
+.card-ex-label { font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+.draft { font-size: 0.6875rem; font-weight: 700; color: #8A5A00; background: #FFF4D6; padding: 0 6px; border-radius: 4px; }
+.card-ex-vi { color: var(--text-muted); }
+.card[data-lean="good"] .card-face { border-color: #6CC93A; box-shadow: 0 4px 0 #6CC93A; }
+.card[data-lean="again"] .card-face { border-color: var(--rose); box-shadow: 0 4px 0 var(--rose); }
+
+.fc-hint { font-size: var(--fs-sm); color: var(--text-muted); }
+.rate { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-3); animation: enter var(--dur-slow) var(--ease-out) both; }
+.rate-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  min-height: 72px; padding: var(--s-3);
+  border: 2px solid var(--rc-line); border-radius: var(--r-lg);
+  background: var(--rc-wash); color: var(--ink);
+  box-shadow: 0 3px 0 var(--rc-line);
+  transition: transform var(--dur-instant) var(--ease-out), box-shadow var(--dur-instant);
+}
+.rate-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--rc-line); }
+.rate-btn kbd { margin-bottom: 2px; }
+.rate-btn strong { font-size: var(--fs-md); }
+.rate-btn span { font-size: var(--fs-xs); color: var(--text); }
+.rate-btn.again { --rc-wash: var(--rose-wash); --rc-line: #FBC4CF; }
+.rate-btn.again strong { color: var(--rose-ink); }
+.rate-btn.hard { --rc-wash: var(--sky-wash); --rc-line: #A9DBFF; }
+.rate-btn.hard strong { color: var(--sky-ink); }
+.rate-btn.good { --rc-wash: var(--lime-wash); --rc-line: #BDEB9E; }
+.rate-btn.good strong { color: var(--lime-ink); }
+
+@media (max-width: 760px) {
+  .fc-main { padding: var(--s-3) var(--s-4) var(--s-8); gap: var(--s-4); }
+  .deck { height: min(460px, 62vh); }
+  .card-face { padding: var(--s-5); }
+  .rate-btn kbd { display: none; }
+  .rate-btn { min-height: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-inner { transition: none; }
+}

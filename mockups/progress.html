@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Progress · Logistics Glossary (mockup)</title>
+  <link rel="icon" href="assets/art/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Big+Shoulders+Stencil:opsz,wght@10..72,600..800&family=Merriweather:opsz,wght@18..144,400..800&display=swap">
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/components.css">
+  <link rel="stylesheet" href="assets/motion.css">
+  <link rel="stylesheet" href="assets/pages.css">
+  <link rel="stylesheet" href="assets/progress.css">
+</head>
+<body data-page="progress">
+  <div class="app">
+    <aside class="sidebar" data-slot="sidebar"></aside>
+    <div class="content">
+      <header class="mobile-bar" data-slot="mobile-bar"></header>
+      <main class="main">
+        <div class="page-head">
+          <div>
+            <h1>Progress</h1>
+            <p class="muted">Mastery shows how well you remember each word. XP shows how much you've practised.</p>
+          </div>
+        </div>
+
+        <section class="yard-section" aria-labelledby="yard-title">
+          <div class="yard-copy">
+            <h2 id="yard-title">Your container yard</h2>
+            <p class="muted">Each container is one term. It fills up as you master the word.</p>
+            <ul class="yard-counts" id="counts"></ul>
+          </div>
+          <div class="yard" id="yard" role="list" aria-label="All 80 terms by mastery"></div>
+        </section>
+
+        <section class="activity" aria-labelledby="act-title">
+          <div class="section-head">
+            <h2 id="act-title">Activity</h2>
+            <dl class="act-stats">
+              <div><dt>Current streak</dt><dd><span class="stencil" data-streak></span> days</dd></div>
+              <div><dt>Best streak</dt><dd><span class="stencil" data-best></span> days</dd></div>
+              <div><dt>Total XP</dt><dd><span class="stencil" data-xp></span></dd></div>
+            </dl>
+          </div>
+          <div class="heat-wrap">
+            <div class="heat" id="heat" role="img" aria-label="Practice activity over the last 18 weeks"></div>
+          </div>
+          <div class="heat-legend" aria-hidden="true">Less <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More</div>
+        </section>
+
+        <div class="progress-grid">
+          <section aria-labelledby="topic-title">
+            <div class="section-head"><h2 id="topic-title">By topic</h2></div>
+            <table class="topic-table">
+              <thead><tr><th scope="col">Topic</th><th scope="col" class="num">Terms</th><th scope="col">Mastery</th><th scope="col" class="num">Mastered</th></tr></thead>
+              <tbody id="topic-rows"></tbody>
+            </table>
+          </section>
+
+          <section aria-labelledby="due-title">
+            <div class="section-head"><h2 id="due-title">Coming up</h2></div>
+            <div class="forecast" id="forecast" role="img" aria-label="Words due for review over the next 7 days"></div>
+            <div class="weak">
+              <p class="weak-head"><strong><span data-weak></span> weak words</strong><span class="muted">Wrong in the last 3 tries, or still below 40 points</span></p>
+              <ul class="weak-list" id="weak"></ul>
+              <a class="btn btn-block" href="quiz.html">Review weak words</a>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+  <nav class="bottom-nav" data-slot="bottom-nav" aria-label="Main"></nav>
+
+  <script src="assets/glossary.js"></script>
+  <script src="assets/shell.js"></script>
+  <script src="assets/motion.js"></script>
+  <script>
+    const { MOCK, G, statusChip, statusGlyph, STATUS_LABEL, topicName } = UI;
+    const $ = (id) => document.getElementById(id);
+    const set = (sel, v) => document.querySelectorAll(sel).forEach((el) => (el.textContent = v));
+    set("[data-streak]", MOCK.user.streak);
+    set("[data-best]", MOCK.user.bestStreak);
+    set("[data-xp]", MOCK.user.xpTotal.toLocaleString("en"));
+    set("[data-weak]", MOCK.weakCount);
+
+    const order = ["mastered", "familiar", "learning", "new"];
+    $("counts").innerHTML = order.map((s) => `<li class="status" data-s="${s}">${statusGlyph(s)}<span class="yc-label">${STATUS_LABEL[s]}</span><strong class="stencil">${MOCK.counts[s]}</strong></li>`).join("");
+
+    const rank = { mastered: 0, familiar: 1, learning: 2, new: 3 };
+    const sorted = [...G.terms].sort((a, b) => rank[MOCK.learner[a.id].status] - rank[MOCK.learner[b.id].status] || MOCK.learner[b.id].score - MOCK.learner[a.id].score);
+    $("yard").innerHTML = sorted.map((w) => {
+      const l = MOCK.learner[w.id];
+      return `<a class="box" role="listitem" data-s="${l.status}" href="dictionary.html?w=${w.id}" title="${w.term}: ${STATUS_LABEL[l.status]}, ${l.score}/100" aria-label="${w.term}, ${STATUS_LABEL[l.status]}"><span style="height:${Math.max(l.score, 0)}%"></span></a>`;
+    }).join("");
+
+    /* Activity heatmap: 18 weeks x 7 days, deterministic mock */
+    const cells = [];
+    for (let d = 0; d < 18 * 7; d++) {
+      const recent = d >= 18 * 7 - MOCK.user.streak;
+      const v = recent ? 2 + (d % 3) : ((d * 13) % 11 < 5 ? 0 : (d * 7) % 5);
+      cells.push(`<i class="l${Math.min(4, v)}"></i>`);
+    }
+    $("heat").innerHTML = cells.join("");
+
+    $("topic-rows").innerHTML = G.topics.map((t) => {
+      const words = G.terms.filter((w) => w.topic === t.id);
+      const c = { new: 0, learning: 0, familiar: 0, mastered: 0 };
+      words.forEach((w) => c[MOCK.learner[w.id].status]++);
+      const bar = order.map((s) => c[s] ? `<span class="m-${s}" style="flex:${c[s]}"></span>` : "").join("");
+      return `<tr><th scope="row"><span class="tag" data-topic="${t.id}">${t.name}</span></th><td class="num">${words.length}</td>
+        <td><div class="mbar" role="img" aria-label="${c.mastered} mastered, ${c.familiar} familiar, ${c.learning} learning, ${c.new} new">${bar}</div></td>
+        <td class="num"><strong>${Math.round((c.mastered / words.length) * 100)}%</strong></td></tr>`;
+    }).join("");
+
+    const days = ["Today", "Sat", "Sun", "Mon", "Tue", "Wed", "Thu"];
+    const due = [MOCK.dueCount, 6, 3, 9, 4, 2, 7];
+    const max = Math.max(...due);
+    $("forecast").innerHTML = due.map((n, i) => `<div class="fc${i === 0 ? " today" : ""}"><span class="fc-n">${n}</span><span class="fc-bar" style="height:${Math.round((n / max) * 100)}%"></span><span class="fc-d">${days[i]}</span></div>`).join("");
+
+    if (new URLSearchParams(location.search).get("preview") === "skeleton") {
+      $("yard").innerHTML = Array.from({ length: 80 }, () => '<span class="skel" style="aspect-ratio:1.25;border-radius:5px"></span>').join("");
+      $("counts").innerHTML = Array.from({ length: 4 }, () => '<li><span class="skel" style="width:70px;height:12px"></span><span class="skel" style="width:44px;height:34px;margin-top:8px"></span></li>').join("");
+      $("topic-rows").innerHTML = Array.from({ length: 6 }, () => '<tr><td colspan="4"><span class="skel" style="height:18px"></span></td></tr>').join("");
+    }
+    const weak = G.terms.filter((w) => MOCK.learner[w.id].weak).slice(0, 5);
+    $("weak").innerHTML = weak.map((w) => `<li><a href="dictionary.html?w=${w.id}"><strong>${w.term}</strong><span lang="vi">${w.vn}</span></a></li>`).join("");
+  </script>
+</body>
+</html>

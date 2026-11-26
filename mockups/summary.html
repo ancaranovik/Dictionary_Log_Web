@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Session summary · Logistics Glossary (mockup)</title>
+  <link rel="icon" href="assets/art/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Big+Shoulders+Stencil:opsz,wght@10..72,600..800&family=Merriweather:opsz,wght@18..144,400..800&display=swap">
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/components.css">
+  <link rel="stylesheet" href="assets/motion.css">
+  <link rel="stylesheet" href="assets/play.css">
+  <link rel="stylesheet" href="assets/summary.css">
+</head>
+<body class="play summary" data-page="summary">
+  <main class="sum">
+    <div class="sum-art" id="art" aria-hidden="true"></div>
+
+    <div class="sum-head enter" style="--i:2">
+      <p class="sum-kicker">Multiple Choice with Smart Mix, 10 words</p>
+      <h1 class="display sum-title">8 of 10 correct</h1>
+      <p class="sum-lede">Your words are on their way. Three moved up a level, and your streak is now <strong>8 days</strong>.</p>
+    </div>
+
+    <dl class="sum-stats enter" style="--i:4">
+      <div><dt>XP earned</dt><dd class="stencil" data-count="142" data-prefix="+">+0</dd></div>
+      <div><dt>Accuracy</dt><dd class="stencil" data-count="80" data-suffix="%">0%</dd></div>
+      <div><dt>Best combo</dt><dd class="stencil" data-count="5" data-prefix="×">×0</dd></div>
+      <div><dt>Streak</dt><dd class="stencil" data-count="8">0</dd></div>
+    </dl>
+
+    <section class="moved enter" style="--i:6" aria-labelledby="moved-title">
+      <h2 id="moved-title">Words that moved</h2>
+      <ul class="moved-list" id="moved"></ul>
+    </section>
+
+    <div class="sum-actions enter" style="--i:8">
+      <a class="btn btn-secondary btn-lg" href="quiz.html">Review 2 mistakes</a>
+      <a class="btn btn-lg" href="practice.html">Back to practice</a>
+    </div>
+  </main>
+
+  <script src="assets/glossary.js"></script>
+  <script src="assets/shell.js"></script>
+  <script src="assets/motion.js"></script>
+  <script>
+    const { byId, statusChip } = UI;
+    const MOVED = [
+      { id: "demurrage", from: "learning", to: "familiar", d: +8 },
+      { id: "jetsam", from: "familiar", to: "mastered", d: +15, note: "Typed correctly earlier, so it reached Mastered" },
+      { id: "backhaul", from: "learning", to: "familiar", d: +8 },
+      { id: "tare", from: "familiar", to: "familiar", d: +8 },
+      { id: "consignee", from: "learning", to: "learning", d: -8 },
+      { id: "detention", from: "familiar", to: "learning", d: -8 },
+    ];
+    document.getElementById("moved").innerHTML = MOVED.map((m) => {
+      const w = byId[m.id];
+      const same = m.from === m.to;
+      return `<li class="moved-row" style="--r:${MOVED.indexOf(m)}">
+        <span class="moved-term"><strong>${w.term}</strong><span lang="vi">${w.vn}</span></span>
+        <span class="moved-status">${same ? statusChip(m.to) : `${statusChip(m.from)}<span class="arrow" aria-label="to">→</span>${statusChip(m.to)}`}</span>
+        <span class="delta ${m.d > 0 ? "up" : "down"}">${m.d > 0 ? "+" : "−"}${Math.abs(m.d)}</span>
+      </li>`;
+    }).join("");
+
+    fetch("assets/art/ship-departure.svg").then((r) => r.text()).then((svg) => {
+      document.getElementById("art").innerHTML = svg;
+      requestAnimationFrame(() => document.body.classList.add("sail"));
+    });
+
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelectorAll("[data-count]").forEach((el) => {
+      const end = Number(el.dataset.count), pre = el.dataset.prefix || "", suf = el.dataset.suffix || "";
+      if (reduce) { el.textContent = pre + end + suf; return; }
+      const t0 = performance.now() + 450, dur = 900;
+      const tick = (t) => {
+        const k = Math.min(1, Math.max(0, (t - t0) / dur));
+        el.textContent = pre + Math.round(end * (1 - Math.pow(1 - k, 3))) + suf;
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>

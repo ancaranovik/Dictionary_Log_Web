@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sign in · Logistics Glossary (mockup)</title>
+  <link rel="icon" href="assets/art/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Big+Shoulders+Stencil:opsz,wght@10..72,600..800&family=Merriweather:opsz,wght@18..144,400..800&display=swap">
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/components.css">
+  <link rel="stylesheet" href="assets/motion.css">
+  <link rel="stylesheet" href="assets/account.css">
+</head>
+<body class="auth-page">
+  <div class="auth">
+    <section class="auth-brand" aria-hidden="true">
+      <a class="auth-logo" href="home.html" tabindex="-1"><img src="assets/art/favicon.svg" alt="" width="40" height="40"><span>LGX</span></a>
+      <img class="auth-art" src="assets/art/port-hero.svg" alt="">
+      <p class="display auth-quote">Learn the words that move the world's cargo.</p>
+      <p class="auth-sub">80 logistics terms with IPA, definitions, translations and games that remember what you know.</p>
+    </section>
+
+    <main class="auth-panel">
+      <div class="auth-card" id="card">
+        <div class="seg auth-tabs" role="tablist" aria-label="Account">
+          <button type="button" role="tab" aria-selected="true" aria-pressed="true" data-mode="signin" id="tab-signin">Sign in</button>
+          <button type="button" role="tab" aria-selected="false" aria-pressed="false" data-mode="signup" id="tab-signup">Create account</button>
+        </div>
+
+        <form class="auth-form" id="form" novalidate>
+          <h1 class="auth-title" id="title">Welcome back</h1>
+          <p class="muted" id="lede">Sign in to pick up where you left off, on any device.</p>
+
+          <div class="form-field" data-only="signup">
+            <label for="name">Name</label>
+            <input class="input" id="name" name="name" autocomplete="name" placeholder="An Nguyen">
+            <p class="field-error" id="name-error"></p>
+          </div>
+          <div class="form-field">
+            <label for="email">Email</label>
+            <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="you@school.edu.vn">
+            <p class="field-error" id="email-error"></p>
+          </div>
+          <div class="form-field" data-hide="forgot">
+            <div class="label-row"><label for="password">Password</label><button class="link-btn" type="button" data-only="signin" id="forgot">Forgot password?</button></div>
+            <div class="input-wrap">
+              <input class="input" id="password" name="password" type="password" autocomplete="current-password" placeholder="At least 8 characters">
+              <button class="reveal" type="button" id="reveal" aria-label="Show password" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+            <div class="strength" data-only="signup" aria-live="polite"><span class="strength-bar"><i></i><i></i><i></i></span><span id="strength-text">Use 8 or more characters</span></div>
+            <p class="field-error" id="password-error"></p>
+          </div>
+
+          <button class="btn btn-lg btn-block" type="submit" id="submit">Sign in</button>
+
+          <div class="or" data-hide="forgot"><span>or</span></div>
+          <button class="btn btn-secondary btn-lg btn-block" type="button" data-hide="forgot" id="google">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Continue with Google
+          </button>
+          <button class="link-btn back-link" type="button" data-only="forgot" id="back">Back to sign in</button>
+        </form>
+
+        <div class="sent" id="sent" hidden>
+          <span class="sent-icon" aria-hidden="true"><svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+          <h1 class="auth-title">Check your email</h1>
+          <p class="muted">We sent a link to <strong id="sent-email"></strong>. Open it on this device to continue.</p>
+          <button class="btn btn-secondary btn-block" type="button" id="sent-back">Back to sign in</button>
+        </div>
+      </div>
+      <p class="auth-foot">Just looking up a word? <a href="dictionary.html">Open the dictionary</a> without an account.</p>
+    </main>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let mode = new URLSearchParams(location.search).get("mode") || "signin";
+    const COPY = {
+      signin: { title: "Welcome back", lede: "Sign in to pick up where you left off, on any device.", submit: "Sign in" },
+      signup: { title: "Create your account", lede: "Your progress, streak and saved words sync across all your devices.", submit: "Create account" },
+      forgot: { title: "Reset your password", lede: "Enter your account email and we'll send you a reset link.", submit: "Send reset link" },
+    };
+
+    function setMode(m) {
+      mode = m;
+      const c = COPY[m];
+      $("title").textContent = c.title; $("lede").textContent = c.lede; $("submit").textContent = c.submit;
+      document.querySelectorAll("[data-only]").forEach((el) => (el.hidden = el.dataset.only !== m));
+      document.querySelectorAll("[data-hide]").forEach((el) => (el.hidden = el.dataset.hide === m));
+      document.querySelectorAll(".auth-tabs button").forEach((b) => { const on = b.dataset.mode === m; b.setAttribute("aria-selected", on); b.setAttribute("aria-pressed", on); });
+      $("password").autocomplete = m === "signup" ? "new-password" : "current-password";
+      $("form").hidden = false; $("sent").hidden = true;
+      document.querySelectorAll(".field-error").forEach((e) => (e.textContent = ""));
+      document.querySelectorAll(".input").forEach((e) => e.removeAttribute("aria-invalid"));
+      $("card").classList.remove("swap"); void $("card").offsetWidth; $("card").classList.add("swap");
+    }
+
+    function fail(id, msg) {
+      $(id + "-error").textContent = msg;
+      $(id).setAttribute("aria-invalid", "true");
+      $(id).setAttribute("aria-describedby", id + "-error");
+      return false;
+    }
+    function validate() {
+      let ok = true;
+      document.querySelectorAll(".field-error").forEach((e) => (e.textContent = ""));
+      document.querySelectorAll(".input").forEach((e) => e.removeAttribute("aria-invalid"));
+      if (mode === "signup" && !$("name").value.trim()) ok = fail("name", "Enter your name.");
+      const email = $("email").value.trim();
+      if (!email) ok = fail("email", "Enter your email.");
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ok = fail("email", "That email doesn't look right. Check for typos.");
+      if (mode !== "forgot") {
+        const pw = $("password").value;
+        if (!pw) ok = fail("password", "Enter your password.");
+        else if (mode === "signup" && pw.length < 8) ok = fail("password", "Use at least 8 characters.");
+      }
+      if (!ok) document.querySelector('[aria-invalid="true"]').focus();
+      return ok;
+    }
+
+    $("form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!validate()) return;
+      /* Mockup: no backend. The real app calls Supabase Auth here. */
+      if (mode === "forgot") { $("form").hidden = true; $("sent").hidden = false; $("sent-email").textContent = $("email").value.trim(); return; }
+      location.href = mode === "signup" ? "onboarding.html" : "home.html";
+    });
+    document.querySelectorAll(".auth-tabs button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+    $("forgot").onclick = () => setMode("forgot");
+    $("back").onclick = () => setMode("signin");
+    $("sent-back").onclick = () => setMode("signin");
+    $("google").onclick = () => (location.href = "onboarding.html");
+    $("reveal").onclick = () => {
+      const show = $("password").type === "password";
+      $("password").type = show ? "text" : "password";
+      $("reveal").setAttribute("aria-pressed", show);
+      $("reveal").setAttribute("aria-label", show ? "Hide password" : "Show password");
+    };
+    $("password").addEventListener("input", () => {
+      const pw = $("password").value;
+      const score = (pw.length >= 8) + (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) + (/\d|[^\w]/.test(pw));
+      document.querySelector(".strength").dataset.score = pw ? score : "";
+      $("strength-text").textContent = !pw ? "Use 8 or more characters" : ["Too short", "Weak", "Good", "Strong"][score];
+    });
+    document.querySelectorAll(".input").forEach((i) => i.addEventListener("input", () => { i.removeAttribute("aria-invalid"); const e = $(i.id + "-error"); if (e) e.textContent = ""; }));
+    setMode(mode);
+  </script>
+</body>
+</html>

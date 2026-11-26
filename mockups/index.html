@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mockups · Logistics Glossary</title>
+  <link rel="icon" href="assets/art/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Big+Shoulders+Stencil:opsz,wght@10..72,600..800&display=swap">
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/components.css">
+  <style>
+    body { height: 100vh; overflow: hidden; display: grid; grid-template-columns: 280px minmax(0, 1fr); }
+    .rail { background: var(--surface); border-right: 1px solid var(--line); padding: var(--s-6) var(--s-4); display: flex; flex-direction: column; gap: var(--s-6); overflow-y: auto; }
+    .rail h1 { font-size: var(--fs-lg); }
+    .rail p { font-size: var(--fs-sm); color: var(--text-muted); margin-top: 4px; }
+    .screens { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 2px; }
+    .screens button { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 1px; padding: 10px var(--s-3); border: 0; border-radius: var(--r-md); background: transparent; }
+    .screens button:hover { background: var(--surface-soft); }
+    .screens button[aria-pressed="true"] { background: var(--primary-wash); }
+    .screens strong { color: var(--ink); font-size: var(--fs-sm); }
+    .screens span { color: var(--text-muted); font-size: var(--fs-xs); }
+    .screens .sub { padding-left: var(--s-6); }
+    .rail-foot { margin-top: auto; font-size: var(--fs-xs); color: var(--text-muted); }
+    .stage { display: flex; flex-direction: column; min-width: 0; }
+    .stage-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-3) var(--s-5); }
+    .stage-bar a { font-size: var(--fs-sm); font-weight: 600; }
+    .viewport { flex: 1; position: relative; overflow: hidden; display: flex; justify-content: center; align-items: flex-start; padding: 0 var(--s-5) var(--s-5); }
+    .frame-wrap { transform-origin: top center; border-radius: 18px; overflow: hidden; box-shadow: var(--shadow-sheet); background: #fff; flex: none; }
+    .frame-wrap.mobile { border-radius: 36px; box-shadow: 0 0 0 10px var(--ink-deep), var(--shadow-sheet); margin-top: 10px; }
+    iframe { display: block; border: 0; }
+    @media (max-width: 760px) { body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .rail { max-height: 40vh; } }
+  </style>
+</head>
+<body>
+  <aside class="rail">
+    <div>
+      <h1>Logistics Glossary mockups</h1>
+      <p>Static, high-fidelity prototypes. Real glossary terms, mock XP, streak and mastery.</p>
+    </div>
+    <ul class="screens" id="screens"></ul>
+    <p class="rail-foot">Mockup only: no saved progress, no real scoring. Keyboard: 1–4 and Enter in Multiple Choice, / to search.</p>
+  </aside>
+  <section class="stage">
+    <div class="stage-bar">
+      <div class="seg" role="group" aria-label="Device">
+        <button type="button" aria-pressed="true" data-device="desktop">Desktop</button>
+        <button type="button" aria-pressed="false" data-device="tablet">Tablet</button>
+        <button type="button" aria-pressed="false" data-device="mobile">Mobile</button>
+      </div>
+      <a id="open" href="home.html" target="_blank" rel="noopener">Open full page</a>
+    </div>
+    <div class="viewport" id="viewport">
+      <div class="frame-wrap" id="wrap"><iframe id="frame" title="Mockup preview" src="home.html"></iframe></div>
+    </div>
+  </section>
+  <script>
+    const SCREENS = [
+      ["auth.html", "Sign in / Create account", "Email, Google, reset password"],
+      ["onboarding.html", "Onboarding", "Language, time zone, daily goal"],
+      ["home.html?preview=loading", "Loading screen", "Branded boot screen (held for review)", true],
+      ["home.html", "Home", "Animated port, due review"],
+      ["dictionary.html", "Dictionary", "Search, filters, examples"],
+      ["dictionary.html?preview=skeleton", "Dictionary", "Preview: loading skeleton", true],
+      ["practice.html", "Practice Hub", "Games and session setup"],
+      ["flashcards.html", "Flashcards", "Flip, rate, swipe on mobile"],
+      ["quiz.html", "Multiple Choice", "Play a full 5-question session"],
+      ["quiz.html?preview=correct", "Multiple Choice", "Preview: correct answer", true],
+      ["quiz.html?preview=wrong", "Multiple Choice", "Preview: wrong answer", true],
+      ["progress.html", "Learning Progress", "Container yard, activity, topics"],
+      ["progress.html?preview=skeleton", "Learning Progress", "Preview: loading skeleton", true],
+      ["summary.html", "Session Summary", "Ship leaves port"],
+      ["settings.html", "Settings", "Goal, languages, time zone, account"],
+    ];
+    const SIZES = { desktop: [1440, 900], tablet: [834, 1112], mobile: [390, 844] };
+    let device = "desktop", page = SCREENS[0][0];
+    const $ = (id) => document.getElementById(id);
+    $("screens").innerHTML = SCREENS.map(([href, name, note, sub], i) => `<li><button type="button" class="${sub ? "sub" : ""}" data-href="${href}" aria-pressed="${i === 0}"><strong>${sub ? note : name}</strong><span>${sub ? name + " (preview)" : note}</span></button></li>`).join("");
+    function fit() {
+      const [w, h] = SIZES[device];
+      const vp = $("viewport");
+      const availW = vp.clientWidth - 40, availH = vp.clientHeight - 24;
+      const k = Math.min(1, availW / w, availH / h);
+      $("frame").width = w; $("frame").height = h;
+      $("wrap").style.width = w + "px"; $("wrap").style.height = h + "px";
+      $("wrap").style.transform = `scale(${k})`;
+      $("wrap").className = "frame-wrap" + (device === "mobile" ? " mobile" : "");
+    }
+    function show(href) {
+      page = href;
+      $("frame").src = href;
+      $("open").href = href;
+      document.querySelectorAll(".screens button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.href === href));
+    }
+    $("screens").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) show(b.dataset.href); });
+    document.querySelectorAll("[data-device]").forEach((b) => b.addEventListener("click", () => {
+      device = b.dataset.device;
+      document.querySelectorAll("[data-device]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      fit();
+    }));
+    addEventListener("resize", fit);
+    fit();
+  </script>
+</body>
+</html>

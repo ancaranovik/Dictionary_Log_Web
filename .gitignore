@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.env.local
+.env.*.local
+playwright-report/
+test-results/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.superpowers/
+.claude/settings.local.json

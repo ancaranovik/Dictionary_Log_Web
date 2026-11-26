@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Get started · Logistics Glossary (mockup)</title>
+  <link rel="icon" href="assets/art/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Big+Shoulders+Stencil:opsz,wght@10..72,600..800&family=Merriweather:opsz,wght@18..144,400..800&display=swap">
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/components.css">
+  <link rel="stylesheet" href="assets/motion.css">
+  <link rel="stylesheet" href="assets/account.css">
+</head>
+<body class="onb-page">
+  <div class="onb">
+    <div class="onb-top">
+      <img src="assets/art/favicon.svg" alt="" width="36" height="36">
+      <ol class="onb-steps" id="steps" aria-label="Setup progress"><li><span></span></li><li><span></span></li><li><span></span></li></ol>
+      <span class="onb-count" id="count" aria-live="polite"></span>
+    </div>
+
+    <main class="onb-card">
+      <section class="onb-step" data-step="0" aria-labelledby="s0">
+        <h1 id="s0">Choose your languages</h1>
+        <p class="muted">Definitions stay in English. Pick the language for menus and the one you want translations in.</p>
+        <fieldset class="choice-group">
+          <legend>App language</legend>
+          <div class="lang-grid" role="radiogroup" aria-label="App language" data-group="ui"></div>
+        </fieldset>
+        <fieldset class="choice-group">
+          <legend>Translate terms into</legend>
+          <p class="field-help">More languages appear once a teacher has checked every translation.</p>
+          <div class="lang-grid" role="radiogroup" aria-label="Translation language" data-group="tr"></div>
+        </fieldset>
+      </section>
+
+      <section class="onb-step" data-step="1" aria-labelledby="s1" hidden>
+        <h1 id="s1">Confirm your time zone</h1>
+        <p class="muted">Your streak and daily goal reset at midnight in this time zone, whichever device you use.</p>
+        <div class="tz-now">
+          <span class="tz-clock" id="clock"></span>
+          <span class="tz-meta"><strong id="tz-name"></strong><span id="tz-date"></span><span class="detected" id="detected">Detected from your browser</span></span>
+        </div>
+        <div class="form-field">
+          <label for="tz">Time zone</label>
+          <select class="input" id="tz"></select>
+          <p class="field-help">You can change this later in Settings.</p>
+        </div>
+      </section>
+
+      <section class="onb-step" data-step="2" aria-labelledby="s2" hidden>
+        <h1 id="s2">Set a daily goal</h1>
+        <p class="muted">Earn this much XP each day to grow your streak. You can change it any time.</p>
+        <div class="goal-grid" role="radiogroup" aria-label="Daily goal" id="goals"></div>
+      </section>
+
+      <div class="onb-actions">
+        <button class="btn btn-ghost" type="button" id="prev">Back</button>
+        <button class="btn btn-lg" type="button" id="next">Continue</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const LANGS = [
+      ["en", "English", "English", true, true], ["vi", "Tiếng Việt", "Vietnamese", true, true],
+      ["zh", "中文", "Chinese", false, false], ["ja", "日本語", "Japanese", false, false],
+      ["ko", "한국어", "Korean", false, false], ["de", "Deutsch", "German", false, false],
+      ["fr", "Français", "French", false, false], ["es", "Español", "Spanish", false, false],
+    ];
+    const state = { step: 0, ui: navigator.language.startsWith("vi") ? "vi" : "en", tr: "vi", tz: Intl.DateTimeFormat().resolvedOptions().timeZone, goal: 60 };
+
+    function langChoices(group) {
+      const list = group === "ui" ? LANGS : LANGS.filter((l) => l[0] !== "en");
+      return list.map(([code, native, english, uiOk, trOk]) => {
+        const ok = group === "ui" ? uiOk : trOk;
+        const on = state[group] === code;
+        return `<button type="button" class="choice" role="radio" data-v="${code}" aria-checked="${on}" ${ok ? "" : 'aria-disabled="true"'} lang="${code}">
+          <strong>${native}</strong><span>${ok ? english : `<span class="soon">${english}, coming soon</span>`}</span></button>`;
+      }).join("");
+    }
+    function renderLangs() {
+      document.querySelectorAll("[data-group]").forEach((g) => (g.innerHTML = langChoices(g.dataset.group)));
+    }
+    document.querySelectorAll("[data-group]").forEach((g) => g.addEventListener("click", (e) => {
+      const b = e.target.closest(".choice");
+      if (!b || b.getAttribute("aria-disabled") === "true") return;
+      state[g.dataset.group] = b.dataset.v;
+      renderLangs();
+      g.querySelector(`[data-v="${b.dataset.v}"]`).focus();
+    }));
+
+    /* Time zone */
+    /* Browsers may report legacy IANA aliases (Edge: "Asia/Saigon"). Normalise to the canonical name. */
+    const TZ_ALIASES = { "Asia/Saigon": "Asia/Ho_Chi_Minh", "Asia/Calcutta": "Asia/Kolkata", "Asia/Katmandu": "Asia/Kathmandu", "Asia/Rangoon": "Asia/Yangon", "Europe/Kiev": "Europe/Kyiv", "America/Buenos_Aires": "America/Argentina/Buenos_Aires", "Pacific/Truk": "Pacific/Chuuk", "Atlantic/Faeroe": "Atlantic/Faroe", "Asia/Ulan_Bator": "Asia/Ulaanbaatar" };
+    const canonTz = (tz, list) => { const c = TZ_ALIASES[tz] || tz; if (list.includes(c)) return c; if (list.includes(tz)) return tz; const alias = Object.keys(TZ_ALIASES).find((k) => TZ_ALIASES[k] === c && list.includes(k)); if (alias) return alias; list.push(c); return c; };
+    const sameTz = (a, b) => (TZ_ALIASES[a] || a) === (TZ_ALIASES[b] || b);
+    const tzLabel = (z) => (TZ_ALIASES[z] || z).replace(/_/g, " ");
+    const zones = (Intl.supportedValuesOf ? Intl.supportedValuesOf("timeZone") : [state.tz]);
+    state.tz = canonTz(state.tz, zones);
+    if (!zones.includes(state.tz)) zones.push(state.tz);
+    const detected = state.tz;
+    const offset = (tz) => new Intl.DateTimeFormat("en", { timeZone: tz, timeZoneName: "shortOffset" }).formatToParts(new Date()).find((p) => p.type === "timeZoneName").value;
+    $("tz").innerHTML = zones.map((z) => `<option value="${z}">${tzLabel(z)} (${offset(z)})</option>`).join("");
+    $("tz").value = state.tz;
+    function tick() {
+      const now = new Date();
+      $("clock").textContent = new Intl.DateTimeFormat("en-GB", { timeZone: state.tz, hour: "2-digit", minute: "2-digit" }).format(now);
+      $("tz-name").textContent = `${tzLabel(state.tz)} (${offset(state.tz)})`;
+      $("tz-date").textContent = new Intl.DateTimeFormat("en-GB", { timeZone: state.tz, weekday: "long", day: "numeric", month: "long" }).format(now);
+      $("detected").hidden = state.tz !== detected;
+    }
+    $("tz").addEventListener("change", () => { state.tz = $("tz").value; tick(); });
+    setInterval(tick, 15000);
+
+    /* Goals */
+    const GOALS = [[30, "Casual", "About 5 min a day", 1], [60, "Regular", "About 10 min a day", 2], [120, "Serious", "About 20 min a day", 3], [200, "Intense", "About 30 min a day", 4]];
+    function renderGoals() {
+      $("goals").innerHTML = GOALS.map(([xp, name, note, lvl]) => `<button type="button" class="choice goal-choice" role="radio" data-v="${xp}" aria-checked="${state.goal === xp}">
+        <span class="goal-bars" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${i <= lvl ? "on" : ""}" style="height:${6 + i * 5}px"></i>`).join("")}</span>
+        <strong>${name}</strong><span class="stencil">${xp} XP</span><span>${note}</span></button>`).join("");
+    }
+    $("goals").addEventListener("click", (e) => { const b = e.target.closest(".choice"); if (!b) return; state.goal = Number(b.dataset.v); renderGoals(); $("goals").querySelector(`[data-v="${b.dataset.v}"]`).focus(); });
+
+    function show(step, dir) {
+      state.step = step;
+      document.querySelectorAll(".onb-step").forEach((s) => {
+        const on = Number(s.dataset.step) === step;
+        s.hidden = !on;
+        s.classList.remove("in-next", "in-prev");
+        if (on && dir) { void s.offsetWidth; s.classList.add(dir > 0 ? "in-next" : "in-prev"); }
+      });
+      document.querySelectorAll("#steps li").forEach((li, i) => { li.className = i < step ? "done" : i === step ? "now" : ""; });
+      $("count").textContent = `Step ${step + 1} of 3`;
+      $("prev").style.visibility = step === 0 ? "hidden" : "visible";
+      $("next").textContent = step === 2 ? "Start learning" : "Continue";
+      document.querySelector(`[data-step="${step}"] h1`).focus({ preventScroll: true });
+    }
+    document.querySelectorAll(".onb-step h1").forEach((h) => h.setAttribute("tabindex", "-1"));
+    $("next").onclick = () => (state.step === 2 ? (location.href = "home.html") : show(state.step + 1, 1));
+    $("prev").onclick = () => show(state.step - 1, -1);
+
+    renderLangs(); renderGoals(); tick(); show(0);
+  </script>
+</body>
+</html>

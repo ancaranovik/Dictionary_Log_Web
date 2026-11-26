@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Home · Logistics Glossary (mockup)</title>
+  <link rel="icon" href="assets/art/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Big+Shoulders+Stencil:opsz,wght@10..72,600..800&family=Merriweather:opsz,wght@18..144,400..800&display=swap">
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/components.css">
+  <link rel="stylesheet" href="assets/motion.css">
+  <link rel="stylesheet" href="assets/boot.css">
+  <link rel="stylesheet" href="assets/pages.css">
+</head>
+<body data-page="home">
+  <script src="assets/boot.js"></script>
+  <div class="app">
+    <aside class="sidebar" data-slot="sidebar"></aside>
+    <div class="content">
+      <header class="mobile-bar" data-slot="mobile-bar"></header>
+      <main class="main">
+        <div class="home-top">
+          <form class="field home-search" action="dictionary.html" role="search">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <label class="sr-only" for="q">Search terms</label>
+            <input id="q" name="q" type="search" placeholder="Search 80 terms, in English or Vietnamese" autocomplete="off">
+            <kbd>/</kbd>
+          </form>
+          <p class="eyebrow" id="today"></p>
+        </div>
+
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <h1 id="hero-title" class="display hero-title enter" style="--i:0"><span data-due></span> words are waiting at the dock</h1>
+            <p class="hero-lede enter" style="--i:1">They're due for review today. A short Smart Mix keeps your <span data-streak></span>-day streak going and moves weak words up.</p>
+            <div class="hero-actions enter" style="--i:2">
+              <a class="btn btn-lg" href="quiz.html">Start review</a>
+              <a class="btn btn-secondary btn-lg" href="practice.html">Choose a game</a>
+            </div>
+            <dl class="hero-stats enter" style="--i:3">
+              <div><dt>Day streak</dt><dd class="stencil" data-streak></dd></div>
+              <div><dt>XP today</dt><dd class="stencil" data-xp-today></dd></div>
+              <div><dt>Mastered</dt><dd><span class="stencil" data-mastered></span><span class="of">/ 80</span></dd></div>
+            </dl>
+          </div>
+          <div class="hero-art enter" style="--i:1">
+            <img src="assets/art/port-hero.svg" alt="" width="620" height="520">
+          </div>
+        </section>
+
+        <div class="home-grid">
+          <section aria-labelledby="topics-title">
+            <div class="section-head">
+              <h2 id="topics-title">Topics</h2>
+              <div class="legend" id="legend"></div>
+            </div>
+            <ul class="topic-list" id="topics"></ul>
+          </section>
+
+          <section class="missed" aria-labelledby="missed-title">
+            <div class="section-head">
+              <h2 id="missed-title">Recently missed</h2>
+            </div>
+            <ul class="missed-list" id="missed"></ul>
+            <a class="btn btn-secondary btn-block" href="quiz.html">Review weak words</a>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+  <nav class="bottom-nav" data-slot="bottom-nav" aria-label="Main"></nav>
+
+  <script src="assets/glossary.js"></script>
+  <script src="assets/shell.js"></script>
+  <script src="assets/motion.js"></script>
+  <script>
+    const { MOCK, G, statusChip, statusGlyph, byId, pairOf, icon } = UI;
+    document.querySelectorAll("[data-due]").forEach((el) => (el.textContent = MOCK.dueCount));
+    document.querySelectorAll("[data-streak]").forEach((el) => (el.textContent = MOCK.user.streak));
+    document.querySelectorAll("[data-xp-today]").forEach((el) => (el.textContent = MOCK.user.xpToday));
+    document.querySelectorAll("[data-mastered]").forEach((el) => (el.textContent = MOCK.counts.mastered));
+    document.getElementById("today").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+
+    const order = ["mastered", "familiar", "learning", "new"];
+    document.getElementById("legend").innerHTML = order.map((s) => statusChip(s)).join("");
+
+    document.getElementById("topics").innerHTML = G.topics.map((t) => {
+      const words = G.terms.filter((w) => w.topic === t.id);
+      const c = { new: 0, learning: 0, familiar: 0, mastered: 0 };
+      words.forEach((w) => c[MOCK.learner[w.id].status]++);
+      const bar = order.map((s) => c[s] ? `<span class="m-${s}" style="flex:${c[s]}" title="${c[s]} ${s}"></span>` : "").join("");
+      const pct = Math.round((c.mastered / words.length) * 100);
+      return `<li class="topic-row" style="--tc: var(--t-${t.id})">
+        <span class="topic-swatch" aria-hidden="true"></span>
+        <div class="topic-name"><strong>${t.name}</strong><span class="muted">${words.length} terms</span></div>
+        <div class="mbar topic-bar" role="img" aria-label="${c.mastered} mastered, ${c.familiar} familiar, ${c.learning} learning, ${c.new} new">${bar}</div>
+        <span class="topic-pct"><strong>${pct}%</strong> mastered</span>
+        <a class="btn btn-ghost topic-go" href="practice.html?topic=${t.id}" aria-label="Practise ${t.name}">Practise</a>
+      </li>`;
+    }).join("");
+
+    const missed = ["demurrage", "consignee", "detention"].map((id) => byId[id]);
+    document.getElementById("missed").innerHTML = missed.map((w) => {
+      const other = (pairOf[w.id] || [])[0];
+      return `<li>
+        <a class="missed-item" href="dictionary.html?w=${w.id}">
+          <span class="missed-term"><strong>${w.term}</strong> <span class="ipa">${w.ipa}</span></span>
+          <span class="missed-vn">${w.vn}</span>
+          ${other ? `<span class="missed-pair">${icon("alert", "icon-sm")} Mixed up with ${byId[other].term}</span>` : ""}
+        </a></li>`;
+    }).join("");
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && document.activeElement.tagName !== "INPUT") { e.preventDefault(); document.getElementById("q").focus(); }
+    });
+  </script>
+</body>
+</html>

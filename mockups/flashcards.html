@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Flashcards · Logistics Glossary (mockup)</title>
+  <link rel="icon" href="assets/art/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Big+Shoulders+Stencil:opsz,wght@10..72,600..800&family=Merriweather:opsz,wght@18..144,400..800&display=swap">
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/components.css">
+  <link rel="stylesheet" href="assets/motion.css">
+  <link rel="stylesheet" href="assets/play.css">
+  <link rel="stylesheet" href="assets/flashcards.css">
+</head>
+<body class="play">
+  <header class="play-bar">
+    <a class="icon-btn" href="practice.html" aria-label="Quit session"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+    <div class="play-progress" role="progressbar" aria-label="Session progress" aria-valuemin="0" id="progress"></div>
+    <div class="play-stats"><span class="stat-inline xp-live"><svg class="icon bolt" aria-hidden="true" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><strong id="xp">230</strong></span></div>
+  </header>
+
+  <main class="fc-main">
+    <div class="deck" id="deck"></div>
+    <p class="fc-hint" id="hint">Tap the card or press <kbd>Space</kbd> to flip</p>
+    <div class="rate" id="rate" role="group" aria-label="How well did you know it?" hidden>
+      <button type="button" class="rate-btn again" data-r="again"><kbd>1</kbd><strong>Again</strong><span>Show it again soon</span></button>
+      <button type="button" class="rate-btn hard" data-r="hard"><kbd>2</kbd><strong>Hard</strong><span>Got it, slowly</span></button>
+      <button type="button" class="rate-btn good" data-r="good"><kbd>3</kbd><strong>Got it</strong><span>Knew it well</span></button>
+    </div>
+  </main>
+
+  <script src="assets/glossary.js"></script>
+  <script src="assets/examples.js"></script>
+  <script src="assets/shell.js"></script>
+  <script src="assets/motion.js"></script>
+  <script>
+    const { byId, icon, speak, topicName } = UI;
+    const $ = (id) => document.getElementById(id);
+    const DECK = ["demurrage", "detention", "tare", "backhaul", "berth", "consignee"];
+    const s = { i: 0, flipped: false, xp: 230, busy: false };
+
+    function highlight(sentence, term) {
+      const re = new RegExp(`\\b(${term}s?)\\b`, "i");
+      return sentence.replace(re, "<mark>$1</mark>");
+    }
+
+    function cardHTML(id, extra = "") {
+      const w = byId[id];
+      const ex = (window.EXAMPLES[id] || [])[0];
+      return `<div class="card ${extra}" data-id="${id}">
+        <div class="card-inner">
+          <div class="card-face card-front">
+            <div class="card-top"><span class="code-plate">${w.code}</span><span class="tag" data-topic="${w.topic}">${topicName[w.topic]}</span></div>
+            <div class="card-center">
+              <h1 class="display card-term">${w.term}</h1>
+              <span class="ipa card-ipa">${w.ipa}</span>
+            </div>
+            <button class="icon-btn card-say" type="button" aria-label="Play pronunciation of ${w.term}">${icon("volume")}</button>
+          </div>
+          <div class="card-face card-back" aria-hidden="true">
+            <div class="card-top"><span class="card-back-term">${w.term}</span><span class="ipa">${w.ipa}</span></div>
+            <p class="card-en">${w.en}</p>
+            <p class="card-vn" lang="vi">${w.vn}</p>
+            ${ex ? `<div class="card-ex"><p class="card-ex-label">Example <span class="draft">Draft</span></p><p>${highlight(ex.en, w.term)}</p><p class="card-ex-vi" lang="vi">${ex.vi}</p></div>` : ""}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function render() {
+      const ids = DECK.slice(s.i, s.i + 3);
+      $("deck").innerHTML = ids.map((id, k) => cardHTML(id, k === 0 ? "top" : `under under-${k}`)).reverse().join("");
+      const top = $("deck").querySelector(".card.top");
+      top.setAttribute("tabindex", "0");
+      top.setAttribute("role", "button");
+      top.setAttribute("aria-label", `Flashcard: ${byId[ids[0]].term}. Press to flip.`);
+      top.addEventListener("click", (e) => { if (!e.target.closest(".card-say") && !drag.moved) flip(); });
+      top.querySelector(".card-say").onclick = () => speak(byId[ids[0]].term);
+      attachDrag(top);
+      s.flipped = false;
+      $("rate").hidden = true; $("hint").hidden = false;
+      $("progress").innerHTML = DECK.map((_, k) => `<span class="${k < s.i ? "done ok" : k === s.i ? "now" : ""}"></span>`).join("");
+    }
+
+    function flip() {
+      const top = $("deck").querySelector(".card.top");
+      if (!top || s.busy) return;
+      s.flipped = !s.flipped;
+      top.classList.toggle("flipped", s.flipped);
+      top.querySelector(".card-back").setAttribute("aria-hidden", !s.flipped);
+      top.querySelector(".card-front").setAttribute("aria-hidden", s.flipped);
+      if (s.flipped) { $("rate").hidden = false; $("hint").hidden = true; }
+    }
+
+    function rate(r) {
+      if (!s.flipped || s.busy) return;
+      s.busy = true;
+      const top = $("deck").querySelector(".card.top");
+      const dir = r === "good" ? 1 : r === "again" ? -1 : 0;
+      const btn = document.querySelector(`.rate-btn[data-r="${r}"]`);
+      Motion.flyTo(btn, $("xp"), "+5").then(() => { s.xp += 5; Motion.countUp($("xp"), s.xp, { duration: 300 }); Motion.pulse($("xp").parentElement); });
+      const out = Motion.reduce() ? { duration: 1 } : { duration: 420, easing: "cubic-bezier(0.55, 0, 1, 0.45)" };
+      const tx = dir === 0 ? "translate(0, -120%) rotateY(180deg) scale(0.9)" : `translate(${dir * 130}%, -6%) rotate(${dir * 14}deg) rotateY(180deg)`;
+      top.querySelector(".card-inner").style.transition = "none";
+      top.animate([{ transform: "translate(0,0)", opacity: 1 }, { transform: tx.replace(" rotateY(180deg)", ""), opacity: 0 }], out).finished.then(() => {
+        s.i += 1; s.busy = false;
+        if (s.i >= DECK.length) { location.href = "summary.html"; return; }
+        render();
+      });
+      document.querySelectorAll(".card.under").forEach((c) => c.classList.add("rise"));
+    }
+
+    /* Swipe on touch: right = Got it, left = Again (only after flipping) */
+    const drag = { x0: 0, dx: 0, on: false, moved: false };
+    function attachDrag(card) {
+      card.addEventListener("pointerdown", (e) => { if (!s.flipped || e.target.closest(".card-say")) return; drag.on = true; drag.moved = false; drag.x0 = e.clientX; drag.dx = 0; card.setPointerCapture(e.pointerId); card.classList.add("dragging"); });
+      card.addEventListener("pointermove", (e) => {
+        if (!drag.on) return;
+        drag.dx = e.clientX - drag.x0;
+        if (Math.abs(drag.dx) > 6) drag.moved = true;
+        card.style.transform = `translateX(${drag.dx}px) rotate(${drag.dx / 22}deg)`;
+        card.dataset.lean = drag.dx > 40 ? "good" : drag.dx < -40 ? "again" : "";
+      });
+      const end = () => {
+        if (!drag.on) return;
+        drag.on = false; card.classList.remove("dragging");
+        const r = drag.dx > 90 ? "good" : drag.dx < -90 ? "again" : null;
+        card.dataset.lean = "";
+        if (r) { card.style.transform = ""; rate(r); }
+        else card.style.transform = "";
+        setTimeout(() => (drag.moved = false), 0);
+      };
+      card.addEventListener("pointerup", end);
+      card.addEventListener("pointercancel", end);
+    }
+
+    $("rate").addEventListener("click", (e) => { const b = e.target.closest(".rate-btn"); if (b) rate(b.dataset.r); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === " " || e.key === "Enter") { if (document.activeElement.closest(".rate")) return; e.preventDefault(); flip(); }
+      if (s.flipped && ["1", "2", "3"].includes(e.key)) rate(["again", "hard", "good"][Number(e.key) - 1]);
+    });
+    render();
+  </script>
+</body>
+</html>

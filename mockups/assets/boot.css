@@ -1,0 +1,32 @@
+/* Branded loading screen.
+   It fades in only after 300 ms, so a fast load never flashes it (no artificial delay).
+   The app removes it as soon as fonts, content and the user's session are ready. */
+.boot {
+  position: fixed; inset: 0; z-index: 100;
+  display: grid; place-items: center;
+  background: var(--bg);
+  opacity: 0;
+  animation: boot-in var(--dur-slow) var(--ease-out) 300ms forwards;
+}
+.boot.done { animation: boot-out var(--dur) var(--ease-in) forwards; }
+@keyframes boot-in { to { opacity: 1; } }
+@keyframes boot-out { from { opacity: 1; } to { opacity: 0; visibility: hidden; } }
+.boot-inner { display: flex; flex-direction: column; align-items: center; gap: var(--s-4); }
+.boot-art { width: 180px; height: 170px; }
+.boot-word { font-family: var(--font-stencil); font-weight: 800; font-size: 2.25rem; letter-spacing: 0.08em; color: var(--ink-deep); line-height: 1; }
+.boot-status { font-size: var(--fs-sm); color: var(--text-muted); font-weight: 500; min-height: 1.5em; }
+.boot-lane { width: 140px; height: 4px; border-radius: 2px; background: var(--surface-sunk); overflow: hidden; }
+.boot-lane span { display: block; width: 40%; height: 100%; border-radius: 2px; background: var(--primary-soft); animation: lane 1.3s var(--ease-in-out) infinite; }
+@keyframes lane { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
+
+/* Crane hoist loop */
+.boot-box { animation: hoist 2.4s var(--ease-in-out) infinite; }
+.boot-cable { transform-box: fill-box; transform-origin: 50% 0; animation: cable 2.4s var(--ease-in-out) infinite; }
+.boot-shadow { transform-box: fill-box; transform-origin: center; animation: shadow 2.4s var(--ease-in-out) infinite; }
+@keyframes hoist { 0%, 100% { transform: translateY(0); } 45%, 55% { transform: translateY(-34px); } }
+@keyframes cable { 0%, 100% { transform: scaleY(1); } 45%, 55% { transform: scaleY(0.32); } }
+@keyframes shadow { 0%, 100% { transform: scale(1); opacity: 0.5; } 45%, 55% { transform: scale(0.65); opacity: 0.25; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .boot-box, .boot-cable, .boot-shadow, .boot-lane span { animation: none; }
+}

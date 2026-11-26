@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Multiple Choice · Logistics Glossary (mockup)</title>
+  <link rel="icon" href="assets/art/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Big+Shoulders+Stencil:opsz,wght@10..72,600..800&family=Merriweather:opsz,wght@18..144,400..800&display=swap">
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/components.css">
+  <link rel="stylesheet" href="assets/motion.css">
+  <link rel="stylesheet" href="assets/play.css">
+</head>
+<body class="play" data-page="quiz">
+  <header class="play-bar">
+    <a class="icon-btn" href="practice.html" aria-label="Quit session"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+    <div class="play-progress" role="progressbar" aria-label="Session progress" aria-valuemin="0" aria-valuemax="5" id="progress"></div>
+    <div class="play-stats">
+      <span class="combo" id="combo" aria-live="polite"></span>
+      <span class="stat-inline xp-live"><svg class="icon bolt" aria-hidden="true" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><strong id="xp">0</strong></span>
+    </div>
+  </header>
+
+  <main class="play-main">
+    <div class="q" id="q">
+      <p class="q-type" id="q-type"></p>
+      <div class="q-prompt" id="q-prompt"></div>
+      <div class="options" id="options" role="radiogroup" aria-labelledby="q-type"></div>
+      <p class="q-error" id="q-error" role="alert"></p>
+    </div>
+  </main>
+
+  <footer class="play-foot" id="foot" data-state="idle">
+    <div class="foot-inner">
+      <div class="feedback" id="feedback" aria-live="assertive"></div>
+      <div class="foot-actions">
+        <button class="btn btn-ghost foot-skip" type="button" id="skip">Skip</button>
+        <button class="btn btn-lg foot-main" type="button" id="main-btn">Check</button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/glossary.js"></script>
+  <script src="assets/shell.js"></script>
+  <script src="assets/motion.js"></script>
+  <script>
+    const { byId, icon, speak } = UI;
+    const $ = (id) => document.getElementById(id);
+
+    const QUESTIONS = [
+      { type: "def-term", word: "demurrage", options: ["detention", "demurrage", "dunnage", "drayage"] },
+      { type: "term-vn", word: "consignee", options: ["consignor", "consignment", "consignee", "carrier"] },
+      { type: "term-def", word: "jetsam", options: ["jetsam", "flotsam", "lighterage", "dunnage"] },
+      { type: "def-term", word: "tare", options: ["payload", "gaylord", "freight", "tare"] },
+      { type: "term-vn", word: "backhaul", options: ["deadhead", "backhaul", "linehaul", "bobtail"] },
+    ];
+    const TYPE_LABEL = {
+      "def-term": "Choose the term for this definition",
+      "term-vn": "Choose the Vietnamese meaning",
+      "term-def": "Choose the English definition",
+    };
+
+    const s = { i: 0, picked: null, answered: false, xp: 230, combo: 2, results: [] };
+
+    function optionText(type, id) {
+      const w = byId[id];
+      if (type === "def-term") return `<span class="opt-term">${w.term}</span>`;
+      if (type === "term-vn") return `<span lang="vi">${w.vn}</span>`;
+      return `<span>${w.en}</span>`;
+    }
+
+    function render() {
+      const q = QUESTIONS[s.i];
+      const w = byId[q.word];
+      $("q-type").textContent = TYPE_LABEL[q.type];
+      $("q-prompt").innerHTML = q.type === "def-term"
+        ? `<p class="prompt-def">${w.en}</p>`
+        : `<div class="prompt-term"><h1 class="display">${w.term}</h1><span class="ipa">${w.ipa}</span><button class="icon-btn" type="button" id="say" aria-label="Play pronunciation">${icon("volume")}</button></div>`;
+      if ($("say")) $("say").onclick = () => speak(w.term);
+      $("options").dataset.long = q.type === "term-def";
+      $("options").innerHTML = q.options.map((id, k) => `
+        <button class="opt" type="button" role="radio" aria-checked="false" data-id="${id}">
+          <kbd>${k + 1}</kbd>${optionText(q.type, id)}<span class="opt-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${id === QUESTIONS[s.i].word ? 'M6 12l4 4 8-8' : 'M7 7l10 10M17 7L7 17'}"/></svg></span>
+        </button>`).join("");
+      $("progress").innerHTML = QUESTIONS.map((_, k) => `<span class="${k < s.i ? (s.results[k] ? "done ok" : "done bad") : k === s.i ? "now" : ""}"></span>`).join("");
+      $("progress").setAttribute("aria-valuenow", s.i);
+      $("xp").textContent = s.xp;
+      $("xp").dataset.value = s.xp;
+      renderCombo();
+      setFoot("idle");
+      $("q-error").textContent = "";
+    }
+
+    function renderCombo(bump) {
+      $("combo").innerHTML = s.combo >= 2 ? `${icon("flame", "icon-sm")}<span>Combo ×${s.combo}</span>` : "";
+      $("combo").classList.toggle("on", s.combo >= 2);
+      if (bump) { $("combo").classList.remove("bump"); void $("combo").offsetWidth; $("combo").classList.add("bump"); }
+    }
+
+    function pick(id) {
+      if (s.answered) return;
+      s.picked = id;
+      $("q-error").textContent = "";
+      document.querySelectorAll(".opt").forEach((o) => o.setAttribute("aria-checked", o.dataset.id === id));
+    }
+
+    function check() {
+      if (!s.picked) { $("q-error").textContent = "Pick an answer first."; return; }
+      const q = QUESTIONS[s.i];
+      const ok = s.picked === q.word;
+      s.answered = true;
+      s.results[s.i] = ok;
+      document.querySelectorAll(".opt").forEach((o) => {
+        o.disabled = true;
+        if (o.dataset.id === q.word) o.classList.add("is-correct");
+        else if (o.dataset.id === s.picked) o.classList.add("is-wrong");
+        else o.classList.add("is-dim");
+      });
+      if (ok) {
+        s.combo += 1;
+        const bonus = Math.min(10, (s.combo - 1) * 2);
+        s.xp += 10 + bonus;
+        renderCombo(true);
+        showFeedback(true, bonus);
+        const target = document.querySelector(".opt.is-correct");
+        Motion.flyTo(target, $("xp"), `+${10 + bonus}`).then(() => { Motion.countUp($("xp"), s.xp, { duration: 450 }); Motion.pulse($("xp").parentElement); });
+        if (s.combo >= 3) setTimeout(() => Motion.burst($("combo")), 120);
+      } else {
+        s.combo = 0;
+        renderCombo();
+        showFeedback(false);
+      }
+    }
+
+    function showFeedback(ok, bonus) {
+      const q = QUESTIONS[s.i];
+      const w = byId[q.word];
+      const picked = byId[s.picked];
+      $("feedback").innerHTML = ok
+        ? `<span class="fb-badge">${icon("check")}</span>
+           <div class="fb-text">
+             <p class="fb-title">Correct</p>
+             <p class="fb-line"><strong>${w.term}</strong> <span class="ipa">${w.ipa}</span></p>
+             <p class="fb-line" lang="vi">${w.vn}</p>
+           </div>
+           <p class="fb-xp">+${10 + bonus} XP${bonus ? `<span>combo bonus +${bonus}</span>` : ""}</p>`
+        : `<span class="fb-badge">${icon("x")}</span>
+           <div class="fb-text">
+             <p class="fb-title">Not quite. The answer is ${w.term}</p>
+             <p class="fb-line"><span class="ipa">${w.ipa}</span> <span lang="vi">${w.vn}</span></p>
+             <p class="fb-line fb-vs">You picked <strong>${picked.term}</strong>: <span lang="vi">${picked.vn}</span></p>
+           </div>`;
+      setFoot(ok ? "correct" : "wrong");
+    }
+
+    function setFoot(state) {
+      $("foot").dataset.state = state;
+      $("main-btn").textContent = state === "idle" ? "Check" : s.i === QUESTIONS.length - 1 ? "See results" : "Continue";
+      $("skip").hidden = state !== "idle";
+      if (state === "idle") $("feedback").innerHTML = "";
+    }
+
+    function next() {
+      if (s.i === QUESTIONS.length - 1) { location.href = "summary.html"; return; }
+      s.i += 1; s.picked = null; s.answered = false;
+      render();
+    }
+
+    $("options").addEventListener("click", (e) => { const o = e.target.closest(".opt"); if (o) pick(o.dataset.id); });
+    $("main-btn").addEventListener("click", () => (s.answered ? next() : check()));
+    $("skip").addEventListener("click", () => { s.results[s.i] = false; s.combo = 0; next(); });
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT") return;
+      const n = Number(e.key);
+      if (n >= 1 && n <= 4 && !s.answered) pick(QUESTIONS[s.i].options[n - 1]);
+      if (e.key === "Enter" && document.activeElement.tagName !== "A") { e.preventDefault(); $("main-btn").click(); }
+    });
+
+    /* Preview mode (design review only): ?preview=correct|wrong shows that state once.
+       It never appears in normal play and is excluded from production builds. */
+    const preview = new URLSearchParams(location.search).get("preview");
+    render();
+    if (preview === "correct" || preview === "wrong") {
+      pick(preview === "correct" ? "demurrage" : "detention");
+      check();
+      document.body.insertAdjacentHTML("beforeend", '<p class="preview-tag">Preview: ' + preview + ' answer</p>');
+    }
+  </script>
+</body>
+</html>
