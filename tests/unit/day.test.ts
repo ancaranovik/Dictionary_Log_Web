@@ -53,3 +53,26 @@ describe("emptyState", () => {
     });
   });
 });
+
+describe("localDay around DST and invalid zones", () => {
+  const ny = "America/New_York";
+  it("uses EDT (UTC-4) before the fall-back instant on 2026-11-01", () => {
+    // DST ends at 06:00Z, so 04:30Z is 00:30 EDT on Nov 1 (not Oct 31).
+    expect(localDay(Date.parse("2026-11-01T04:30:00Z"), ny)).toBe("2026-11-01");
+    expect(localDay(Date.parse("2026-11-01T03:59:00Z"), ny)).toBe("2026-10-31");
+    expect(localDay(Date.parse("2026-11-01T04:00:00Z"), ny)).toBe("2026-11-01");
+  });
+  it("rolls over at 05:00Z after fall-back (UTC-5)", () => {
+    expect(localDay(Date.parse("2026-11-02T04:59:00Z"), ny)).toBe("2026-11-01");
+    expect(localDay(Date.parse("2026-11-02T05:00:00Z"), ny)).toBe("2026-11-02");
+  });
+  it("handles spring-forward", () => {
+    expect(localDay(Date.parse("2026-03-08T06:59:00Z"), ny)).toBe("2026-03-08");
+  });
+  it("adds across a leap day", () => {
+    expect(addDays("2028-02-28", 1)).toBe("2028-02-29");
+  });
+  it("throws a RangeError for an invalid time zone", () => {
+    expect(() => localDay(0, "Not/AZone")).toThrow(RangeError);
+  });
+});

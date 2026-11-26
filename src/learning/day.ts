@@ -21,14 +21,29 @@ export function canonicalTimeZone(tz: string, supported: string[]): string {
   return alias ?? canonical;
 }
 
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+function formatterFor(timeZone: string): Intl.DateTimeFormat {
+  let f = formatters.get(timeZone);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+    formatters.set(timeZone, f);
+  }
+  return f;
+}
+
 export function localDay(at: number, timeZone: string): string {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date(at));
-  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  const parts = formatterFor(timeZone).formatToParts(new Date(at));
+  const get = (type: string): string => {
+    const value = parts.find((p) => p.type === type)?.value;
+    if (!value) throw new Error(`localDay: missing "${type}" for ${timeZone}`);
+    return value;
+  };
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
 

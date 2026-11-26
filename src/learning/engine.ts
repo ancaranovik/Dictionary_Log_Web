@@ -1,6 +1,6 @@
 import { SCORING } from "./scoring.config";
 import type { ScoringConfig } from "./scoring.config";
-import { addDays } from "./day";
+import { addDays, dayDiff } from "./day";
 import type {
   AnswerResult,
   DayDoc,
@@ -26,6 +26,8 @@ export interface ApplyOutcome {
 }
 
 type AnswerEvent = Extract<LearningEvent, { kind: "answer" }>;
+type SessionEvent = Extract<LearningEvent, { kind: "session" }>;
+type BookmarkEvent = Extract<LearningEvent, { kind: "bookmark" }>;
 
 export function statusOf(
   w: WordState,
@@ -206,6 +208,134 @@ function applyAnswer(
   };
 }
 
+const MAX_ACTIVITY_DAYS = 800;
+
+function comboBonus(comboStep: number, cfg: ScoringConfig): number {
+  return Math.min(cfg.bonus.comboMax, comboStep * cfg.bonus.comboPerStep);
+}
+
+/** XP measures engagement, not mastery: independent of score changes. */
+function answerXp(result: AnswerResult, cfg: ScoringConfig): number {
+  switch (result.game) {
+    case "flashcards":
+      return cfg.xp.flashcardRating;
+    case "choice":
+      return result.correct
+        ? cfg.xp.correct + comboBonus(result.comboStep, cfg)
+        : 0;
+    case "matching":
+      return result.outcome === "first-try"
+        ? cfg.xp.correct + comboBonus(result.comboStep, cfg)
+        : 0;
+    case "typing":
+      return result.outcome === "wrong"
+        ? 0
+        : cfg.xp.typingCorrect + comboBonus(result.comboStep, cfg);
+  }
+}
+
+function nextStreak(
+  streak: LearningState["streak"],
+  evDay: string,
+): LearningState["streak"] {
+  const last = streak.lastActiveDate;
+  // An earlier event day (timezone moved west, old device) counts as lastActiveDate.
+  const eff = last === null || evDay > last ? evDay : last;
+  let current = 1;
+  if (last !== null) {
+    const d = dayDiff(last, eff);
+    if (d === 0) current = streak.current;
+    else if (d === 1) current = streak.current + 1;
+  }
+  return {
+    current,
+    best: Math.max(streak.best, current),
+    lastActiveDate: eff,
+  };
+}
+
+function applySession(
+  ctx: EngineCtx,
+  ev: SessionEvent,
+  day: DayDoc,
+  cfg: ScoringConfig,
+): ApplyOutcome {
+  let xp = cfg.bonus.sessionComplete;
+  let matchingBest = ctx.state.matchingBest;
+  if (ev.matchingTimeMs !== undefined && ev.matchingKey !== undefined) {
+    const best = matchingBest[ev.matchingKey];
+    if (best === undefined || ev.matchingTimeMs < best) {
+      matchingBest = { ...matchingBest, [ev.matchingKey]: ev.matchingTimeMs };
+      xp += cfg.bonus.matchingBestTime;
+    }
+  }
+  return {
+    ctx: {
+      ...ctx,
+      state: {
+        ...ctx.state,
+        matchingBest,
+        streak: nextStreak(ctx.state.streak, ev.day),
+      },
+      days: { ...ctx.days, [ev.day]: { ...day, sessions: day.sessions + 1 } },
+    },
+    applied: true,
+    xp,
+    masteryDelta: 0,
+  };
+}
+
+function applyBookmark(
+  ctx: EngineCtx,
+  ev: BookmarkEvent,
+  day: DayDoc,
+): ApplyOutcome {
+  const has = ctx.state.bookmarks.includes(ev.termId);
+  let bookmarks = ctx.state.bookmarks;
+  if (ev.on && !has) bookmarks = [...bookmarks, ev.termId];
+  else if (!ev.on && has) bookmarks = bookmarks.filter((t) => t !== ev.termId);
+  return {
+    ctx: {
+      ...ctx,
+      state: { ...ctx.state, bookmarks },
+      days: { ...ctx.days, [ev.day]: day },
+    },
+    applied: true,
+    xp: 0,
+    masteryDelta: 0,
+  };
+}
+
+/** Book XP into the day, the total and the (bounded) activity map; bump updatedAt. */
+function settle(out: ApplyOutcome, ev: LearningEvent): ApplyOutcome {
+  const { ctx, xp } = out;
+  const day = ctx.days[ev.day] as DayDoc;
+  let activity = ctx.state.activity;
+  if (xp > 0) {
+    activity = { ...activity, [ev.day]: (activity[ev.day] ?? 0) + xp };
+    const keys = Object.keys(activity).sort();
+    if (keys.length > MAX_ACTIVITY_DAYS) {
+      const keep = new Set(keys.slice(-MAX_ACTIVITY_DAYS));
+      activity = Object.fromEntries(
+        Object.entries(activity).filter(([k]) => keep.has(k)),
+      );
+    }
+  }
+  return {
+    ...out,
+    ctx: {
+      ...ctx,
+      state: {
+        ...ctx.state,
+        xpTotal: ctx.state.xpTotal + xp,
+        activity,
+        updatedAt: Math.max(ctx.state.updatedAt, ev.at),
+      },
+      days: { ...ctx.days, [ev.day]: { ...day, xp: day.xp + xp } },
+    },
+  };
+}
+
 export function applyEvent(
   ctx: EngineCtx,
   ev: LearningEvent,
@@ -220,15 +350,16 @@ export function applyEvent(
     eventIds: [...existingDay.eventIds, ev.id],
   };
 
-  if (ev.kind === "answer") return applyAnswer(ctx, ev, day, cfg);
-
-  // session / bookmark: handled in Task 2.3; for now only the id is recorded.
-  return {
-    ctx: { ...ctx, days: { ...ctx.days, [ev.day]: day } },
-    applied: true,
-    xp: 0,
-    masteryDelta: 0,
-  };
+  switch (ev.kind) {
+    case "answer": {
+      const out = applyAnswer(ctx, ev, day, cfg);
+      return settle({ ...out, xp: answerXp(ev.result, cfg) }, ev);
+    }
+    case "session":
+      return settle(applySession(ctx, ev, day, cfg), ev);
+    case "bookmark":
+      return settle(applyBookmark(ctx, ev, day), ev);
+  }
 }
 
 export function applyEvents(
