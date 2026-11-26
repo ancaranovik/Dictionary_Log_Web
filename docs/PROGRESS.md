@@ -35,8 +35,8 @@ Plan: `docs/superpowers/plans/2026-11-27-logistics-glossary.md`. The detailed pe
 |---|---|---|
 | 0 Foundation | ✅ done 2026-11-27 | tag `m0-foundation` |
 | 1 Content | ✅ done 2026-11-27 | tag `m1-content` |
-| 2 Learning engine | 🔄 next | |
-| 3 Local persistence | ⏳ | |
+| 2 Learning engine | ✅ done 2026-11-27 | tag `m2-engine` |
+| 3 Local persistence | 🔄 next | |
 | 4 Screens and games | ⏳ | |
 | 5 Firebase | ⏳ | |
 | 6 Hardening and release | ⏳ | |
@@ -51,6 +51,11 @@ Plan: `docs/superpowers/plans/2026-11-27-logistics-glossary.md`. The detailed pe
 - M1: Topic and pair curation updated after the review. Transit and Cabotage moved to Road & Intermodal. Staging/Slotting was replaced by Putaway/Replenishment. Added Tractor/Chassis, Dock/Berth, Dunnage/Stowage, Feeder/Transshipment and Quota/Tariff (27 pairs now).
 - M1: The 162 example sentences are **drafts** and are hidden in production builds until a reviewer marks them `reviewed`.
 - M1: Example highlighting must ignore spaces, hyphens and diacritics, because the glossary spells "Advalorem" while the examples use the standard "ad valorem".
+- M2: The engine (`src/learning/`) is pure TypeScript: `applyEvent` folds learning events into state and dedupes by event id per day. Every number comes from `scoring.config.ts`. All four tasks went through an implementer + independent reviewer; one fix round, on Task 2.2.
+- M2: Streaks count only days with a completed session. An event day earlier than the last active day (timezone moved west, or an old event from another device) never moves the streak backwards.
+- M2: `activity` (XP per day for the heatmap) keeps at most the newest 800 days, to bound Firestore document size.
+- M2: Smart Mix caps New words at 20% of the session, but tops up with New words when there aren't enough practised words (needed for beginners).
+- M2: The last Matching pair (solvable by elimination) earns XP but never changes mastery. On a never-seen word it leaves the word "New".
 
 ## Commands (Node 22)
 - `npm run dev`: dev server.
