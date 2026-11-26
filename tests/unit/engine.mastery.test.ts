@@ -215,6 +215,15 @@ describe("spaced repetition", () => {
     ).toBe("2026-01-10");
   });
 
+  it("due word answered correctly as mastered gets day + 7", () => {
+    const ctx = ctxWith({
+      [T]: { score: 70, status: "familiar", due: "2026-01-10" },
+    });
+    const out = applyEvent(ctx, ans(T, typing("first-try")));
+    expect(out.statusAfter).toBe("mastered");
+    expect(out.ctx.state.words[T]?.due).toBe("2026-01-17");
+  });
+
   it("due word answered correctly as familiar gets day + 3", () => {
     const ctx = ctxWith({
       [T]: { score: 50, status: "familiar", due: "2026-01-10" },

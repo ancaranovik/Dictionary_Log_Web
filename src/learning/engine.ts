@@ -189,7 +189,7 @@ function applyAnswer(
     status: statusAfter,
     due,
     lastSeen: ev.at,
-    recent: [...word.recent, recent].slice(-3),
+    recent: [...word.recent, recent].slice(-cfg.weak.recentWindow),
   };
 
   return {
