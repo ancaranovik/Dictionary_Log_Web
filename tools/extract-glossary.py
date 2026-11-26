@@ -31,14 +31,14 @@ TOPICS = [
 ]
 
 TOPIC_OF = {
-    "customs": "Advalorem Arbitrage Bonded Brokerage Cabotage Clearance Contraband Drawback Dumping Duty "
+    "customs": "Advalorem Arbitrage Bonded Brokerage Clearance Contraband Drawback Dumping Duty "
     "Embargo Entrepot Excise Exemption Harmonization Inward Outward Quota Sanction Tariff",
     "ports": "Berth Bulkhead Bunkering Charter Draft Feeder Flotsam Jetsam Lighterage Mooring Pilotage "
     "Quay Stevedore Stowage Transshipment Wharfage",
     "warehouse": "Aisle Backorder Bin Cantilever Dock Mezzanine Picking Putaway Racking Replenishment "
     "Shrinkage Slotting Staging",
-    "road": "Backhaul Bobtail Chassis Deadhead Dispatcher Drayage Haulage Intermodal Linehaul Reefer "
-    "Telematics Tractor",
+    "road": "Backhaul Bobtail Cabotage Chassis Deadhead Dispatcher Drayage Haulage Intermodal Linehaul Reefer "
+    "Telematics Tractor Transit",
     "cargo": "Crate Dunnage Freight Gaylord Pallet Palletization Payload Tare",
     "docs": "Carrier Consignee Consignment Consignor Demurrage Detention Diversion Indemnity Manifest "
     "Transit Waybill",
@@ -49,9 +49,10 @@ PAIRS = [
     ("Inward", "Outward"), ("Tare", "Payload"), ("Backhaul", "Deadhead"), ("Bobtail", "Deadhead"),
     ("Berth", "Quay"), ("Waybill", "Manifest"), ("Duty", "Tariff"), ("Excise", "Duty"),
     ("Embargo", "Sanction"), ("Drayage", "Haulage"), ("Linehaul", "Haulage"),
-    ("Pallet", "Palletization"), ("Putaway", "Picking"), ("Staging", "Slotting"),
+    ("Pallet", "Palletization"), ("Putaway", "Picking"), ("Putaway", "Replenishment"),
     ("Lighterage", "Transshipment"), ("Drawback", "Exemption"), ("Bonded", "Entrepot"),
     ("Consignment", "Consignee"), ("Racking", "Bin"),
+    ("Tractor", "Chassis"), ("Dock", "Berth"), ("Dunnage", "Stowage"), ("Feeder", "Transshipment"), ("Quota", "Tariff"),
 ]
 
 # Same pattern the unit tests use to re-parse content/source/digital-glossary.txt.

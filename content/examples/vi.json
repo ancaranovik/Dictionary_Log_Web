@@ -121,12 +121,12 @@
   },
   {
     "exampleId": "cabotage-1",
-    "text": "Ở nhiều nước, quy định về vận tải nội địa không cho xe tải nước ngoài giao hàng trong nước.",
+    "text": "Ở nhiều nước, quy định về cabotage (vận tải nội địa bằng phương tiện nước ngoài) hạn chế xe tải nước ngoài giao hàng trong nước.",
     "status": "draft"
   },
   {
     "exampleId": "cabotage-2",
-    "text": "Tàu nước ngoài không được chở hàng giữa hai cảng trong nước do luật về vận tải nội địa.",
+    "text": "Tàu nước ngoài không được chở hàng giữa hai cảng trong nước do luật cabotage (cấm phương tiện nước ngoài vận tải nội địa).",
     "status": "draft"
   },
   {
@@ -241,7 +241,7 @@
   },
   {
     "exampleId": "demurrage-1",
-    "text": "Các container nằm ở cảng chín ngày, nên chúng tôi phải trả bốn ngày phí lưu bãi sau khi hết năm ngày miễn phí.",
+    "text": "Các container nằm ở cảng chín ngày, nên chúng tôi phải trả bốn ngày phí lưu container tại bãi (DEM) sau khi hết năm ngày miễn phí.",
     "status": "draft"
   },
   {
@@ -251,12 +251,12 @@
   },
   {
     "exampleId": "demurrage-3",
-    "text": "Hãng tàu đồng ý kéo dài thời gian miễn phí và miễn một phần phí lưu bãi.",
+    "text": "Hãng tàu đồng ý kéo dài thời gian miễn phí và miễn một phần phí DEM (phí lưu container tại bãi).",
     "status": "draft"
   },
   {
     "exampleId": "detention-1",
-    "text": "Chúng tôi giữ container rỗng ở kho quá lâu và bị tính phí lưu container (DET).",
+    "text": "Chúng tôi giữ container rỗng ở kho quá lâu và bị tính phí lưu container tại kho (DET).",
     "status": "draft"
   },
   {
@@ -331,7 +331,7 @@
   },
   {
     "exampleId": "dumping-1",
-    "text": "Chính phủ áp thêm thuế với thép nhập khẩu sau khi tìm thấy bằng chứng bán phá giá.",
+    "text": "Chính phủ áp thuế chống bán phá giá đối với thép nhập khẩu sau khi tìm thấy bằng chứng bán phá giá.",
     "status": "draft"
   },
   {
@@ -376,7 +376,7 @@
   },
   {
     "exampleId": "entrepot-2",
-    "text": "Hàng lưu tại cảng trung chuyển có thể tái xuất mà không phải nộp thuế nhập khẩu.",
+    "text": "Hàng lưu tại cảng trung chuyển miễn thuế có thể tái xuất mà không phải nộp thuế nhập khẩu.",
     "status": "draft"
   },
   {
@@ -456,7 +456,7 @@
   },
   {
     "exampleId": "haulage-2",
-    "text": "Công ty vận tải này có năm mươi xe tải và một tuyến kết nối đường sắt.",
+    "text": "Công ty vận tải này có năm mươi xe tải và còn vận chuyển container bằng đường sắt.",
     "status": "draft"
   },
   {
@@ -466,7 +466,7 @@
   },
   {
     "exampleId": "indemnity-2",
-    "text": "Ngân hàng yêu cầu thư cam kết bồi thường trước khi giao hàng mà không có vận đơn gốc.",
+    "text": "Hãng tàu yêu cầu thư cam kết bồi thường có ngân hàng bảo lãnh trước khi giao hàng mà không cần vận đơn gốc.",
     "status": "draft"
   },
   {
@@ -501,12 +501,12 @@
   },
   {
     "exampleId": "lighterage-1",
-    "text": "Tàu quá lớn so với cầu cảng nên hàng được đưa vào bờ bằng sà lan chuyển tải.",
+    "text": "Mớn nước của tàu quá sâu so với cầu cảng nên hàng được đưa vào bờ bằng sà lan chuyển tải.",
     "status": "draft"
   },
   {
     "exampleId": "lighterage-2",
-    "text": "Chuyển tải bằng sà lan tốn thêm thời gian và chi phí nhưng tiếp cận được các cảng nước nông.",
+    "text": "Chuyển tải bằng sà lan tốn thêm thời gian và chi phí nhưng giúp tàu lớn phục vụ được các cảng nước nông.",
     "status": "draft"
   },
   {
@@ -581,7 +581,7 @@
   },
   {
     "exampleId": "payload-1",
-    "text": "Tải trọng hàng của xe là 15 tấn nên chúng tôi chia đơn hàng thành hai chuyến.",
+    "text": "Tải trọng hàng tối đa của xe là 15 tấn nên chúng tôi chia đơn hàng 25 tấn thành hai chuyến.",
     "status": "draft"
   },
   {

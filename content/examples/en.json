@@ -104,7 +104,7 @@
   {
     "id": "bonded-2",
     "termId": "bonded",
-    "en": "Goods in bonded status can be re-exported without paying import duty.",
+    "en": "Bonded goods can be re-exported without paying import duty.",
     "status": "draft"
   },
   {
@@ -146,7 +146,7 @@
   {
     "id": "cabotage-1",
     "termId": "cabotage",
-    "en": "Cabotage rules stop foreign trucks from making domestic deliveries in many countries.",
+    "en": "Cabotage rules restrict foreign trucks from making domestic deliveries in many countries.",
     "status": "draft"
   },
   {
@@ -398,7 +398,7 @@
   {
     "id": "dumping-1",
     "termId": "dumping",
-    "en": "The government added a tax on imported steel after finding evidence of dumping.",
+    "en": "The government imposed an anti-dumping duty on imported steel after finding evidence of dumping.",
     "status": "draft"
   },
   {
@@ -500,7 +500,7 @@
   {
     "id": "flotsam-2",
     "termId": "flotsam",
-    "en": "Unlike jetsam, flotsam was not thrown overboard on purpose.",
+    "en": "Unlike jetsam, flotsam is not thrown overboard on purpose; it floats away after a wreck.",
     "status": "draft"
   },
   {
@@ -548,7 +548,7 @@
   {
     "id": "haulage-2",
     "termId": "haulage",
-    "en": "The haulage company has fifty trucks and a rail connection.",
+    "en": "The haulage company runs fifty trucks and also moves containers by rail.",
     "status": "draft"
   },
   {
@@ -560,7 +560,7 @@
   {
     "id": "indemnity-2",
     "termId": "indemnity",
-    "en": "The bank asked for a letter of indemnity before releasing the goods without the original bill of lading.",
+    "en": "The shipping line asked for a letter of indemnity, countersigned by a bank, before releasing the goods without the original bill of lading.",
     "status": "draft"
   },
   {
@@ -602,13 +602,13 @@
   {
     "id": "lighterage-1",
     "termId": "lighterage",
-    "en": "The ship was too big for the pier, so the cargo came ashore by lighterage.",
+    "en": "The ship's draft was too deep for the pier, so the cargo came ashore by lighterage.",
     "status": "draft"
   },
   {
     "id": "lighterage-2",
     "termId": "lighterage",
-    "en": "Lighterage adds time and cost, but it reaches ports with shallow water.",
+    "en": "Lighterage adds time and cost, but it lets large ships serve shallow-water ports.",
     "status": "draft"
   },
   {
@@ -698,7 +698,7 @@
   {
     "id": "payload-1",
     "termId": "payload",
-    "en": "The truck's payload is 15 tonnes, so we split the order into two loads.",
+    "en": "The truck's maximum payload is 15 tonnes, so we split the 25-tonne order into two loads.",
     "status": "draft"
   },
   {
@@ -806,13 +806,13 @@
   {
     "id": "sanction-1",
     "termId": "sanction",
-    "en": "The new sanction bans exports of electronics to the listed companies.",
+    "en": "The new sanctions ban exports of electronics to the listed companies.",
     "status": "draft"
   },
   {
     "id": "sanction-2",
     "termId": "sanction",
-    "en": "Check every buyer against the sanction lists before shipping.",
+    "en": "Check every buyer against the sanctions lists before shipping.",
     "status": "draft"
   },
   {

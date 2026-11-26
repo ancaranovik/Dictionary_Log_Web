@@ -34,8 +34,8 @@ Plan: `docs/superpowers/plans/2026-11-27-logistics-glossary.md`. The detailed pe
 | Milestone | Status | Checkpoint |
 |---|---|---|
 | 0 Foundation | ✅ done 2026-11-27 | tag `m0-foundation` |
-| 1 Content | 🔄 next | |
-| 2 Learning engine | ⏳ | |
+| 1 Content | ✅ done 2026-11-27 | tag `m1-content` |
+| 2 Learning engine | 🔄 next | |
 | 3 Local persistence | ⏳ | |
 | 4 Screens and games | ⏳ | |
 | 5 Firebase | ⏳ | |
@@ -47,6 +47,10 @@ Plan: `docs/superpowers/plans/2026-11-27-logistics-glossary.md`. The detailed pe
 - M0: Fonts are self-hosted with `@fontsource` npm packages (official OFL files) instead of hand-downloaded woff2 files. Same result, but updatable via npm.
 - M0: Playwright uses the installed Microsoft Edge locally (`channel: msedge`) and downloads Chromium only in CI.
 - M0: The boot screen's "never flashes" rule is time-based: it's shown only after 300 ms of real waiting. This makes it deterministic and testable.
+- M1: An independent subagent verified the glossary: verbatim PASS (0 mismatches across 80 entries). Its 15 example corrections were applied.
+- M1: Topic and pair curation updated after the review. Transit and Cabotage moved to Road & Intermodal. Staging/Slotting was replaced by Putaway/Replenishment. Added Tractor/Chassis, Dock/Berth, Dunnage/Stowage, Feeder/Transshipment and Quota/Tariff (27 pairs now).
+- M1: The 162 example sentences are **drafts** and are hidden in production builds until a reviewer marks them `reviewed`.
+- M1: Example highlighting must ignore spaces, hyphens and diacritics, because the glossary spells "Advalorem" while the examples use the standard "ad valorem".
 
 ## Commands (Node 22)
 - `npm run dev`: dev server.
