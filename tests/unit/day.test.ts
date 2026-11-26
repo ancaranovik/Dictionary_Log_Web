@@ -67,7 +67,9 @@ describe("localDay around DST and invalid zones", () => {
     expect(localDay(Date.parse("2026-11-02T05:00:00Z"), ny)).toBe("2026-11-02");
   });
   it("handles spring-forward", () => {
-    expect(localDay(Date.parse("2026-03-08T06:59:00Z"), ny)).toBe("2026-03-08");
+    // DST starts at 07:00Z on 2026-03-08; local midnight on Mar 9 (EDT, UTC-4) is 04:00Z.
+    expect(localDay(Date.parse("2026-03-09T03:59:00Z"), ny)).toBe("2026-03-08");
+    expect(localDay(Date.parse("2026-03-09T04:00:00Z"), ny)).toBe("2026-03-09");
   });
   it("adds across a leap day", () => {
     expect(addDays("2028-02-28", 1)).toBe("2028-02-29");

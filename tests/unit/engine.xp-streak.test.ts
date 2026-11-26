@@ -129,6 +129,21 @@ describe("sessions", () => {
   });
 });
 
+describe("session idempotency", () => {
+  it("re-applying the same session event is a no-op (no extra XP, sessions or streak change)", () => {
+    const ev = session("2026-01-10");
+    const a = applyEvent(fresh(), ev);
+    expect(a.applied).toBe(true);
+    const b = applyEvent(a.ctx, ev);
+    expect(b.applied).toBe(false);
+    expect(b.xp).toBe(0);
+    expect(b.ctx.state.xpTotal).toBe(a.ctx.state.xpTotal);
+    expect(b.ctx.state.streak).toEqual(a.ctx.state.streak);
+    expect(b.ctx.days["2026-01-10"]?.sessions).toBe(1);
+    expect(b.ctx.days["2026-01-10"]?.xp).toBe(a.ctx.days["2026-01-10"]?.xp);
+  });
+});
+
 describe("streak", () => {
   it("streak: first session sets current 1; next-day session 2; same-day session unchanged; gap of 2 days resets to 1; best keeps max", () => {
     let ctx = applyEvent(fresh(), session("2026-01-10")).ctx;
