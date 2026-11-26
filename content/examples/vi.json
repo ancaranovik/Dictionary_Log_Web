@@ -1,1 +1,812 @@
-[]
+[
+  {
+    "exampleId": "advalorem-1",
+    "text": "Nhà nhập khẩu nộp thuế theo giá trị 10% trên trị giá khai báo của lô máy móc.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "advalorem-2",
+    "text": "Vì đây là thuế tính theo giá trị, trị giá hóa đơn càng cao thì tiền thuế càng lớn.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "aisle-1",
+    "text": "Giữ lối đi thông thoáng để xe nâng có thể tới các kệ phía trong.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "aisle-2",
+    "text": "Lối đi hẹp giúp chúng tôi đặt được nhiều kệ hơn trong cùng một kho.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "arbitrage-1",
+    "text": "Thương nhân kiếm lời nhờ kinh doanh chênh lệch giá: mua thép ở thị trường này và bán ở thị trường khác.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "arbitrage-2",
+    "text": "Cước vận tải cao có thể xóa sạch biên lợi nhuận của một thương vụ chênh lệch giá.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "backhaul-1",
+    "text": "Sau khi giao hàng ở Hải Phòng, xe tải nhận thêm một chuyến hàng chiều về Hà Nội.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "backhaul-2",
+    "text": "Tìm được hàng chiều về giúp giảm quãng đường chạy rỗng và hạ chi phí vận tải.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "backorder-1",
+    "text": "Thùng carton màu xanh đang ở trạng thái chờ hàng cho đến khi lô tiếp theo về.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "backorder-2",
+    "text": "Chúng tôi đã gửi email cho khách để xác nhận đơn hàng chờ và ngày giao mới.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "berth-1",
+    "text": "Tàu đang neo chờ vì đến ngày mai mới có cầu tàu trống.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "berth-2",
+    "text": "Việc xếp hàng bắt đầu ngay khi tàu cập cầu.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "bin-1",
+    "text": "Hãy quét nhãn ô kệ trước khi đặt linh kiện lên kệ.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "bin-2",
+    "text": "Mỗi ô kệ chỉ chứa một mã hàng nên nhân viên soạn hàng không bị lẫn.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "bobtail-1",
+    "text": "Tài xế chạy xe đầu kéo không rơ-moóc về bãi sau khi thả rơ-moóc ở cảng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "bobtail-2",
+    "text": "Chạy xe đầu kéo không rơ-moóc cần cẩn thận hơn vì xe phanh khác khi không kéo rơ-moóc.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "bonded-1",
+    "text": "Lô rượu được lưu trong kho ngoại quan cho đến khi nhà nhập khẩu nộp thuế.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "bonded-2",
+    "text": "Hàng ở trạng thái ngoại quan có thể tái xuất mà không phải nộp thuế nhập khẩu.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "brokerage-1",
+    "text": "Hóa đơn có khoản phí môi giới khai báo hải quan để thông quan lô hàng tại cửa khẩu.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "brokerage-2",
+    "text": "Chúng tôi thuê một đơn vị môi giới hải quan được cấp phép để lập tờ khai.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "bulkhead-1",
+    "text": "Một vách ngăn tách hàng đông lạnh với hàng mát trong thùng xe.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "bulkhead-2",
+    "text": "Hãy dịch vách ngăn lên phía trước khi lô hàng nhỏ hơn thùng xe.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "bunkering-1",
+    "text": "Tàu ghé Singapore để nhận nhiên liệu trước khi vượt đại dương.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "bunkering-2",
+    "text": "Giá nhiên liệu tại cảng cung ứng ảnh hưởng đến tổng chi phí chuyến đi.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "cabotage-1",
+    "text": "Ở nhiều nước, quy định về vận tải nội địa không cho xe tải nước ngoài giao hàng trong nước.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "cabotage-2",
+    "text": "Tàu nước ngoài không được chở hàng giữa hai cảng trong nước do luật về vận tải nội địa.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "cantilever-1",
+    "text": "Ống thép được để trên kệ tay đỡ vì chúng quá dài để đặt trên pallet.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "cantilever-2",
+    "text": "Kệ tay đỡ có các tay đỡ mở nên có thể đưa gỗ dài vào từ bên hông.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "carrier-1",
+    "text": "Người chuyên chở chịu trách nhiệm về hàng hóa khi hàng ở trên tàu.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "carrier-2",
+    "text": "Chúng tôi so sánh ba hãng vận tải trước khi đặt chỗ cho lô hàng đi châu Âu.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "charter-1",
+    "text": "Công ty thuê nguyên một máy bay để chở gấp lô phụ tùng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "charter-2",
+    "text": "Hợp đồng thuê tàu định hạn cho phép chúng tôi sử dụng con tàu trong sáu tháng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "chassis-1",
+    "text": "Container được nâng lên sơ-mi rơ-moóc và chở ra khỏi cảng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "chassis-2",
+    "text": "Cảng thiếu sơ-mi rơ-moóc nên container phải chờ lâu hơn.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "clearance-1",
+    "text": "Thủ tục thông quan mất hai ngày vì thiếu một số chứng từ.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "clearance-2",
+    "text": "Hàng không được rời cảng trước khi hoàn tất thông quan.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "consignee-1",
+    "text": "Người nhận hàng ghi trên vận đơn phải xuất trình vận đơn để nhận hàng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "consignee-2",
+    "text": "Vui lòng xác nhận địa chỉ người nhận hàng trước khi chúng tôi phát hành chứng từ.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "consignment-1",
+    "text": "Cửa hàng nhận đồ nội thất theo hình thức ký gửi và chỉ trả tiền cho chúng tôi sau khi bán được từng món.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "consignment-2",
+    "text": "Hàng ký gửi chưa bán được có thể trả lại vào cuối mùa.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "consignor-1",
+    "text": "Người gửi hàng đã đặt chỗ trên tàu hai tuần trước ngày khởi hành.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "consignor-2",
+    "text": "Với tư cách người gửi hàng, nhà máy chịu trách nhiệm đóng gói hàng đúng cách.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "contraband-1",
+    "text": "Nhân viên hải quan phát hiện hàng lậu giấu bên trong đồ nội thất.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "contraband-2",
+    "text": "Chở hàng cấm có thể khiến toàn bộ lô hàng bị tịch thu.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "crate-1",
+    "text": "Các tấm kính được đóng trong kiện gỗ để không bị vỡ.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "crate-2",
+    "text": "Ghi lên mỗi kiện dòng chữ 'Hướng lên trên' và tổng trọng lượng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "deadhead-1",
+    "text": "Xe tải phải chạy rỗng 200 km vì không có hàng chiều về.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "deadhead-2",
+    "text": "Lập kế hoạch tốt hơn đã giảm một phần ba quãng đường chạy rỗng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "demurrage-1",
+    "text": "Các container nằm ở cảng chín ngày, nên chúng tôi phải trả bốn ngày phí lưu bãi sau khi hết năm ngày miễn phí.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "demurrage-2",
+    "text": "Hãy thông quan nhanh để tránh phí lưu container tại bãi cảng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "demurrage-3",
+    "text": "Hãng tàu đồng ý kéo dài thời gian miễn phí và miễn một phần phí lưu bãi.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "detention-1",
+    "text": "Chúng tôi giữ container rỗng ở kho quá lâu và bị tính phí lưu container (DET).",
+    "status": "draft"
+  },
+  {
+    "exampleId": "detention-2",
+    "text": "Hãy trả vỏ container trong vòng bảy ngày, nếu không sẽ bắt đầu tính phí DET.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "detention-3",
+    "text": "Khác với phí DEM, phí DET tính cho thời gian container ở bên ngoài cảng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "dispatcher-1",
+    "text": "Nhân viên điều phối cử tài xế gần nhất đi nhận đơn hàng gấp.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "dispatcher-2",
+    "text": "Tài xế gọi cho nhân viên điều phối nếu bị chậm tại địa điểm của khách.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "diversion-1",
+    "text": "Người mua yêu cầu chuyển hướng nên lô hàng đi Busan thay vì Tokyo.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "diversion-2",
+    "text": "Việc chuyển hướng khi hàng đang trên đường thường cần hãng vận tải chấp thuận và một khoản phí thêm.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "dock-1",
+    "text": "Xe tải lùi vào cửa số 4 để dỡ các pallet.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "dock-2",
+    "text": "Tất cả các cửa xuất nhập đều bận nên xe tiếp theo phải chờ ở bãi.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "draft-1",
+    "text": "Luồng vào cảng quá nông đối với tàu có mớn nước trên 12 mét.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "draft-2",
+    "text": "Tàu chở đầy hàng có mớn nước sâu hơn tàu rỗng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "drawback-1",
+    "text": "Chúng tôi đề nghị hoàn thuế cho lô vải nhập khẩu vì vải được dùng để may áo xuất khẩu.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "drawback-2",
+    "text": "Hãy lưu hồ sơ nhập khẩu và xuất khẩu để làm căn cứ đề nghị hoàn thuế.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "drayage-1",
+    "text": "Chi phí vận chuyển container chặng ngắn từ cảng về kho tháng này cao hơn bình thường.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "drayage-2",
+    "text": "Một công ty xe tải địa phương đảm nhận chặng vận chuyển ngắn giữa ga đường sắt và cảng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "dumping-1",
+    "text": "Chính phủ áp thêm thuế với thép nhập khẩu sau khi tìm thấy bằng chứng bán phá giá.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "dumping-2",
+    "text": "Việc bán phá giá có thể gây hại cho nhà sản xuất trong nước vì họ không thể cạnh tranh với mức giá thấp đó.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "dunnage-1",
+    "text": "Túi khí được dùng làm vật liệu chèn lót để thùng hàng không xê dịch trong container.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "dunnage-2",
+    "text": "Đặt gỗ chèn dưới máy để xe nâng có thể nâng lên.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "duty-1",
+    "text": "Thuế nhập khẩu đối với mặt hàng giày này là 12% trị giá hải quan.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "duty-2",
+    "text": "Ai nộp thuế nhập khẩu phụ thuộc vào điều kiện Incoterm trong hợp đồng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "embargo-1",
+    "text": "Lệnh cấm vận có nghĩa là không được gửi bất kỳ hàng hóa nào sang nước đó.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "embargo-2",
+    "text": "Ngân hàng từ chối thanh toán vì lệnh cấm vận thương mại.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "entrepot-1",
+    "text": "Singapore từ lâu đã là trung tâm trung chuyển hàng hóa của khu vực Đông Nam Á.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "entrepot-2",
+    "text": "Hàng lưu tại cảng trung chuyển có thể tái xuất mà không phải nộp thuế nhập khẩu.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "excise-1",
+    "text": "Thuế tiêu thụ đặc biệt được tính với rượu và thuốc lá, ngoài thuế nhập khẩu.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "excise-2",
+    "text": "Thuế tiêu thụ đặc biệt cao hơn đối với nhiên liệu làm tăng chi phí vận tải đường bộ.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "exemption-1",
+    "text": "Theo hiệp định thương mại, các linh kiện này đủ điều kiện được miễn thuế nhập khẩu.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "exemption-2",
+    "text": "Bạn cần giấy chứng nhận xuất xứ để được hưởng miễn thuế.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "feeder-1",
+    "text": "Một tàu gom hàng chở container từ Hải Phòng đến cảng trung chuyển ở Singapore.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "feeder-2",
+    "text": "Tàu gom hàng đến muộn nên container lỡ chuyến tàu mẹ nối tiếp.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "flotsam-1",
+    "text": "Sau vụ đắm tàu, hàng trôi nổi từ các container bị mất dạt dọc bờ biển.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "flotsam-2",
+    "text": "Khác với hàng bị chủ động vứt xuống biển, flotsam là hàng trôi nổi không do cố ý vứt bỏ.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "freight-1",
+    "text": "Hàng hóa được xếp lên tàu hỏa lúc nửa đêm.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "freight-2",
+    "text": "Cước vận tải biển tăng mạnh trong mùa cao điểm.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "gaylord-1",
+    "text": "Hạt nhựa được chở trong một thùng carton lớn đặt vừa một pallet.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "gaylord-2",
+    "text": "Đổ đều hàng vào mỗi thùng carton lớn để thùng không bị nghiêng khi vận chuyển.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "harmonization-1",
+    "text": "Nhờ hài hòa hóa mã HS, cùng một sản phẩm có sáu chữ số đầu giống nhau ở hầu hết các nước.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "harmonization-2",
+    "text": "Việc hài hòa hóa biểu thuế giúp nhà xuất khẩu khai báo hải quan dễ dàng hơn.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "haulage-1",
+    "text": "Chi phí vận tải container từ cảng về cảng cạn nội địa đã bao gồm trong báo giá.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "haulage-2",
+    "text": "Công ty vận tải này có năm mươi xe tải và một tuyến kết nối đường sắt.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "indemnity-1",
+    "text": "Hợp đồng cho người gửi hàng quyền được bồi thường nếu hàng bị mất.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "indemnity-2",
+    "text": "Ngân hàng yêu cầu thư cam kết bồi thường trước khi giao hàng mà không có vận đơn gốc.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "intermodal-1",
+    "text": "Vận tải đa phương thức chuyển cùng một container bằng tàu biển, đường sắt và xe tải.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "intermodal-2",
+    "text": "Vì container được giữ niêm phong nên vận tải đa phương thức giảm hư hỏng do bốc dỡ.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "inward-1",
+    "text": "Mọi hàng hóa chiều nhập phải được khai báo hải quan khi đến.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "inward-2",
+    "text": "Tàu đến dự kiến cập cảng vào sáng thứ Hai.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "jetsam-1",
+    "text": "Trong cơn bão, thủy thủ đoàn vứt một số thùng phuy xuống biển, và số hàng đó sau đó dạt vào bờ.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "jetsam-2",
+    "text": "Khác với hàng trôi nổi sau tai nạn, jetsam là hàng bị chủ động vứt xuống biển.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "lighterage-1",
+    "text": "Tàu quá lớn so với cầu cảng nên hàng được đưa vào bờ bằng sà lan chuyển tải.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "lighterage-2",
+    "text": "Chuyển tải bằng sà lan tốn thêm thời gian và chi phí nhưng tiếp cận được các cảng nước nông.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "linehaul-1",
+    "text": "Chặng vận tải đường trục từ TP. Hồ Chí Minh ra Hà Nội mất khoảng hai ngày bằng xe tải.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "linehaul-2",
+    "text": "Bưu kiện được phân loại tại trung tâm trước chuyến vận tải đường trục qua đêm.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "manifest-1",
+    "text": "Bản lược khai hàng hóa liệt kê tất cả container trên tàu.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "manifest-2",
+    "text": "Hãng vận tải phải gửi bản lược khai cho hải quan trước khi tàu đến.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "mezzanine-1",
+    "text": "Chúng tôi làm một sàn lửng để chứa linh kiện nhỏ phía trên khu đóng gói.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "mezzanine-2",
+    "text": "Sàn lửng giúp tăng gấp đôi diện tích lưu trữ mà không phải chuyển sang tòa nhà lớn hơn.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "mooring-1",
+    "text": "Thủy thủ đoàn kiểm tra dây neo buộc khi thủy triều lên.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "mooring-2",
+    "text": "Việc neo buộc tàu an toàn mất nhiều thời gian hơn do gió mạnh.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "outward-1",
+    "text": "Hàng chiều xuất phải có mặt tại cảng trước giờ cắt máng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "outward-2",
+    "text": "Tàu rời cảng đúng lịch trình.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "pallet-1",
+    "text": "Mỗi pallet chứa bốn mươi thùng carton, được xếp chồng và quấn màng co.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "pallet-2",
+    "text": "Xe nâng chuyển các pallet từ cửa nhập hàng lên hệ thống kệ.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "palletization-1",
+    "text": "Việc đóng hàng lên pallet cho phép kho chuyển bốn mươi thùng trong một lượt xe nâng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "palletization-2",
+    "text": "Đóng pallet đúng cách là đặt thùng nặng ở dưới và quấn chặt cả khối hàng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "payload-1",
+    "text": "Tải trọng hàng của xe là 15 tấn nên chúng tôi chia đơn hàng thành hai chuyến.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "payload-2",
+    "text": "Bao bì nhẹ hơn giúp tăng lượng hàng thực tế chở được mỗi chuyến.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "picking-1",
+    "text": "Việc soạn hàng bắt đầu lúc 7 giờ sáng để đơn hàng kịp lên xe buổi chiều.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "picking-2",
+    "text": "Máy quét mã vạch giúp giảm sai sót khi lấy hàng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "pilotage-1",
+    "text": "Dịch vụ hoa tiêu là bắt buộc đối với tàu lớn vào cảng sông.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "pilotage-2",
+    "text": "Phí hoa tiêu được ghi riêng trên hóa đơn của cảng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "putaway-1",
+    "text": "Việc cất hàng lên kệ phải xong trước khi xe tiếp theo vào cửa nhập hàng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "putaway-2",
+    "text": "Hệ thống gợi ý vị trí cất hàng cho từng pallet.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "quay-1",
+    "text": "Container được hai cẩu giàn dỡ xuống bến cảng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "quay-2",
+    "text": "Một cầu cảng mới sẽ giúp cảng tiếp nhận tàu lớn hơn.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "quota-1",
+    "text": "Khi hạn ngạch nhập khẩu đã dùng hết, lượng gạo vượt thêm phải chịu thuế suất cao hơn nhiều.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "quota-2",
+    "text": "Hạn ngạch dệt may năm nay đã hết vào tháng Mười.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "racking-1",
+    "text": "Hệ thống kệ mới có năm tầng để chứa pallet.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "racking-2",
+    "text": "Kệ bị hư hỏng phải được kiểm tra trước khi đặt pallet lên lại.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "reefer-1",
+    "text": "Cá đông lạnh được chở trong container lạnh cài đặt ở âm 18 độ C.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "reefer-2",
+    "text": "Container lạnh cần được cắm điện tại cảng để giữ lạnh hàng hóa.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "replenishment-1",
+    "text": "Việc bổ sung hàng chuyển thùng từ khu dự trữ ra kệ soạn hàng mỗi đêm.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "replenishment-2",
+    "text": "Bổ sung hàng chậm khiến các ô soạn hàng bị trống trong ca sáng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "sanction-1",
+    "text": "Lệnh trừng phạt mới cấm xuất khẩu hàng điện tử cho các công ty trong danh sách.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "sanction-2",
+    "text": "Hãy đối chiếu từng người mua với danh sách bị trừng phạt trước khi giao hàng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "shrinkage-1",
+    "text": "Kiểm kê cho thấy hao hụt 2% do hư hỏng và mất cắp.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "shrinkage-2",
+    "text": "Camera an ninh tốt hơn giúp giảm hao hụt trong kho.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "slotting-1",
+    "text": "Việc quy hoạch vị trí lưu trữ đặt hàng bán chạy gần khu đóng gói.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "slotting-2",
+    "text": "Chúng tôi xem xét lại việc phân bổ vị trí mỗi quý khi nhu cầu thay đổi.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "staging-1",
+    "text": "Đơn hàng chờ ở khu tập kết cho đến khi xe tải đến.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "staging-2",
+    "text": "Đánh dấu rõ các làn tập kết để pallet không bị xếp nhầm xe.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "stevedore-1",
+    "text": "Công nhân bốc xếp làm suốt đêm để xếp hàng lên tàu.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "stevedore-2",
+    "text": "Công ty bốc xếp tính phí theo số container được bốc dỡ.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "stowage-1",
+    "text": "Sắp xếp hàng đúng cách là đặt container nặng ở thấp để giữ tàu cân bằng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "stowage-2",
+    "text": "Đại phó kiểm tra sơ đồ xếp hàng trước khi bắt đầu xếp hàng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "tare-1",
+    "text": "Một container 20 feet tiêu chuẩn có trọng lượng vỏ khoảng 2.200 kg.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "tare-2",
+    "text": "Lấy tổng trọng lượng trừ đi trọng lượng bì để ra trọng lượng hàng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "tariff-1",
+    "text": "Biểu thuế quy định thuế suất 5% cho loại máy móc này.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "tariff-2",
+    "text": "Mức thuế quan mới đối với ô tô nhập khẩu có hiệu lực từ tháng Một.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "telematics-1",
+    "text": "Công nghệ giám sát hành trình cho chúng tôi biết vị trí và tốc độ của từng xe tải.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "telematics-2",
+    "text": "Hệ thống giám sát hành trình cảnh báo động cơ cần được bảo dưỡng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "tractor-1",
+    "text": "Xe đầu kéo kéo rơ-moóc đầy hàng lên con dốc cao.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "tractor-2",
+    "text": "Chúng tôi thuê thêm một xe đầu kéo để di chuyển rơ-moóc trong bãi.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "transit-1",
+    "text": "Hàng bị hư hỏng trong quá trình vận chuyển giữa nhà máy và cảng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "transit-2",
+    "text": "Thời gian vận chuyển đường biển từ Việt Nam sang châu Âu khoảng ba mươi ngày.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "transshipment-1",
+    "text": "Lô hàng được chuyển tải ở Singapore trước khi đến Rotterdam.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "transshipment-2",
+    "text": "Chuyển tải làm tăng thêm vài ngày nhưng thường giúp giảm cước vận chuyển.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "waybill-1",
+    "text": "Giấy gửi hàng đường biển là đủ khi người mua không cần bán lại hàng trong lúc vận chuyển.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "waybill-2",
+    "text": "Người nhận hàng có thể nhận hàng mà không cần xuất trình giấy gửi hàng.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "wharfage-1",
+    "text": "Cảng thu phí cầu bến cho mỗi tấn hàng đi qua cầu tàu.",
+    "status": "draft"
+  },
+  {
+    "exampleId": "wharfage-2",
+    "text": "Phí cầu bến thường do chủ hàng trả, không phải hãng tàu.",
+    "status": "draft"
+  }
+]

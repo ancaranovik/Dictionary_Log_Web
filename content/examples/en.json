@@ -1,1 +1,974 @@
-[]
+[
+  {
+    "id": "advalorem-1",
+    "termId": "advalorem",
+    "en": "The importer paid a 10% ad valorem duty on the declared value of the machines.",
+    "status": "draft"
+  },
+  {
+    "id": "advalorem-2",
+    "termId": "advalorem",
+    "en": "Because the tax is ad valorem, a higher invoice value means a higher duty bill.",
+    "status": "draft"
+  },
+  {
+    "id": "aisle-1",
+    "termId": "aisle",
+    "en": "Keep the aisle clear so the forklift can reach the back racks.",
+    "status": "draft"
+  },
+  {
+    "id": "aisle-2",
+    "termId": "aisle",
+    "en": "Narrow aisles let us fit more racking into the same warehouse.",
+    "status": "draft"
+  },
+  {
+    "id": "arbitrage-1",
+    "termId": "arbitrage",
+    "en": "The trader made a profit through arbitrage, buying steel in one market and selling it in another.",
+    "status": "draft"
+  },
+  {
+    "id": "arbitrage-2",
+    "termId": "arbitrage",
+    "en": "High freight costs can wipe out the margin on an arbitrage deal.",
+    "status": "draft"
+  },
+  {
+    "id": "backhaul-1",
+    "termId": "backhaul",
+    "en": "After delivering to Hai Phong, the truck picked up a backhaul load to Hanoi.",
+    "status": "draft"
+  },
+  {
+    "id": "backhaul-2",
+    "termId": "backhaul",
+    "en": "Finding backhauls cuts empty miles and lowers our transport cost.",
+    "status": "draft"
+  },
+  {
+    "id": "backorder-1",
+    "termId": "backorder",
+    "en": "The blue cartons are on backorder until the next shipment arrives.",
+    "status": "draft"
+  },
+  {
+    "id": "backorder-2",
+    "termId": "backorder",
+    "en": "We emailed the customer to confirm the backorder and the new delivery date.",
+    "status": "draft"
+  },
+  {
+    "id": "berth-1",
+    "termId": "berth",
+    "en": "The vessel is waiting at anchor because no berth is free until tomorrow.",
+    "status": "draft"
+  },
+  {
+    "id": "berth-2",
+    "termId": "berth",
+    "en": "Loading starts as soon as the ship is alongside the berth.",
+    "status": "draft"
+  },
+  {
+    "id": "bin-1",
+    "termId": "bin",
+    "en": "Scan the bin label before you place the parts on the shelf.",
+    "status": "draft"
+  },
+  {
+    "id": "bin-2",
+    "termId": "bin",
+    "en": "Each bin holds one product, so pickers never mix up items.",
+    "status": "draft"
+  },
+  {
+    "id": "bobtail-1",
+    "termId": "bobtail",
+    "en": "The driver ran bobtail back to the depot after dropping the trailer at the port.",
+    "status": "draft"
+  },
+  {
+    "id": "bobtail-2",
+    "termId": "bobtail",
+    "en": "Bobtail driving needs extra care because the tractor brakes differently without a trailer.",
+    "status": "draft"
+  },
+  {
+    "id": "bonded-1",
+    "termId": "bonded",
+    "en": "The wine is stored in a bonded warehouse until the importer pays the duty.",
+    "status": "draft"
+  },
+  {
+    "id": "bonded-2",
+    "termId": "bonded",
+    "en": "Goods in bonded status can be re-exported without paying import duty.",
+    "status": "draft"
+  },
+  {
+    "id": "brokerage-1",
+    "termId": "brokerage",
+    "en": "The invoice includes a brokerage fee for clearing the shipment at the border.",
+    "status": "draft"
+  },
+  {
+    "id": "brokerage-2",
+    "termId": "brokerage",
+    "en": "We use a licensed brokerage to prepare our customs declarations.",
+    "status": "draft"
+  },
+  {
+    "id": "bulkhead-1",
+    "termId": "bulkhead",
+    "en": "A bulkhead separates the frozen goods from the chilled goods inside the trailer.",
+    "status": "draft"
+  },
+  {
+    "id": "bulkhead-2",
+    "termId": "bulkhead",
+    "en": "Move the bulkhead forward when the load is smaller than the trailer.",
+    "status": "draft"
+  },
+  {
+    "id": "bunkering-1",
+    "termId": "bunkering",
+    "en": "The ship stopped in Singapore for bunkering before crossing the ocean.",
+    "status": "draft"
+  },
+  {
+    "id": "bunkering-2",
+    "termId": "bunkering",
+    "en": "Fuel prices at the bunkering port affect the total voyage cost.",
+    "status": "draft"
+  },
+  {
+    "id": "cabotage-1",
+    "termId": "cabotage",
+    "en": "Cabotage rules stop foreign trucks from making domestic deliveries in many countries.",
+    "status": "draft"
+  },
+  {
+    "id": "cabotage-2",
+    "termId": "cabotage",
+    "en": "The foreign ship could not carry cargo between two local ports because of cabotage laws.",
+    "status": "draft"
+  },
+  {
+    "id": "cantilever-1",
+    "termId": "cantilever",
+    "en": "Steel pipes are stored on cantilever racks because they are too long for pallets.",
+    "status": "draft"
+  },
+  {
+    "id": "cantilever-2",
+    "termId": "cantilever",
+    "en": "A cantilever rack has open arms, so long timber can be loaded from the side.",
+    "status": "draft"
+  },
+  {
+    "id": "carrier-1",
+    "termId": "carrier",
+    "en": "The carrier is responsible for the cargo while it is on the vessel.",
+    "status": "draft"
+  },
+  {
+    "id": "carrier-2",
+    "termId": "carrier",
+    "en": "We compared three carriers before booking the shipment to Europe.",
+    "status": "draft"
+  },
+  {
+    "id": "charter-1",
+    "termId": "charter",
+    "en": "The company chartered a whole aircraft to fly the urgent spare parts.",
+    "status": "draft"
+  },
+  {
+    "id": "charter-2",
+    "termId": "charter",
+    "en": "A time charter lets us use the vessel for six months.",
+    "status": "draft"
+  },
+  {
+    "id": "chassis-1",
+    "termId": "chassis",
+    "en": "The container was lifted onto a chassis and driven out of the terminal.",
+    "status": "draft"
+  },
+  {
+    "id": "chassis-2",
+    "termId": "chassis",
+    "en": "There was a shortage of chassis at the port, so containers waited longer.",
+    "status": "draft"
+  },
+  {
+    "id": "clearance-1",
+    "termId": "clearance",
+    "en": "Customs clearance took two days because some documents were missing.",
+    "status": "draft"
+  },
+  {
+    "id": "clearance-2",
+    "termId": "clearance",
+    "en": "The goods cannot leave the port before clearance is complete.",
+    "status": "draft"
+  },
+  {
+    "id": "consignee-1",
+    "termId": "consignee",
+    "en": "The consignee named on the bill of lading must present it to collect the cargo.",
+    "status": "draft"
+  },
+  {
+    "id": "consignee-2",
+    "termId": "consignee",
+    "en": "Please confirm the consignee's address before we issue the documents.",
+    "status": "draft"
+  },
+  {
+    "id": "consignment-1",
+    "termId": "consignment",
+    "en": "The shop holds the furniture on consignment and pays us only after each piece sells.",
+    "status": "draft"
+  },
+  {
+    "id": "consignment-2",
+    "termId": "consignment",
+    "en": "Unsold items in the consignment can be returned at the end of the season.",
+    "status": "draft"
+  },
+  {
+    "id": "consignor-1",
+    "termId": "consignor",
+    "en": "The consignor booked space on the vessel two weeks before departure.",
+    "status": "draft"
+  },
+  {
+    "id": "consignor-2",
+    "termId": "consignor",
+    "en": "As the consignor, the factory is responsible for packing the goods correctly.",
+    "status": "draft"
+  },
+  {
+    "id": "contraband-1",
+    "termId": "contraband",
+    "en": "Customs officers found contraband hidden inside the furniture.",
+    "status": "draft"
+  },
+  {
+    "id": "contraband-2",
+    "termId": "contraband",
+    "en": "Carrying contraband can lead to the whole shipment being seized.",
+    "status": "draft"
+  },
+  {
+    "id": "crate-1",
+    "termId": "crate",
+    "en": "The glass panels were packed in a wooden crate to stop them breaking.",
+    "status": "draft"
+  },
+  {
+    "id": "crate-2",
+    "termId": "crate",
+    "en": "Mark each crate with 'This way up' and the gross weight.",
+    "status": "draft"
+  },
+  {
+    "id": "deadhead-1",
+    "termId": "deadhead",
+    "en": "The truck had to deadhead 200 km because there was no return load.",
+    "status": "draft"
+  },
+  {
+    "id": "deadhead-2",
+    "termId": "deadhead",
+    "en": "Better planning reduced our deadhead miles by a third.",
+    "status": "draft"
+  },
+  {
+    "id": "demurrage-1",
+    "termId": "demurrage",
+    "en": "The containers sat at the terminal for nine days, so we paid four days of demurrage after the five free days ran out.",
+    "status": "draft"
+  },
+  {
+    "id": "demurrage-2",
+    "termId": "demurrage",
+    "en": "Clear customs quickly to avoid demurrage charges at the port.",
+    "status": "draft"
+  },
+  {
+    "id": "demurrage-3",
+    "termId": "demurrage",
+    "en": "The shipping line agreed to extend free time and waive part of the demurrage.",
+    "status": "draft"
+  },
+  {
+    "id": "detention-1",
+    "termId": "detention",
+    "en": "We kept the empty container at our warehouse too long and were charged detention.",
+    "status": "draft"
+  },
+  {
+    "id": "detention-2",
+    "termId": "detention",
+    "en": "Return the empties within seven days, or detention starts to apply.",
+    "status": "draft"
+  },
+  {
+    "id": "detention-3",
+    "termId": "detention",
+    "en": "Unlike demurrage, detention is charged for time outside the port terminal.",
+    "status": "draft"
+  },
+  {
+    "id": "dispatcher-1",
+    "termId": "dispatcher",
+    "en": "The dispatcher sent the nearest driver to collect the urgent order.",
+    "status": "draft"
+  },
+  {
+    "id": "dispatcher-2",
+    "termId": "dispatcher",
+    "en": "Drivers call the dispatcher if they are delayed at a customer's site.",
+    "status": "draft"
+  },
+  {
+    "id": "diversion-1",
+    "termId": "diversion",
+    "en": "The buyer asked for a diversion, so the cargo went to Busan instead of Tokyo.",
+    "status": "draft"
+  },
+  {
+    "id": "diversion-2",
+    "termId": "diversion",
+    "en": "A diversion in transit usually needs the carrier's approval and an extra fee.",
+    "status": "draft"
+  },
+  {
+    "id": "dock-1",
+    "termId": "dock",
+    "en": "The truck reversed up to dock 4 to unload the pallets.",
+    "status": "draft"
+  },
+  {
+    "id": "dock-2",
+    "termId": "dock",
+    "en": "All docks are busy, so the next truck must wait in the yard.",
+    "status": "draft"
+  },
+  {
+    "id": "draft-1",
+    "termId": "draft",
+    "en": "The port's channel is too shallow for vessels with a draft over 12 metres.",
+    "status": "draft"
+  },
+  {
+    "id": "draft-2",
+    "termId": "draft",
+    "en": "A fully loaded ship has a deeper draft than an empty one.",
+    "status": "draft"
+  },
+  {
+    "id": "drawback-1",
+    "termId": "drawback",
+    "en": "We claimed a drawback on the imported fabric because it was used in exported shirts.",
+    "status": "draft"
+  },
+  {
+    "id": "drawback-2",
+    "termId": "drawback",
+    "en": "Keep the import and export records to support the drawback claim.",
+    "status": "draft"
+  },
+  {
+    "id": "drayage-1",
+    "termId": "drayage",
+    "en": "Drayage from the port to our warehouse costs more than usual this month.",
+    "status": "draft"
+  },
+  {
+    "id": "drayage-2",
+    "termId": "drayage",
+    "en": "A local trucking company handles the drayage between the rail yard and the port.",
+    "status": "draft"
+  },
+  {
+    "id": "dumping-1",
+    "termId": "dumping",
+    "en": "The government added a tax on imported steel after finding evidence of dumping.",
+    "status": "draft"
+  },
+  {
+    "id": "dumping-2",
+    "termId": "dumping",
+    "en": "Dumping can hurt local producers who cannot match the low prices.",
+    "status": "draft"
+  },
+  {
+    "id": "dunnage-1",
+    "termId": "dunnage",
+    "en": "Airbags were used as dunnage to stop the boxes moving in the container.",
+    "status": "draft"
+  },
+  {
+    "id": "dunnage-2",
+    "termId": "dunnage",
+    "en": "Place wooden dunnage under the machine so the forklift can lift it.",
+    "status": "draft"
+  },
+  {
+    "id": "duty-1",
+    "termId": "duty",
+    "en": "The duty on these shoes is 12% of their customs value.",
+    "status": "draft"
+  },
+  {
+    "id": "duty-2",
+    "termId": "duty",
+    "en": "Who pays the import duty depends on the Incoterm in the contract.",
+    "status": "draft"
+  },
+  {
+    "id": "embargo-1",
+    "termId": "embargo",
+    "en": "The embargo means no goods can be shipped to that country.",
+    "status": "draft"
+  },
+  {
+    "id": "embargo-2",
+    "termId": "embargo",
+    "en": "The bank refused the payment because of the trade embargo.",
+    "status": "draft"
+  },
+  {
+    "id": "entrepot-1",
+    "termId": "entrepot",
+    "en": "Singapore has long served as an entrepot for trade in Southeast Asia.",
+    "status": "draft"
+  },
+  {
+    "id": "entrepot-2",
+    "termId": "entrepot",
+    "en": "Goods stored at the entrepot can be re-exported without paying import duty.",
+    "status": "draft"
+  },
+  {
+    "id": "excise-1",
+    "termId": "excise",
+    "en": "Excise is charged on alcohol and tobacco in addition to import duty.",
+    "status": "draft"
+  },
+  {
+    "id": "excise-2",
+    "termId": "excise",
+    "en": "The higher excise on fuel raised the cost of road transport.",
+    "status": "draft"
+  },
+  {
+    "id": "exemption-1",
+    "termId": "exemption",
+    "en": "Under the trade agreement, the parts qualify for an exemption from import duty.",
+    "status": "draft"
+  },
+  {
+    "id": "exemption-2",
+    "termId": "exemption",
+    "en": "You need a certificate of origin to claim the exemption.",
+    "status": "draft"
+  },
+  {
+    "id": "feeder-1",
+    "termId": "feeder",
+    "en": "A feeder vessel brings containers from Hai Phong to the hub port in Singapore.",
+    "status": "draft"
+  },
+  {
+    "id": "feeder-2",
+    "termId": "feeder",
+    "en": "The feeder arrived late, so the boxes missed the connecting mother vessel.",
+    "status": "draft"
+  },
+  {
+    "id": "flotsam-1",
+    "termId": "flotsam",
+    "en": "After the shipwreck, flotsam from the lost containers drifted along the coast.",
+    "status": "draft"
+  },
+  {
+    "id": "flotsam-2",
+    "termId": "flotsam",
+    "en": "Unlike jetsam, flotsam was not thrown overboard on purpose.",
+    "status": "draft"
+  },
+  {
+    "id": "freight-1",
+    "termId": "freight",
+    "en": "The freight was loaded onto the train at midnight.",
+    "status": "draft"
+  },
+  {
+    "id": "freight-2",
+    "termId": "freight",
+    "en": "Ocean freight rates rose sharply during the peak season.",
+    "status": "draft"
+  },
+  {
+    "id": "gaylord-1",
+    "termId": "gaylord",
+    "en": "The plastic pellets are shipped in a gaylord that sits on one pallet.",
+    "status": "draft"
+  },
+  {
+    "id": "gaylord-2",
+    "termId": "gaylord",
+    "en": "Fill each gaylord evenly so it does not lean during transport.",
+    "status": "draft"
+  },
+  {
+    "id": "harmonization-1",
+    "termId": "harmonization",
+    "en": "Harmonization of HS codes means the same product has the same first six digits in most countries.",
+    "status": "draft"
+  },
+  {
+    "id": "harmonization-2",
+    "termId": "harmonization",
+    "en": "Tariff harmonization makes customs declarations easier for exporters.",
+    "status": "draft"
+  },
+  {
+    "id": "haulage-1",
+    "termId": "haulage",
+    "en": "Haulage from the port to the inland depot is included in the quote.",
+    "status": "draft"
+  },
+  {
+    "id": "haulage-2",
+    "termId": "haulage",
+    "en": "The haulage company has fifty trucks and a rail connection.",
+    "status": "draft"
+  },
+  {
+    "id": "indemnity-1",
+    "termId": "indemnity",
+    "en": "The contract gives the shipper an indemnity if the cargo is lost.",
+    "status": "draft"
+  },
+  {
+    "id": "indemnity-2",
+    "termId": "indemnity",
+    "en": "The bank asked for a letter of indemnity before releasing the goods without the original bill of lading.",
+    "status": "draft"
+  },
+  {
+    "id": "intermodal-1",
+    "termId": "intermodal",
+    "en": "Intermodal transport moves the same container by ship, rail and truck.",
+    "status": "draft"
+  },
+  {
+    "id": "intermodal-2",
+    "termId": "intermodal",
+    "en": "Because the container stays sealed, intermodal shipping reduces handling damage.",
+    "status": "draft"
+  },
+  {
+    "id": "inward-1",
+    "termId": "inward",
+    "en": "All inward cargo must be declared to customs on arrival.",
+    "status": "draft"
+  },
+  {
+    "id": "inward-2",
+    "termId": "inward",
+    "en": "The inward vessel is due at the port on Monday morning.",
+    "status": "draft"
+  },
+  {
+    "id": "jetsam-1",
+    "termId": "jetsam",
+    "en": "During the storm, the crew threw some drums overboard, and the jetsam later washed up on the beach.",
+    "status": "draft"
+  },
+  {
+    "id": "jetsam-2",
+    "termId": "jetsam",
+    "en": "Unlike flotsam, jetsam is cargo thrown overboard on purpose.",
+    "status": "draft"
+  },
+  {
+    "id": "lighterage-1",
+    "termId": "lighterage",
+    "en": "The ship was too big for the pier, so the cargo came ashore by lighterage.",
+    "status": "draft"
+  },
+  {
+    "id": "lighterage-2",
+    "termId": "lighterage",
+    "en": "Lighterage adds time and cost, but it reaches ports with shallow water.",
+    "status": "draft"
+  },
+  {
+    "id": "linehaul-1",
+    "termId": "linehaul",
+    "en": "The linehaul from Ho Chi Minh City to Hanoi takes about two days by truck.",
+    "status": "draft"
+  },
+  {
+    "id": "linehaul-2",
+    "termId": "linehaul",
+    "en": "Parcels are sorted at the hub before the overnight linehaul.",
+    "status": "draft"
+  },
+  {
+    "id": "manifest-1",
+    "termId": "manifest",
+    "en": "The cargo manifest lists every container on board the vessel.",
+    "status": "draft"
+  },
+  {
+    "id": "manifest-2",
+    "termId": "manifest",
+    "en": "The carrier must send the manifest to customs before the ship arrives.",
+    "status": "draft"
+  },
+  {
+    "id": "mezzanine-1",
+    "termId": "mezzanine",
+    "en": "We built a mezzanine to store small parts above the packing area.",
+    "status": "draft"
+  },
+  {
+    "id": "mezzanine-2",
+    "termId": "mezzanine",
+    "en": "The mezzanine doubled our storage space without moving to a bigger building.",
+    "status": "draft"
+  },
+  {
+    "id": "mooring-1",
+    "termId": "mooring",
+    "en": "The crew checked the mooring lines as the tide rose.",
+    "status": "draft"
+  },
+  {
+    "id": "mooring-2",
+    "termId": "mooring",
+    "en": "Mooring the vessel safely took longer because of the strong wind.",
+    "status": "draft"
+  },
+  {
+    "id": "outward-1",
+    "termId": "outward",
+    "en": "Outward cargo must be at the terminal before the cut-off time.",
+    "status": "draft"
+  },
+  {
+    "id": "outward-2",
+    "termId": "outward",
+    "en": "The outward vessel left the port on schedule.",
+    "status": "draft"
+  },
+  {
+    "id": "pallet-1",
+    "termId": "pallet",
+    "en": "Each pallet holds forty cartons, stacked and shrink-wrapped.",
+    "status": "draft"
+  },
+  {
+    "id": "pallet-2",
+    "termId": "pallet",
+    "en": "The forklift moved the pallets from the dock to the racking.",
+    "status": "draft"
+  },
+  {
+    "id": "palletization-1",
+    "termId": "palletization",
+    "en": "Palletization lets the warehouse move forty boxes in one forklift trip.",
+    "status": "draft"
+  },
+  {
+    "id": "palletization-2",
+    "termId": "palletization",
+    "en": "Good palletization keeps heavy cartons at the bottom and wraps the load tightly.",
+    "status": "draft"
+  },
+  {
+    "id": "payload-1",
+    "termId": "payload",
+    "en": "The truck's payload is 15 tonnes, so we split the order into two loads.",
+    "status": "draft"
+  },
+  {
+    "id": "payload-2",
+    "termId": "payload",
+    "en": "Lighter packaging increases the payload we can carry per trip.",
+    "status": "draft"
+  },
+  {
+    "id": "picking-1",
+    "termId": "picking",
+    "en": "Picking starts at 7 a.m. so orders can leave on the afternoon trucks.",
+    "status": "draft"
+  },
+  {
+    "id": "picking-2",
+    "termId": "picking",
+    "en": "Barcode scanners reduce mistakes during picking.",
+    "status": "draft"
+  },
+  {
+    "id": "pilotage-1",
+    "termId": "pilotage",
+    "en": "Pilotage is compulsory for large ships entering the river port.",
+    "status": "draft"
+  },
+  {
+    "id": "pilotage-2",
+    "termId": "pilotage",
+    "en": "The pilotage fee is shown separately on the port invoice.",
+    "status": "draft"
+  },
+  {
+    "id": "putaway-1",
+    "termId": "putaway",
+    "en": "Putaway must be finished before the next truck arrives at the dock.",
+    "status": "draft"
+  },
+  {
+    "id": "putaway-2",
+    "termId": "putaway",
+    "en": "The system suggests a putaway location for each pallet.",
+    "status": "draft"
+  },
+  {
+    "id": "quay-1",
+    "termId": "quay",
+    "en": "The containers were unloaded onto the quay by two gantry cranes.",
+    "status": "draft"
+  },
+  {
+    "id": "quay-2",
+    "termId": "quay",
+    "en": "A new quay will let the port handle larger vessels.",
+    "status": "draft"
+  },
+  {
+    "id": "quota-1",
+    "termId": "quota",
+    "en": "Once the import quota is used up, extra rice faces a much higher tariff.",
+    "status": "draft"
+  },
+  {
+    "id": "quota-2",
+    "termId": "quota",
+    "en": "The textile quota for this year was filled by October.",
+    "status": "draft"
+  },
+  {
+    "id": "racking-1",
+    "termId": "racking",
+    "en": "The new racking has five levels for pallet storage.",
+    "status": "draft"
+  },
+  {
+    "id": "racking-2",
+    "termId": "racking",
+    "en": "Damaged racking must be inspected before pallets are placed on it again.",
+    "status": "draft"
+  },
+  {
+    "id": "reefer-1",
+    "termId": "reefer",
+    "en": "Frozen fish is shipped in a reefer set to minus 18 degrees Celsius.",
+    "status": "draft"
+  },
+  {
+    "id": "reefer-2",
+    "termId": "reefer",
+    "en": "The reefer needs power at the terminal to keep the cargo cold.",
+    "status": "draft"
+  },
+  {
+    "id": "replenishment-1",
+    "termId": "replenishment",
+    "en": "Replenishment moves cartons from reserve storage to the picking shelves every night.",
+    "status": "draft"
+  },
+  {
+    "id": "replenishment-2",
+    "termId": "replenishment",
+    "en": "Late replenishment caused empty pick slots during the morning shift.",
+    "status": "draft"
+  },
+  {
+    "id": "sanction-1",
+    "termId": "sanction",
+    "en": "The new sanction bans exports of electronics to the listed companies.",
+    "status": "draft"
+  },
+  {
+    "id": "sanction-2",
+    "termId": "sanction",
+    "en": "Check every buyer against the sanction lists before shipping.",
+    "status": "draft"
+  },
+  {
+    "id": "shrinkage-1",
+    "termId": "shrinkage",
+    "en": "The stock count showed 2% shrinkage caused by damage and theft.",
+    "status": "draft"
+  },
+  {
+    "id": "shrinkage-2",
+    "termId": "shrinkage",
+    "en": "Better security cameras helped reduce shrinkage in the warehouse.",
+    "status": "draft"
+  },
+  {
+    "id": "slotting-1",
+    "termId": "slotting",
+    "en": "Slotting puts fast-moving items close to the packing area.",
+    "status": "draft"
+  },
+  {
+    "id": "slotting-2",
+    "termId": "slotting",
+    "en": "We review slotting every quarter as demand changes.",
+    "status": "draft"
+  },
+  {
+    "id": "staging-1",
+    "termId": "staging",
+    "en": "Orders wait in the staging area until the truck arrives.",
+    "status": "draft"
+  },
+  {
+    "id": "staging-2",
+    "termId": "staging",
+    "en": "Mark the staging lanes clearly so pallets are not loaded onto the wrong truck.",
+    "status": "draft"
+  },
+  {
+    "id": "stevedore-1",
+    "termId": "stevedore",
+    "en": "The stevedores worked through the night to load the ship.",
+    "status": "draft"
+  },
+  {
+    "id": "stevedore-2",
+    "termId": "stevedore",
+    "en": "The stevedore company charges per container handled.",
+    "status": "draft"
+  },
+  {
+    "id": "stowage-1",
+    "termId": "stowage",
+    "en": "Good stowage keeps heavy containers low to keep the ship stable.",
+    "status": "draft"
+  },
+  {
+    "id": "stowage-2",
+    "termId": "stowage",
+    "en": "The chief officer checks the stowage plan before loading begins.",
+    "status": "draft"
+  },
+  {
+    "id": "tare-1",
+    "termId": "tare",
+    "en": "A standard 20-foot container has a tare weight of about 2,200 kg.",
+    "status": "draft"
+  },
+  {
+    "id": "tare-2",
+    "termId": "tare",
+    "en": "Subtract the tare from the gross weight to find the weight of the cargo.",
+    "status": "draft"
+  },
+  {
+    "id": "tariff-1",
+    "termId": "tariff",
+    "en": "The tariff lists a 5% rate for this type of machinery.",
+    "status": "draft"
+  },
+  {
+    "id": "tariff-2",
+    "termId": "tariff",
+    "en": "A new tariff on imported cars took effect in January.",
+    "status": "draft"
+  },
+  {
+    "id": "telematics-1",
+    "termId": "telematics",
+    "en": "Telematics shows us where every truck is and how fast it is driving.",
+    "status": "draft"
+  },
+  {
+    "id": "telematics-2",
+    "termId": "telematics",
+    "en": "The telematics system warned that the engine needed maintenance.",
+    "status": "draft"
+  },
+  {
+    "id": "tractor-1",
+    "termId": "tractor",
+    "en": "The tractor pulled the loaded trailer up the steep hill.",
+    "status": "draft"
+  },
+  {
+    "id": "tractor-2",
+    "termId": "tractor",
+    "en": "We hired an extra tractor to move the trailers in the yard.",
+    "status": "draft"
+  },
+  {
+    "id": "transit-1",
+    "termId": "transit",
+    "en": "The goods were damaged in transit between the factory and the port.",
+    "status": "draft"
+  },
+  {
+    "id": "transit-2",
+    "termId": "transit",
+    "en": "Transit time from Vietnam to Europe by sea is about thirty days.",
+    "status": "draft"
+  },
+  {
+    "id": "transshipment-1",
+    "termId": "transshipment",
+    "en": "The cargo goes through transshipment in Singapore before reaching Rotterdam.",
+    "status": "draft"
+  },
+  {
+    "id": "transshipment-2",
+    "termId": "transshipment",
+    "en": "Transshipment adds a few days but often lowers the freight rate.",
+    "status": "draft"
+  },
+  {
+    "id": "waybill-1",
+    "termId": "waybill",
+    "en": "A sea waybill is enough when the buyer does not need to sell the goods in transit.",
+    "status": "draft"
+  },
+  {
+    "id": "waybill-2",
+    "termId": "waybill",
+    "en": "The consignee can collect the cargo without presenting the waybill.",
+    "status": "draft"
+  },
+  {
+    "id": "wharfage-1",
+    "termId": "wharfage",
+    "en": "The port charges wharfage for every tonne of cargo that crosses the pier.",
+    "status": "draft"
+  },
+  {
+    "id": "wharfage-2",
+    "termId": "wharfage",
+    "en": "Wharfage is usually paid by the cargo owner, not the shipping line.",
+    "status": "draft"
+  }
+]

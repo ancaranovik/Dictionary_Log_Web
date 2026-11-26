@@ -58,3 +58,37 @@ describe("content", () => {
     expect(c.translation("de", "demurrage")).toBeUndefined();
   });
 });
+
+const squash = (s: string) =>
+  s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[\s-]/g, "");
+
+describe("examples (drafts)", () => {
+  const c = loadContent();
+  const all = (id: string) => c.examples(id, { includeDrafts: true });
+
+  it("every term has 2 or 3 examples", () => {
+    c.terms.forEach((t) => expect([2, 3], t.id).toContain(all(t.id).length));
+  });
+
+  it("each example contains its term (case-insensitive, allowing plural -s)", () => {
+    c.terms.forEach((t) => all(t.id).forEach((e) => expect(squash(e.en), `${t.id}: ${e.en}`).toContain(squash(t.term))));
+  });
+
+  it("each example has a vi translation", () => {
+    c.terms.forEach((t) =>
+      all(t.id).forEach((e) => expect(c.exampleTranslation(e.id, "vi", { includeDrafts: true })?.text, e.id).toBeTruthy()),
+    );
+  });
+
+  it("examples() hides drafts unless includeDrafts", () => {
+    expect(all("demurrage").length).toBeGreaterThan(0);
+    expect(c.examples("demurrage", { includeDrafts: false })).toEqual([]);
+    const first = all("demurrage")[0]!;
+    expect(c.exampleTranslation(first.id, "vi", { includeDrafts: false })).toBeUndefined();
+  });
+
+  it("example ids are unique", () => {
+    const ids = c.terms.flatMap((t) => all(t.id).map((e) => e.id));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+});
