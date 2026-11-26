@@ -21,6 +21,7 @@
     "@fontsource-variable/merriweather": "^5.3.0",
     "@fontsource/andika": "^5.3.0",
     "@fontsource/be-vietnam-pro": "^5.3.0",
+    "idb": "^8.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.3"
@@ -37,6 +38,7 @@
     "@vitejs/plugin-react": "^6.3.0",
     "eslint": "^10.15.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "fake-indexeddb": "^6.2.8",
     "globals": "^17.14.0",
     "jsdom": "^31.0.1",
     "typescript": "^6.0.3",
