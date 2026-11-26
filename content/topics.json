@@ -1,0 +1,44 @@
+[
+  {
+    "id": "customs",
+    "name": {
+      "en": "Customs & Trade",
+      "vi": "Hải quan & Thương mại"
+    }
+  },
+  {
+    "id": "ports",
+    "name": {
+      "en": "Ports & Shipping",
+      "vi": "Cảng & Vận tải biển"
+    }
+  },
+  {
+    "id": "warehouse",
+    "name": {
+      "en": "Warehousing",
+      "vi": "Kho bãi"
+    }
+  },
+  {
+    "id": "road",
+    "name": {
+      "en": "Road & Intermodal",
+      "vi": "Vận tải bộ & Đa phương thức"
+    }
+  },
+  {
+    "id": "cargo",
+    "name": {
+      "en": "Cargo & Packaging",
+      "vi": "Hàng hóa & Đóng gói"
+    }
+  },
+  {
+    "id": "docs",
+    "name": {
+      "en": "Documents & Charges",
+      "vi": "Chứng từ & Chi phí"
+    }
+  }
+]

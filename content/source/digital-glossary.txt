@@ -1,0 +1,81 @@
+Here is the consolidated 80-term single-word English logistics glossary formatted as a single continuous numbered list for easy copying or importing into your digital glossary:
+1. Advalorem `/ˌæd vəˈlɔː.rem/` — EN: A customs duty or tax calculated as a fixed percentage of the assessed monetary value of the imported goods. | VN: Thuế tính theo giá trị (tính theo % tổng giá trị lô hàng).
+2. Aisle `/aɪl/` — EN: The open passageway between storage racks allowing forklifts and workers to access inventory. | VN: Lối đi giữa các kệ hàng trong kho.
+3. Arbitrage `/ˈɑː.bɪ.trɑːʒ/` — EN: Purchasing goods in one market and immediately selling them in another to profit from price differentials. | VN: Kinh doanh chênh lệch giá giữa các thị trường.
+4. Backhaul `/ˈbæk.hɔːl/` — EN: A return trip of a commercial vehicle carrying cargo back toward its point of origin rather than returning empty. | VN: Chuyến hàng chiều về (tận dụng chiều quay đầu để chở hàng).
+5. Backorder `/ˈbækˌɔː.dər/` — EN: An unfulfilled customer order for an item that is temporarily out of stock. | VN: Đơn hàng chờ / nợ hàng (do kho tạm hết hàng).
+6. Berth `/bɜːrθ/` — EN: A designated space in a port or harbor where a vessel is moored for loading or unloading cargo. | VN: Cầu tàu / Bến đậu tàu tại cảng.
+7. Bin `/bɪn/` — EN: A specific subdivided storage slot or container within a warehouse racking system. | VN: Ô kệ / Ngăn chứa hàng trên kệ kho.
+8. Bobtail `/ˈbɒb.teɪl/` — EN: Operating a semi-truck tractor unit without an attached trailer. | VN: Chạy xe đầu kéo không kéo theo rơ-moóc.
+9. Bonded `/ˈbɒn.dɪd/` — EN: Status of goods or facilities placed under customs control until import duties are paid or goods are re-exported. | VN: Ngoại quan (chịu sự giám sát hải quan, chưa nộp thuế nhập khẩu).
+10. Brokerage `/ˈbrəʊ.kər.ɪdʒ/` — EN: The service and fee associated with a licensed customs broker clearing shipments through government borders. | VN: Dịch vụ / Phí môi giới khai báo hải quan.
+11. Bulkhead `/ˈbʌlk.hed/` — EN: A partition inside a trailer, railcar, or ship used to separate cargo loads or control temperature zones. | VN: Vách ngăn khoang hàng trong thùng xe hoặc hầm tàu.
+12. Bunkering `/ˈbʌŋ.kər.ɪŋ/` — EN: The process of supplying fuel to ships for their own propulsion and machinery operation. | VN: Hoạt động cung ứng nhiên liệu (bơm dầu) cho tàu biển.
+13. Cabotage `/ˈkæb.ə.tɑːʒ/` — EN: Transport of goods between two points within the same country by a vessel or vehicle registered in another country. | VN: Vận tải nội địa thực hiện bởi phương tiện đăng ký ở nước ngoài.
+14. Cantilever `/ˈkæn.tɪˌliː.vər/` — EN: A specialized racking system with horizontal arms extending from a vertical column, used for long items like pipes or lumber. | VN: Kệ tay đỡ chuyên dùng chứa hàng dài (ống thép, gỗ thanh).
+15. Carrier `/ˈkær.i.ər/` — EN: A person or company legally authorized to transport goods or passengers for compensation. | VN: Người chuyên chở / Hãng vận tải.
+16. Charter `/ˈtʃɑːr.tər/` — EN: The contractual hiring of an entire vessel, aircraft, or vehicle for a specific voyage or time period. | VN: Thuê chuyến / Thuê bao trọn tàu hoặc máy bay.
+17. Chassis `/ˈʃæs.i/` — EN: A specialized wheeled trailer frame built specifically to carry ocean shipping containers over the road. | VN: Sơ-mi rơ-moóc / Khung gầm chở container đường bộ.
+18. Clearance `/ˈklɪə.rəns/` — EN: Official authorization granted by customs authorities allowing goods to enter or leave a country. | VN: Thủ tục thông quan hàng hóa xuất nhập khẩu.
+19. Consignee `/ˌkɒn.saɪˈniː/` — EN: The party designated on the bill of lading to receive the shipment. | VN: Người nhận hàng (ghi trên vận đơn).
+20. Consignment `/kənˈsaɪn.mənt/` — EN: A batch of goods sent to a retailer or agent to be sold, where payment is made only after the items sell. | VN: Hàng ký gửi / Lô hàng gửi bán.
+21. Consignor `/kənˈsaɪ.nər/` — EN: The party initiating the shipment of goods (the shipper or sender). | VN: Người gửi hàng.
+22. Contraband `/ˈkɒn.trə.bænd/` — EN: Goods that are illegal to import, export, or possess under national or international law. | VN: Hàng lậu / Hàng cấm xuất nhập khẩu.
+23. Crate `/kreɪt/` — EN: A rigid shipping container constructed of wood, plastic, or metal slats used to protect heavy or fragile goods. | VN: Thùng thưa / Kiện gỗ bảo vệ hàng hóa.
+24. Deadhead `/ˈded.hed/` — EN: Driving a commercial truck with an empty trailer, generating operating costs without freight revenue. | VN: Chạy xe rỗng / Chạy không tải.
+25. Demurrage `/dɪˈmɜː.rɪdʒ/` — EN: A penalty charge incurred when a container or vessel exceeds the allotted free time at a port or terminal. | VN: Phí lưu container tại bãi cảng quá hạn (DEM).
+26. Detention `/dɪˈten.ʃən/` — EN: A fee charged for holding a carrier's container or equipment outside the port terminal beyond the allowed free days. | VN: Phí lưu container tại kho riêng quá hạn (DET).
+27. Dispatcher `/dɪˈspætʃ.ər/` — EN: Personnel responsible for scheduling, routing, and tracking drivers and freight vehicles. | VN: Nhân viên điều phối vận tải.
+28. Diversion `/daɪˈvɜː.ʒən/` — EN: Changing the destination or consignee of a shipment while it is already in transit. | VN: Chuyển hướng lô hàng khi đang trên đường vận chuyển.
+29. Dock `/dɒk/` — EN: An elevated platform at a warehouse where trucks back up to load or unload freight. | VN: Cửa xuất nhập hàng / Sàn nâng bốc dỡ tại kho.
+30. Draft `/dræft/` — EN: The vertical distance between the waterline and the bottom of a ship's hull, determining minimum water depth required. | VN: Mớn nước của tàu.
+31. Drawback `/ˈdrɔː.bæk/` — EN: A refund of previously paid customs duties when imported materials are subsequently re-exported or used in exported products. | VN: Hoàn thuế nhập khẩu (khi tái xuất hoặc sản xuất hàng xuất khẩu).
+32. Drayage `/ˈdreɪ.ɪdʒ/` — EN: The short-distance transport of containerized freight between a port, rail ramp, and nearby warehouse. | VN: Vận chuyển container chặng ngắn từ cảng/ga về kho.
+33. Dumping `/ˈdʌm.pɪŋ/` — EN: Exporting products at a price lower than their normal value in the exporter's domestic market to gain market share. | VN: Bán phá giá hàng xuất khẩu.
+34. Dunnage `/ˈdʌn.ɪdʒ/` — EN: Inexpensive padding material (such as wood blocks, airbags, or foam) used to brace and protect cargo during transit. | VN: Vật liệu chèn lót chống va đập cho hàng hóa.
+35. Duty `/ˈdjuː.ti/` — EN: A direct tax imposed by a government on imported or occasionally exported commodities. | VN: Thuế xuất nhập khẩu.
+36. Embargo `/ɪmˈbɑː.ɡəʊ/` — EN: An official government ban prohibiting commercial trade or specific cargo movement with a particular country. | VN: Lệnh cấm vận thương mại.
+37. Entrepot `/ˈɒn.trə.pəʊ/` — EN: A port, city, or trading post where merchandise may be imported, stored, or traded without paying import duties. | VN: Cảng hoặc trung tâm trung chuyển miễn thuế.
+38. Excise `/ˈek.saɪz/` — EN: An internal tax levied on the manufacture, sale, or consumption of specific goods (such as fuel, alcohol, or tobacco). | VN: Thuế tiêu thụ đặc biệt.
+39. Exemption `/ɪɡˈzemp.ʃən/` — EN: Official relief from paying standard customs duties or taxes under specific trade agreements or regulations. | VN: Miễn thuế xuất nhập khẩu.
+40. Feeder `/ˈfiː.dər/` — EN: A smaller vessel that transports containers between regional ports and major deep-sea hub ports. | VN: Tàu gom hàng / Tàu trung chuyển cỡ nhỏ.
+41. Flotsam `/ˈflɒt.səm/` — EN: Wreckage or cargo found floating on the sea after a shipwreck. | VN: Hàng hóa trôi nổi trên biển sau tai nạn đắm tàu.
+42. Freight `/freɪt/` — EN: Goods or commodities transported in bulk by truck, train, ship, or aircraft, or the fee paid for that transport. | VN: Hàng hóa vận chuyển hoặc cước phí vận tải.
+43. Gaylord `/ˈɡeɪ.lɔːrd/` — EN: A large, pallet-sized corrugated cardboard box used for shipping bulk loose materials. | VN: Thùng carton cỡ lớn đặt vừa một pallet.
+44. Harmonization `/ˌhɑː.mə.naɪˈzeɪ.ʃən/` — EN: Standardizing customs classifications and tariff codes internationally using the Harmonized System (HS). | VN: Hài hòa hóa danh mục và mã phân loại hàng hóa (hệ thống HS).
+45. Haulage `/ˈhɔː.lɪdʒ/` — EN: The commercial transport of goods by road or rail, including the charges associated with moving containers inland. | VN: Hoạt động và chi phí vận tải container nội địa (đường bộ/sắt).
+46. Indemnity `/ɪnˈdem.nə.ti/` — EN: Contractual compensation or protection against financial loss, damage, or liability during transit. | VN: Bồi thường thiệt hại / Cam kết miễn trách nhiệm.
+47. Intermodal `/ˌɪn.təˈməʊ.dəl/` — EN: Freight movement utilizing multiple transport modes (e.g., ship, rail, truck) while cargo stays inside the same container. | VN: Vận tải đa phương thức nguyên container.
+48. Inward `/ˈɪn.wəd/` — EN: Customs terminology referring to goods, vessels, or cargo arriving into a country or port. | VN: Chiều nhập / Hàng hóa hoặc tàu đến cảng.
+49. Jetsam `/ˈdʒet.səm/` — EN: Cargo deliberately thrown overboard to lighten a ship in distress, which subsequently washes ashore. | VN: Hàng hóa bị chủ động vứt bỏ xuống biển để giảm tải.
+50. Lighterage `/ˈlaɪ.tər.ɪdʒ/` — EN: The process of transferring cargo between a large vessel and shore using smaller shallow-draft barges (lighters). | VN: Chuyển tải hàng hóa bằng sà lan nhỏ.
+51. Linehaul `/ˈlaɪn.hɔːl/` — EN: The long-distance movement of freight between major cities, hubs, or terminals. | VN: Vận tải đường trục cự ly dài giữa các trung tâm lớn.
+52. Manifest `/ˈmæn.ɪ.fest/` — EN: A comprehensive document listing all cargo, passengers, and crew on board a ship or aircraft. | VN: Bản lược khai hàng hóa chuyên chở trên phương tiện.
+53. Mezzanine `/ˈmez.ə.niːn/` — EN: An intermediate elevated floor constructed within a high-ceiling warehouse to double usable storage or workspace. | VN: Sàn lửng / Kệ sàn tăng diện tích lưu trữ trong kho.
+54. Mooring `/ˈmɔː.rɪŋ/` — EN: Securing a vessel to a fixed structure (such as a pier or buoy) using cables, ropes, or anchors. | VN: Hoạt động neo đậu / buộc cố định tàu vào bến.
+55. Outward `/ˈaʊt.wəd/` — EN: Customs terminology referring to goods, vessels, or cargo departing from a country or port. | VN: Chiều xuất / Hàng hóa hoặc tàu rời cảng.
+56. Pallet `/ˈpæl.ət/` — EN: A flat portable platform supporting stacked goods for mechanical lifting by forklifts or pallet jacks. | VN: Kệ kê hàng phẳng dùng cho xe nâng.
+57. Palletization `/ˌpæl.ə.taɪˈzeɪ.ʃən/` — EN: The process of stacking and securing individual cases onto a pallet to create a single unit load. | VN: Quy trình đóng kiện và cố định hàng lên pallet.
+58. Payload `/ˈpeɪ.ləʊd/` — EN: The actual weight of the revenue-producing cargo carried by a vehicle, excluding the vehicle's own empty weight. | VN: Tải trọng hàng hóa thực tế trên phương tiện.
+59. Picking `/ˈpɪk.ɪŋ/` — EN: The warehouse operation of retrieving specific items from storage locations to fulfill customer orders. | VN: Nghiệp vụ lấy hàng / soạn hàng theo đơn.
+60. Pilotage `/ˈpaɪ.lə.tɪdʒ/` — EN: The navigation of a vessel through congested or hazardous waters, such as harbors or river mouths, by a local specialist. | VN: Dịch vụ hoa tiêu dẫn tàu ra vào cảng.
+61. Putaway `/ˈpʊt.ə.weɪ/` — EN: The workflow of moving incoming goods from the receiving dock to their designated storage locations. | VN: Quy trình cất hàng nhập kho vào đúng vị trí kệ.
+62. Quay `/kiː/` — EN: A concrete or stone platform lying alongside water for loading and unloading ships. | VN: Bến cảng / Cầu cảng bốc dỡ hàng.
+63. Quota `/ˈkwəʊ.tə/` — EN: A government-imposed quantitative limit on the volume or value of a specific good that can be imported during a set period. | VN: Hạn ngạch xuất nhập khẩu.
+64. Racking `/ˈræk.ɪŋ/` — EN: Metal shelving structures engineered to store palletized goods vertically in multiple tiers. | VN: Hệ thống kệ thép chứa hàng nhiều tầng.
+65. Reefer `/ˈriː.fər/` — EN: A refrigerated shipping container or truck trailer equipped with a cooling unit for temperature-sensitive cargo. | VN: Container lạnh hoặc xe tải đông lạnh.
+66. Replenishment `/rɪˈplen.ɪʃ.mənt/` — EN: Moving inventory from bulk reserve storage to active picking zones to prevent stockouts. | VN: Bổ sung hàng từ kho dự trữ ra khu vực soạn hàng.
+67. Sanction `/ˈsæŋk.ʃən/` — EN: Economic or trade restrictions imposed by governments or international bodies against a targeted nation or entity. | VN: Lệnh trừng phạt kinh tế / thương mại.
+68. Shrinkage `/ˈʃrɪŋ.kɪdʒ/` — EN: Inventory loss caused by theft, damage, administrative error, or spoilage. | VN: Hao hụt tồn kho (do mất mát, hư hỏng, sai lệch).
+69. Slotting `/ˈslɒt.ɪŋ/` — EN: Optimizing warehouse layout by assigning items to storage locations based on turnover speed, size, and weight. | VN: Quy hoạch và phân bổ vị trí lưu trữ tối ưu trong kho.
+70. Staging `/ˈsteɪ.dʒɪŋ/` — EN: Temporarily placing received or picked goods in a designated floor area prior to putaway or loading. | VN: Khu vực tập kết hàng tạm thời trước khi nhập kệ hoặc xuất xe.
+71. Stevedore `/ˈstiː.və.dɔːr/` — EN: A dockworker or firm employed to load and unload cargo from vessels at a port. | VN: Công nhân hoặc đơn vị bốc xếp hàng hóa tại cảng.
+72. Stowage `/ˈstəʊ.ɪdʒ/` — EN: The systematic placement and securing of cargo inside a ship's hold or shipping container to maximize space and stability. | VN: Kỹ thuật sắp xếp và chèn lót hàng trong hầm tàu/container.
+73. Tare `/teər/` — EN: The unladen (empty) weight of a container, vehicle, or packaging material. | VN: Trọng lượng bì (vỏ container hoặc bao bì khi không có hàng).
+74. Tariff `/ˈtær.ɪf/` — EN: An official schedule or list of duties and taxes imposed by a government on imports or exports. | VN: Biểu thuế / Thuế quan xuất nhập khẩu.
+75. Telematics `/ˌtel.ɪˈmæt.ɪks/` — EN: Technology combining GPS tracking and onboard diagnostics to monitor fleet location, speed, and maintenance. | VN: Công nghệ viễn thông giám sát hành trình đội xe.
+76. Tractor `/ˈtræk.tər/` — EN: The motorized front cab unit of a semi-truck that pulls a freight trailer. | VN: Xe đầu kéo.
+77. Transit `/ˈtræn.zɪt/` — EN: The physical passage or movement of goods from origin to destination. | VN: Quá cảnh / Quá trình hàng đang trên đường vận chuyển.
+78. Transshipment `/trænsˈʃɪp.mənt/` — EN: Unloading cargo from one vessel or vehicle and transferring it to another to complete its journey. | VN: Chuyển tải hàng hóa sang phương tiện khác tại cảng trung gian.
+79. Waybill `/ˈweɪ.bɪl/` — EN: A non-negotiable transport document issued by a carrier detailing shipment contents, route, and terms. | VN: Giấy gửi hàng (vận đơn không có chức năng chuyển nhượng).
+80. Wharfage `/ˈwɔː.fɪdʒ/` — EN: A fee charged by a port authority for the use of a wharf or pier to handle cargo. | VN: Phí cầu bến cảng.

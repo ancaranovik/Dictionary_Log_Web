@@ -1,0 +1,642 @@
+[
+  {
+    "id": "advalorem",
+    "code": "LGX 001",
+    "term": "Advalorem",
+    "ipa": "/ˌæd vəˈlɔː.rem/",
+    "en": "A customs duty or tax calculated as a fixed percentage of the assessed monetary value of the imported goods.",
+    "topic": "customs"
+  },
+  {
+    "id": "aisle",
+    "code": "LGX 002",
+    "term": "Aisle",
+    "ipa": "/aɪl/",
+    "en": "The open passageway between storage racks allowing forklifts and workers to access inventory.",
+    "topic": "warehouse"
+  },
+  {
+    "id": "arbitrage",
+    "code": "LGX 003",
+    "term": "Arbitrage",
+    "ipa": "/ˈɑː.bɪ.trɑːʒ/",
+    "en": "Purchasing goods in one market and immediately selling them in another to profit from price differentials.",
+    "topic": "customs"
+  },
+  {
+    "id": "backhaul",
+    "code": "LGX 004",
+    "term": "Backhaul",
+    "ipa": "/ˈbæk.hɔːl/",
+    "en": "A return trip of a commercial vehicle carrying cargo back toward its point of origin rather than returning empty.",
+    "topic": "road"
+  },
+  {
+    "id": "backorder",
+    "code": "LGX 005",
+    "term": "Backorder",
+    "ipa": "/ˈbækˌɔː.dər/",
+    "en": "An unfulfilled customer order for an item that is temporarily out of stock.",
+    "topic": "warehouse"
+  },
+  {
+    "id": "berth",
+    "code": "LGX 006",
+    "term": "Berth",
+    "ipa": "/bɜːrθ/",
+    "en": "A designated space in a port or harbor where a vessel is moored for loading or unloading cargo.",
+    "topic": "ports"
+  },
+  {
+    "id": "bin",
+    "code": "LGX 007",
+    "term": "Bin",
+    "ipa": "/bɪn/",
+    "en": "A specific subdivided storage slot or container within a warehouse racking system.",
+    "topic": "warehouse"
+  },
+  {
+    "id": "bobtail",
+    "code": "LGX 008",
+    "term": "Bobtail",
+    "ipa": "/ˈbɒb.teɪl/",
+    "en": "Operating a semi-truck tractor unit without an attached trailer.",
+    "topic": "road"
+  },
+  {
+    "id": "bonded",
+    "code": "LGX 009",
+    "term": "Bonded",
+    "ipa": "/ˈbɒn.dɪd/",
+    "en": "Status of goods or facilities placed under customs control until import duties are paid or goods are re-exported.",
+    "topic": "customs"
+  },
+  {
+    "id": "brokerage",
+    "code": "LGX 010",
+    "term": "Brokerage",
+    "ipa": "/ˈbrəʊ.kər.ɪdʒ/",
+    "en": "The service and fee associated with a licensed customs broker clearing shipments through government borders.",
+    "topic": "customs"
+  },
+  {
+    "id": "bulkhead",
+    "code": "LGX 011",
+    "term": "Bulkhead",
+    "ipa": "/ˈbʌlk.hed/",
+    "en": "A partition inside a trailer, railcar, or ship used to separate cargo loads or control temperature zones.",
+    "topic": "ports"
+  },
+  {
+    "id": "bunkering",
+    "code": "LGX 012",
+    "term": "Bunkering",
+    "ipa": "/ˈbʌŋ.kər.ɪŋ/",
+    "en": "The process of supplying fuel to ships for their own propulsion and machinery operation.",
+    "topic": "ports"
+  },
+  {
+    "id": "cabotage",
+    "code": "LGX 013",
+    "term": "Cabotage",
+    "ipa": "/ˈkæb.ə.tɑːʒ/",
+    "en": "Transport of goods between two points within the same country by a vessel or vehicle registered in another country.",
+    "topic": "customs"
+  },
+  {
+    "id": "cantilever",
+    "code": "LGX 014",
+    "term": "Cantilever",
+    "ipa": "/ˈkæn.tɪˌliː.vər/",
+    "en": "A specialized racking system with horizontal arms extending from a vertical column, used for long items like pipes or lumber.",
+    "topic": "warehouse"
+  },
+  {
+    "id": "carrier",
+    "code": "LGX 015",
+    "term": "Carrier",
+    "ipa": "/ˈkær.i.ər/",
+    "en": "A person or company legally authorized to transport goods or passengers for compensation.",
+    "topic": "docs"
+  },
+  {
+    "id": "charter",
+    "code": "LGX 016",
+    "term": "Charter",
+    "ipa": "/ˈtʃɑːr.tər/",
+    "en": "The contractual hiring of an entire vessel, aircraft, or vehicle for a specific voyage or time period.",
+    "topic": "ports"
+  },
+  {
+    "id": "chassis",
+    "code": "LGX 017",
+    "term": "Chassis",
+    "ipa": "/ˈʃæs.i/",
+    "en": "A specialized wheeled trailer frame built specifically to carry ocean shipping containers over the road.",
+    "topic": "road"
+  },
+  {
+    "id": "clearance",
+    "code": "LGX 018",
+    "term": "Clearance",
+    "ipa": "/ˈklɪə.rəns/",
+    "en": "Official authorization granted by customs authorities allowing goods to enter or leave a country.",
+    "topic": "customs"
+  },
+  {
+    "id": "consignee",
+    "code": "LGX 019",
+    "term": "Consignee",
+    "ipa": "/ˌkɒn.saɪˈniː/",
+    "en": "The party designated on the bill of lading to receive the shipment.",
+    "topic": "docs"
+  },
+  {
+    "id": "consignment",
+    "code": "LGX 020",
+    "term": "Consignment",
+    "ipa": "/kənˈsaɪn.mənt/",
+    "en": "A batch of goods sent to a retailer or agent to be sold, where payment is made only after the items sell.",
+    "topic": "docs"
+  },
+  {
+    "id": "consignor",
+    "code": "LGX 021",
+    "term": "Consignor",
+    "ipa": "/kənˈsaɪ.nər/",
+    "en": "The party initiating the shipment of goods (the shipper or sender).",
+    "topic": "docs"
+  },
+  {
+    "id": "contraband",
+    "code": "LGX 022",
+    "term": "Contraband",
+    "ipa": "/ˈkɒn.trə.bænd/",
+    "en": "Goods that are illegal to import, export, or possess under national or international law.",
+    "topic": "customs"
+  },
+  {
+    "id": "crate",
+    "code": "LGX 023",
+    "term": "Crate",
+    "ipa": "/kreɪt/",
+    "en": "A rigid shipping container constructed of wood, plastic, or metal slats used to protect heavy or fragile goods.",
+    "topic": "cargo"
+  },
+  {
+    "id": "deadhead",
+    "code": "LGX 024",
+    "term": "Deadhead",
+    "ipa": "/ˈded.hed/",
+    "en": "Driving a commercial truck with an empty trailer, generating operating costs without freight revenue.",
+    "topic": "road"
+  },
+  {
+    "id": "demurrage",
+    "code": "LGX 025",
+    "term": "Demurrage",
+    "ipa": "/dɪˈmɜː.rɪdʒ/",
+    "en": "A penalty charge incurred when a container or vessel exceeds the allotted free time at a port or terminal.",
+    "topic": "docs"
+  },
+  {
+    "id": "detention",
+    "code": "LGX 026",
+    "term": "Detention",
+    "ipa": "/dɪˈten.ʃən/",
+    "en": "A fee charged for holding a carrier's container or equipment outside the port terminal beyond the allowed free days.",
+    "topic": "docs"
+  },
+  {
+    "id": "dispatcher",
+    "code": "LGX 027",
+    "term": "Dispatcher",
+    "ipa": "/dɪˈspætʃ.ər/",
+    "en": "Personnel responsible for scheduling, routing, and tracking drivers and freight vehicles.",
+    "topic": "road"
+  },
+  {
+    "id": "diversion",
+    "code": "LGX 028",
+    "term": "Diversion",
+    "ipa": "/daɪˈvɜː.ʒən/",
+    "en": "Changing the destination or consignee of a shipment while it is already in transit.",
+    "topic": "docs"
+  },
+  {
+    "id": "dock",
+    "code": "LGX 029",
+    "term": "Dock",
+    "ipa": "/dɒk/",
+    "en": "An elevated platform at a warehouse where trucks back up to load or unload freight.",
+    "topic": "warehouse"
+  },
+  {
+    "id": "draft",
+    "code": "LGX 030",
+    "term": "Draft",
+    "ipa": "/dræft/",
+    "en": "The vertical distance between the waterline and the bottom of a ship's hull, determining minimum water depth required.",
+    "topic": "ports"
+  },
+  {
+    "id": "drawback",
+    "code": "LGX 031",
+    "term": "Drawback",
+    "ipa": "/ˈdrɔː.bæk/",
+    "en": "A refund of previously paid customs duties when imported materials are subsequently re-exported or used in exported products.",
+    "topic": "customs"
+  },
+  {
+    "id": "drayage",
+    "code": "LGX 032",
+    "term": "Drayage",
+    "ipa": "/ˈdreɪ.ɪdʒ/",
+    "en": "The short-distance transport of containerized freight between a port, rail ramp, and nearby warehouse.",
+    "topic": "road"
+  },
+  {
+    "id": "dumping",
+    "code": "LGX 033",
+    "term": "Dumping",
+    "ipa": "/ˈdʌm.pɪŋ/",
+    "en": "Exporting products at a price lower than their normal value in the exporter's domestic market to gain market share.",
+    "topic": "customs"
+  },
+  {
+    "id": "dunnage",
+    "code": "LGX 034",
+    "term": "Dunnage",
+    "ipa": "/ˈdʌn.ɪdʒ/",
+    "en": "Inexpensive padding material (such as wood blocks, airbags, or foam) used to brace and protect cargo during transit.",
+    "topic": "cargo"
+  },
+  {
+    "id": "duty",
+    "code": "LGX 035",
+    "term": "Duty",
+    "ipa": "/ˈdjuː.ti/",
+    "en": "A direct tax imposed by a government on imported or occasionally exported commodities.",
+    "topic": "customs"
+  },
+  {
+    "id": "embargo",
+    "code": "LGX 036",
+    "term": "Embargo",
+    "ipa": "/ɪmˈbɑː.ɡəʊ/",
+    "en": "An official government ban prohibiting commercial trade or specific cargo movement with a particular country.",
+    "topic": "customs"
+  },
+  {
+    "id": "entrepot",
+    "code": "LGX 037",
+    "term": "Entrepot",
+    "ipa": "/ˈɒn.trə.pəʊ/",
+    "en": "A port, city, or trading post where merchandise may be imported, stored, or traded without paying import duties.",
+    "topic": "customs"
+  },
+  {
+    "id": "excise",
+    "code": "LGX 038",
+    "term": "Excise",
+    "ipa": "/ˈek.saɪz/",
+    "en": "An internal tax levied on the manufacture, sale, or consumption of specific goods (such as fuel, alcohol, or tobacco).",
+    "topic": "customs"
+  },
+  {
+    "id": "exemption",
+    "code": "LGX 039",
+    "term": "Exemption",
+    "ipa": "/ɪɡˈzemp.ʃən/",
+    "en": "Official relief from paying standard customs duties or taxes under specific trade agreements or regulations.",
+    "topic": "customs"
+  },
+  {
+    "id": "feeder",
+    "code": "LGX 040",
+    "term": "Feeder",
+    "ipa": "/ˈfiː.dər/",
+    "en": "A smaller vessel that transports containers between regional ports and major deep-sea hub ports.",
+    "topic": "ports"
+  },
+  {
+    "id": "flotsam",
+    "code": "LGX 041",
+    "term": "Flotsam",
+    "ipa": "/ˈflɒt.səm/",
+    "en": "Wreckage or cargo found floating on the sea after a shipwreck.",
+    "topic": "ports"
+  },
+  {
+    "id": "freight",
+    "code": "LGX 042",
+    "term": "Freight",
+    "ipa": "/freɪt/",
+    "en": "Goods or commodities transported in bulk by truck, train, ship, or aircraft, or the fee paid for that transport.",
+    "topic": "cargo"
+  },
+  {
+    "id": "gaylord",
+    "code": "LGX 043",
+    "term": "Gaylord",
+    "ipa": "/ˈɡeɪ.lɔːrd/",
+    "en": "A large, pallet-sized corrugated cardboard box used for shipping bulk loose materials.",
+    "topic": "cargo"
+  },
+  {
+    "id": "harmonization",
+    "code": "LGX 044",
+    "term": "Harmonization",
+    "ipa": "/ˌhɑː.mə.naɪˈzeɪ.ʃən/",
+    "en": "Standardizing customs classifications and tariff codes internationally using the Harmonized System (HS).",
+    "topic": "customs"
+  },
+  {
+    "id": "haulage",
+    "code": "LGX 045",
+    "term": "Haulage",
+    "ipa": "/ˈhɔː.lɪdʒ/",
+    "en": "The commercial transport of goods by road or rail, including the charges associated with moving containers inland.",
+    "topic": "road"
+  },
+  {
+    "id": "indemnity",
+    "code": "LGX 046",
+    "term": "Indemnity",
+    "ipa": "/ɪnˈdem.nə.ti/",
+    "en": "Contractual compensation or protection against financial loss, damage, or liability during transit.",
+    "topic": "docs"
+  },
+  {
+    "id": "intermodal",
+    "code": "LGX 047",
+    "term": "Intermodal",
+    "ipa": "/ˌɪn.təˈməʊ.dəl/",
+    "en": "Freight movement utilizing multiple transport modes (e.g., ship, rail, truck) while cargo stays inside the same container.",
+    "topic": "road"
+  },
+  {
+    "id": "inward",
+    "code": "LGX 048",
+    "term": "Inward",
+    "ipa": "/ˈɪn.wəd/",
+    "en": "Customs terminology referring to goods, vessels, or cargo arriving into a country or port.",
+    "topic": "customs"
+  },
+  {
+    "id": "jetsam",
+    "code": "LGX 049",
+    "term": "Jetsam",
+    "ipa": "/ˈdʒet.səm/",
+    "en": "Cargo deliberately thrown overboard to lighten a ship in distress, which subsequently washes ashore.",
+    "topic": "ports"
+  },
+  {
+    "id": "lighterage",
+    "code": "LGX 050",
+    "term": "Lighterage",
+    "ipa": "/ˈlaɪ.tər.ɪdʒ/",
+    "en": "The process of transferring cargo between a large vessel and shore using smaller shallow-draft barges (lighters).",
+    "topic": "ports"
+  },
+  {
+    "id": "linehaul",
+    "code": "LGX 051",
+    "term": "Linehaul",
+    "ipa": "/ˈlaɪn.hɔːl/",
+    "en": "The long-distance movement of freight between major cities, hubs, or terminals.",
+    "topic": "road"
+  },
+  {
+    "id": "manifest",
+    "code": "LGX 052",
+    "term": "Manifest",
+    "ipa": "/ˈmæn.ɪ.fest/",
+    "en": "A comprehensive document listing all cargo, passengers, and crew on board a ship or aircraft.",
+    "topic": "docs"
+  },
+  {
+    "id": "mezzanine",
+    "code": "LGX 053",
+    "term": "Mezzanine",
+    "ipa": "/ˈmez.ə.niːn/",
+    "en": "An intermediate elevated floor constructed within a high-ceiling warehouse to double usable storage or workspace.",
+    "topic": "warehouse"
+  },
+  {
+    "id": "mooring",
+    "code": "LGX 054",
+    "term": "Mooring",
+    "ipa": "/ˈmɔː.rɪŋ/",
+    "en": "Securing a vessel to a fixed structure (such as a pier or buoy) using cables, ropes, or anchors.",
+    "topic": "ports"
+  },
+  {
+    "id": "outward",
+    "code": "LGX 055",
+    "term": "Outward",
+    "ipa": "/ˈaʊt.wəd/",
+    "en": "Customs terminology referring to goods, vessels, or cargo departing from a country or port.",
+    "topic": "customs"
+  },
+  {
+    "id": "pallet",
+    "code": "LGX 056",
+    "term": "Pallet",
+    "ipa": "/ˈpæl.ət/",
+    "en": "A flat portable platform supporting stacked goods for mechanical lifting by forklifts or pallet jacks.",
+    "topic": "cargo"
+  },
+  {
+    "id": "palletization",
+    "code": "LGX 057",
+    "term": "Palletization",
+    "ipa": "/ˌpæl.ə.taɪˈzeɪ.ʃən/",
+    "en": "The process of stacking and securing individual cases onto a pallet to create a single unit load.",
+    "topic": "cargo"
+  },
+  {
+    "id": "payload",
+    "code": "LGX 058",
+    "term": "Payload",
+    "ipa": "/ˈpeɪ.ləʊd/",
+    "en": "The actual weight of the revenue-producing cargo carried by a vehicle, excluding the vehicle's own empty weight.",
+    "topic": "cargo"
+  },
+  {
+    "id": "picking",
+    "code": "LGX 059",
+    "term": "Picking",
+    "ipa": "/ˈpɪk.ɪŋ/",
+    "en": "The warehouse operation of retrieving specific items from storage locations to fulfill customer orders.",
+    "topic": "warehouse"
+  },
+  {
+    "id": "pilotage",
+    "code": "LGX 060",
+    "term": "Pilotage",
+    "ipa": "/ˈpaɪ.lə.tɪdʒ/",
+    "en": "The navigation of a vessel through congested or hazardous waters, such as harbors or river mouths, by a local specialist.",
+    "topic": "ports"
+  },
+  {
+    "id": "putaway",
+    "code": "LGX 061",
+    "term": "Putaway",
+    "ipa": "/ˈpʊt.ə.weɪ/",
+    "en": "The workflow of moving incoming goods from the receiving dock to their designated storage locations.",
+    "topic": "warehouse"
+  },
+  {
+    "id": "quay",
+    "code": "LGX 062",
+    "term": "Quay",
+    "ipa": "/kiː/",
+    "en": "A concrete or stone platform lying alongside water for loading and unloading ships.",
+    "topic": "ports"
+  },
+  {
+    "id": "quota",
+    "code": "LGX 063",
+    "term": "Quota",
+    "ipa": "/ˈkwəʊ.tə/",
+    "en": "A government-imposed quantitative limit on the volume or value of a specific good that can be imported during a set period.",
+    "topic": "customs"
+  },
+  {
+    "id": "racking",
+    "code": "LGX 064",
+    "term": "Racking",
+    "ipa": "/ˈræk.ɪŋ/",
+    "en": "Metal shelving structures engineered to store palletized goods vertically in multiple tiers.",
+    "topic": "warehouse"
+  },
+  {
+    "id": "reefer",
+    "code": "LGX 065",
+    "term": "Reefer",
+    "ipa": "/ˈriː.fər/",
+    "en": "A refrigerated shipping container or truck trailer equipped with a cooling unit for temperature-sensitive cargo.",
+    "topic": "road"
+  },
+  {
+    "id": "replenishment",
+    "code": "LGX 066",
+    "term": "Replenishment",
+    "ipa": "/rɪˈplen.ɪʃ.mənt/",
+    "en": "Moving inventory from bulk reserve storage to active picking zones to prevent stockouts.",
+    "topic": "warehouse"
+  },
+  {
+    "id": "sanction",
+    "code": "LGX 067",
+    "term": "Sanction",
+    "ipa": "/ˈsæŋk.ʃən/",
+    "en": "Economic or trade restrictions imposed by governments or international bodies against a targeted nation or entity.",
+    "topic": "customs"
+  },
+  {
+    "id": "shrinkage",
+    "code": "LGX 068",
+    "term": "Shrinkage",
+    "ipa": "/ˈʃrɪŋ.kɪdʒ/",
+    "en": "Inventory loss caused by theft, damage, administrative error, or spoilage.",
+    "topic": "warehouse"
+  },
+  {
+    "id": "slotting",
+    "code": "LGX 069",
+    "term": "Slotting",
+    "ipa": "/ˈslɒt.ɪŋ/",
+    "en": "Optimizing warehouse layout by assigning items to storage locations based on turnover speed, size, and weight.",
+    "topic": "warehouse"
+  },
+  {
+    "id": "staging",
+    "code": "LGX 070",
+    "term": "Staging",
+    "ipa": "/ˈsteɪ.dʒɪŋ/",
+    "en": "Temporarily placing received or picked goods in a designated floor area prior to putaway or loading.",
+    "topic": "warehouse"
+  },
+  {
+    "id": "stevedore",
+    "code": "LGX 071",
+    "term": "Stevedore",
+    "ipa": "/ˈstiː.və.dɔːr/",
+    "en": "A dockworker or firm employed to load and unload cargo from vessels at a port.",
+    "topic": "ports"
+  },
+  {
+    "id": "stowage",
+    "code": "LGX 072",
+    "term": "Stowage",
+    "ipa": "/ˈstəʊ.ɪdʒ/",
+    "en": "The systematic placement and securing of cargo inside a ship's hold or shipping container to maximize space and stability.",
+    "topic": "ports"
+  },
+  {
+    "id": "tare",
+    "code": "LGX 073",
+    "term": "Tare",
+    "ipa": "/teər/",
+    "en": "The unladen (empty) weight of a container, vehicle, or packaging material.",
+    "topic": "cargo"
+  },
+  {
+    "id": "tariff",
+    "code": "LGX 074",
+    "term": "Tariff",
+    "ipa": "/ˈtær.ɪf/",
+    "en": "An official schedule or list of duties and taxes imposed by a government on imports or exports.",
+    "topic": "customs"
+  },
+  {
+    "id": "telematics",
+    "code": "LGX 075",
+    "term": "Telematics",
+    "ipa": "/ˌtel.ɪˈmæt.ɪks/",
+    "en": "Technology combining GPS tracking and onboard diagnostics to monitor fleet location, speed, and maintenance.",
+    "topic": "road"
+  },
+  {
+    "id": "tractor",
+    "code": "LGX 076",
+    "term": "Tractor",
+    "ipa": "/ˈtræk.tər/",
+    "en": "The motorized front cab unit of a semi-truck that pulls a freight trailer.",
+    "topic": "road"
+  },
+  {
+    "id": "transit",
+    "code": "LGX 077",
+    "term": "Transit",
+    "ipa": "/ˈtræn.zɪt/",
+    "en": "The physical passage or movement of goods from origin to destination.",
+    "topic": "docs"
+  },
+  {
+    "id": "transshipment",
+    "code": "LGX 078",
+    "term": "Transshipment",
+    "ipa": "/trænsˈʃɪp.mənt/",
+    "en": "Unloading cargo from one vessel or vehicle and transferring it to another to complete its journey.",
+    "topic": "ports"
+  },
+  {
+    "id": "waybill",
+    "code": "LGX 079",
+    "term": "Waybill",
+    "ipa": "/ˈweɪ.bɪl/",
+    "en": "A non-negotiable transport document issued by a carrier detailing shipment contents, route, and terms.",
+    "topic": "docs"
+  },
+  {
+    "id": "wharfage",
+    "code": "LGX 080",
+    "term": "Wharfage",
+    "ipa": "/ˈwɔː.fɪdʒ/",
+    "en": "A fee charged by a port authority for the use of a wharf or pier to handle cargo.",
+    "topic": "ports"
+  }
+]

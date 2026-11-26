@@ -1,0 +1,405 @@
+{
+  "lang": "vi",
+  "entries": [
+    {
+      "termId": "advalorem",
+      "text": "Thuế tính theo giá trị (tính theo % tổng giá trị lô hàng).",
+      "status": "source"
+    },
+    {
+      "termId": "aisle",
+      "text": "Lối đi giữa các kệ hàng trong kho.",
+      "status": "source"
+    },
+    {
+      "termId": "arbitrage",
+      "text": "Kinh doanh chênh lệch giá giữa các thị trường.",
+      "status": "source"
+    },
+    {
+      "termId": "backhaul",
+      "text": "Chuyến hàng chiều về (tận dụng chiều quay đầu để chở hàng).",
+      "status": "source"
+    },
+    {
+      "termId": "backorder",
+      "text": "Đơn hàng chờ / nợ hàng (do kho tạm hết hàng).",
+      "status": "source"
+    },
+    {
+      "termId": "berth",
+      "text": "Cầu tàu / Bến đậu tàu tại cảng.",
+      "status": "source"
+    },
+    {
+      "termId": "bin",
+      "text": "Ô kệ / Ngăn chứa hàng trên kệ kho.",
+      "status": "source"
+    },
+    {
+      "termId": "bobtail",
+      "text": "Chạy xe đầu kéo không kéo theo rơ-moóc.",
+      "status": "source"
+    },
+    {
+      "termId": "bonded",
+      "text": "Ngoại quan (chịu sự giám sát hải quan, chưa nộp thuế nhập khẩu).",
+      "status": "source"
+    },
+    {
+      "termId": "brokerage",
+      "text": "Dịch vụ / Phí môi giới khai báo hải quan.",
+      "status": "source"
+    },
+    {
+      "termId": "bulkhead",
+      "text": "Vách ngăn khoang hàng trong thùng xe hoặc hầm tàu.",
+      "status": "source"
+    },
+    {
+      "termId": "bunkering",
+      "text": "Hoạt động cung ứng nhiên liệu (bơm dầu) cho tàu biển.",
+      "status": "source"
+    },
+    {
+      "termId": "cabotage",
+      "text": "Vận tải nội địa thực hiện bởi phương tiện đăng ký ở nước ngoài.",
+      "status": "source"
+    },
+    {
+      "termId": "cantilever",
+      "text": "Kệ tay đỡ chuyên dùng chứa hàng dài (ống thép, gỗ thanh).",
+      "status": "source"
+    },
+    {
+      "termId": "carrier",
+      "text": "Người chuyên chở / Hãng vận tải.",
+      "status": "source"
+    },
+    {
+      "termId": "charter",
+      "text": "Thuê chuyến / Thuê bao trọn tàu hoặc máy bay.",
+      "status": "source"
+    },
+    {
+      "termId": "chassis",
+      "text": "Sơ-mi rơ-moóc / Khung gầm chở container đường bộ.",
+      "status": "source"
+    },
+    {
+      "termId": "clearance",
+      "text": "Thủ tục thông quan hàng hóa xuất nhập khẩu.",
+      "status": "source"
+    },
+    {
+      "termId": "consignee",
+      "text": "Người nhận hàng (ghi trên vận đơn).",
+      "status": "source"
+    },
+    {
+      "termId": "consignment",
+      "text": "Hàng ký gửi / Lô hàng gửi bán.",
+      "status": "source"
+    },
+    {
+      "termId": "consignor",
+      "text": "Người gửi hàng.",
+      "status": "source"
+    },
+    {
+      "termId": "contraband",
+      "text": "Hàng lậu / Hàng cấm xuất nhập khẩu.",
+      "status": "source"
+    },
+    {
+      "termId": "crate",
+      "text": "Thùng thưa / Kiện gỗ bảo vệ hàng hóa.",
+      "status": "source"
+    },
+    {
+      "termId": "deadhead",
+      "text": "Chạy xe rỗng / Chạy không tải.",
+      "status": "source"
+    },
+    {
+      "termId": "demurrage",
+      "text": "Phí lưu container tại bãi cảng quá hạn (DEM).",
+      "status": "source"
+    },
+    {
+      "termId": "detention",
+      "text": "Phí lưu container tại kho riêng quá hạn (DET).",
+      "status": "source"
+    },
+    {
+      "termId": "dispatcher",
+      "text": "Nhân viên điều phối vận tải.",
+      "status": "source"
+    },
+    {
+      "termId": "diversion",
+      "text": "Chuyển hướng lô hàng khi đang trên đường vận chuyển.",
+      "status": "source"
+    },
+    {
+      "termId": "dock",
+      "text": "Cửa xuất nhập hàng / Sàn nâng bốc dỡ tại kho.",
+      "status": "source"
+    },
+    {
+      "termId": "draft",
+      "text": "Mớn nước của tàu.",
+      "status": "source"
+    },
+    {
+      "termId": "drawback",
+      "text": "Hoàn thuế nhập khẩu (khi tái xuất hoặc sản xuất hàng xuất khẩu).",
+      "status": "source"
+    },
+    {
+      "termId": "drayage",
+      "text": "Vận chuyển container chặng ngắn từ cảng/ga về kho.",
+      "status": "source"
+    },
+    {
+      "termId": "dumping",
+      "text": "Bán phá giá hàng xuất khẩu.",
+      "status": "source"
+    },
+    {
+      "termId": "dunnage",
+      "text": "Vật liệu chèn lót chống va đập cho hàng hóa.",
+      "status": "source"
+    },
+    {
+      "termId": "duty",
+      "text": "Thuế xuất nhập khẩu.",
+      "status": "source"
+    },
+    {
+      "termId": "embargo",
+      "text": "Lệnh cấm vận thương mại.",
+      "status": "source"
+    },
+    {
+      "termId": "entrepot",
+      "text": "Cảng hoặc trung tâm trung chuyển miễn thuế.",
+      "status": "source"
+    },
+    {
+      "termId": "excise",
+      "text": "Thuế tiêu thụ đặc biệt.",
+      "status": "source"
+    },
+    {
+      "termId": "exemption",
+      "text": "Miễn thuế xuất nhập khẩu.",
+      "status": "source"
+    },
+    {
+      "termId": "feeder",
+      "text": "Tàu gom hàng / Tàu trung chuyển cỡ nhỏ.",
+      "status": "source"
+    },
+    {
+      "termId": "flotsam",
+      "text": "Hàng hóa trôi nổi trên biển sau tai nạn đắm tàu.",
+      "status": "source"
+    },
+    {
+      "termId": "freight",
+      "text": "Hàng hóa vận chuyển hoặc cước phí vận tải.",
+      "status": "source"
+    },
+    {
+      "termId": "gaylord",
+      "text": "Thùng carton cỡ lớn đặt vừa một pallet.",
+      "status": "source"
+    },
+    {
+      "termId": "harmonization",
+      "text": "Hài hòa hóa danh mục và mã phân loại hàng hóa (hệ thống HS).",
+      "status": "source"
+    },
+    {
+      "termId": "haulage",
+      "text": "Hoạt động và chi phí vận tải container nội địa (đường bộ/sắt).",
+      "status": "source"
+    },
+    {
+      "termId": "indemnity",
+      "text": "Bồi thường thiệt hại / Cam kết miễn trách nhiệm.",
+      "status": "source"
+    },
+    {
+      "termId": "intermodal",
+      "text": "Vận tải đa phương thức nguyên container.",
+      "status": "source"
+    },
+    {
+      "termId": "inward",
+      "text": "Chiều nhập / Hàng hóa hoặc tàu đến cảng.",
+      "status": "source"
+    },
+    {
+      "termId": "jetsam",
+      "text": "Hàng hóa bị chủ động vứt bỏ xuống biển để giảm tải.",
+      "status": "source"
+    },
+    {
+      "termId": "lighterage",
+      "text": "Chuyển tải hàng hóa bằng sà lan nhỏ.",
+      "status": "source"
+    },
+    {
+      "termId": "linehaul",
+      "text": "Vận tải đường trục cự ly dài giữa các trung tâm lớn.",
+      "status": "source"
+    },
+    {
+      "termId": "manifest",
+      "text": "Bản lược khai hàng hóa chuyên chở trên phương tiện.",
+      "status": "source"
+    },
+    {
+      "termId": "mezzanine",
+      "text": "Sàn lửng / Kệ sàn tăng diện tích lưu trữ trong kho.",
+      "status": "source"
+    },
+    {
+      "termId": "mooring",
+      "text": "Hoạt động neo đậu / buộc cố định tàu vào bến.",
+      "status": "source"
+    },
+    {
+      "termId": "outward",
+      "text": "Chiều xuất / Hàng hóa hoặc tàu rời cảng.",
+      "status": "source"
+    },
+    {
+      "termId": "pallet",
+      "text": "Kệ kê hàng phẳng dùng cho xe nâng.",
+      "status": "source"
+    },
+    {
+      "termId": "palletization",
+      "text": "Quy trình đóng kiện và cố định hàng lên pallet.",
+      "status": "source"
+    },
+    {
+      "termId": "payload",
+      "text": "Tải trọng hàng hóa thực tế trên phương tiện.",
+      "status": "source"
+    },
+    {
+      "termId": "picking",
+      "text": "Nghiệp vụ lấy hàng / soạn hàng theo đơn.",
+      "status": "source"
+    },
+    {
+      "termId": "pilotage",
+      "text": "Dịch vụ hoa tiêu dẫn tàu ra vào cảng.",
+      "status": "source"
+    },
+    {
+      "termId": "putaway",
+      "text": "Quy trình cất hàng nhập kho vào đúng vị trí kệ.",
+      "status": "source"
+    },
+    {
+      "termId": "quay",
+      "text": "Bến cảng / Cầu cảng bốc dỡ hàng.",
+      "status": "source"
+    },
+    {
+      "termId": "quota",
+      "text": "Hạn ngạch xuất nhập khẩu.",
+      "status": "source"
+    },
+    {
+      "termId": "racking",
+      "text": "Hệ thống kệ thép chứa hàng nhiều tầng.",
+      "status": "source"
+    },
+    {
+      "termId": "reefer",
+      "text": "Container lạnh hoặc xe tải đông lạnh.",
+      "status": "source"
+    },
+    {
+      "termId": "replenishment",
+      "text": "Bổ sung hàng từ kho dự trữ ra khu vực soạn hàng.",
+      "status": "source"
+    },
+    {
+      "termId": "sanction",
+      "text": "Lệnh trừng phạt kinh tế / thương mại.",
+      "status": "source"
+    },
+    {
+      "termId": "shrinkage",
+      "text": "Hao hụt tồn kho (do mất mát, hư hỏng, sai lệch).",
+      "status": "source"
+    },
+    {
+      "termId": "slotting",
+      "text": "Quy hoạch và phân bổ vị trí lưu trữ tối ưu trong kho.",
+      "status": "source"
+    },
+    {
+      "termId": "staging",
+      "text": "Khu vực tập kết hàng tạm thời trước khi nhập kệ hoặc xuất xe.",
+      "status": "source"
+    },
+    {
+      "termId": "stevedore",
+      "text": "Công nhân hoặc đơn vị bốc xếp hàng hóa tại cảng.",
+      "status": "source"
+    },
+    {
+      "termId": "stowage",
+      "text": "Kỹ thuật sắp xếp và chèn lót hàng trong hầm tàu/container.",
+      "status": "source"
+    },
+    {
+      "termId": "tare",
+      "text": "Trọng lượng bì (vỏ container hoặc bao bì khi không có hàng).",
+      "status": "source"
+    },
+    {
+      "termId": "tariff",
+      "text": "Biểu thuế / Thuế quan xuất nhập khẩu.",
+      "status": "source"
+    },
+    {
+      "termId": "telematics",
+      "text": "Công nghệ viễn thông giám sát hành trình đội xe.",
+      "status": "source"
+    },
+    {
+      "termId": "tractor",
+      "text": "Xe đầu kéo.",
+      "status": "source"
+    },
+    {
+      "termId": "transit",
+      "text": "Quá cảnh / Quá trình hàng đang trên đường vận chuyển.",
+      "status": "source"
+    },
+    {
+      "termId": "transshipment",
+      "text": "Chuyển tải hàng hóa sang phương tiện khác tại cảng trung gian.",
+      "status": "source"
+    },
+    {
+      "termId": "waybill",
+      "text": "Giấy gửi hàng (vận đơn không có chức năng chuyển nhượng).",
+      "status": "source"
+    },
+    {
+      "termId": "wharfage",
+      "text": "Phí cầu bến cảng.",
+      "status": "source"
+    }
+  ]
+}
