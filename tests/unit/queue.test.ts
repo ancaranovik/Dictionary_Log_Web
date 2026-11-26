@@ -52,6 +52,8 @@ describe("event queue", () => {
     const out = await Promise.all(Array.from({ length: 50 }, (_, i) => enqueue(ev(i), "guest")));
     const seqs = out.map((e) => e.seq);
     expect(new Set(seqs).size).toBe(50);
+    expect(new Set(out.map((e) => e.deviceId)).size).toBe(1);
+    expect(await pending("guest")).toHaveLength(50);
     const sorted = [...seqs].sort((a, b) => a - b);
     sorted.forEach((s, i) => {
       if (i > 0) expect(s).toBe(sorted[i - 1]! + 1);

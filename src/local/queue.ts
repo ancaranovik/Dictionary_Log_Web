@@ -16,7 +16,7 @@ function byAtSeq(a: LearningEvent, b: LearningEvent): number {
  */
 export async function enqueue(ev: NewEvent, owner: Owner): Promise<LearningEvent> {
   const db = await openDb();
-  const tx = db.transaction(["events", "meta"], "readwrite");
+  const tx = db.transaction(["events", "meta"], "readwrite", { durability: "strict" });
   const meta = tx.objectStore("meta");
   const seq = ((await meta.get("seq")) as number | undefined) ?? 0;
   await meta.put(seq + 1, "seq");

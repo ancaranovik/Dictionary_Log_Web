@@ -40,6 +40,12 @@ export function openDb(): Promise<IDBPDatabase<LgxDB>> {
       db.createObjectStore("meta");
       db.createObjectStore("snapshot");
     },
+    blocking() {
+      // Another tab wants to upgrade the schema: release the connection.
+      const p = dbPromise;
+      dbPromise = null;
+      void p?.then((db) => db.close()).catch(() => undefined);
+    },
     terminated() {
       dbPromise = null;
     },
