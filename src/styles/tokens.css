@@ -55,9 +55,9 @@
   --t-docs: #3F63E8;
 
   /* Type */
-  --font-display: "Merriweather", Georgia, serif;
+  --font-display: "Merriweather Variable", "Merriweather", Georgia, serif;
   --font-ui: "Be Vietnam Pro", system-ui, sans-serif;
-  --font-stencil: "Big Shoulders Stencil", "Be Vietnam Pro", sans-serif;
+  --font-stencil: "Big Shoulders Stencil Variable", "Big Shoulders Stencil", "Be Vietnam Pro", sans-serif;
   --font-ipa: "Andika", "Be Vietnam Pro", "Segoe UI", sans-serif;
 
   --fs-xs: 0.75rem;   /* 12 */
