@@ -33,8 +33,8 @@ Plan: `docs/superpowers/plans/2026-11-27-logistics-glossary.md`. The detailed pe
 
 | Milestone | Status | Checkpoint |
 |---|---|---|
-| 0 Foundation | 🔄 in progress | |
-| 1 Content | ⏳ | |
+| 0 Foundation | ✅ done 2026-11-27 | tag `m0-foundation` |
+| 1 Content | 🔄 next | |
 | 2 Learning engine | ⏳ | |
 | 3 Local persistence | ⏳ | |
 | 4 Screens and games | ⏳ | |
@@ -43,3 +43,13 @@ Plan: `docs/superpowers/plans/2026-11-27-logistics-glossary.md`. The detailed pe
 
 ## Decisions made during implementation
 (Rulings that deviate from or refine the plan, newest last.)
+- M0: `HashRouter` via `createHashRouter` (React Router 8.5) so `viewTransition` links work for page transitions.
+- M0: Fonts are self-hosted with `@fontsource` npm packages (official OFL files) instead of hand-downloaded woff2 files. Same result, but updatable via npm.
+- M0: Playwright uses the installed Microsoft Edge locally (`channel: msedge`) and downloads Chromium only in CI.
+- M0: The boot screen's "never flashes" rule is time-based: it's shown only after 300 ms of real waiting. This makes it deterministic and testable.
+
+## Commands (Node 22)
+- `npm run dev`: dev server.
+- `npm test`: unit tests (Vitest).
+- `npm run test:e2e`: Playwright (builds are served by `npm run preview`; run `npm run build` first).
+- `npm run lint` / `npm run typecheck` / `npm run build`.
