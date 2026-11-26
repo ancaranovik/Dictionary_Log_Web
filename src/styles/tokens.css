@@ -1,0 +1,102 @@
+/* Design tokens: Digital Logistics Glossary (draft, mockup stage) */
+:root {
+  /* Palette sampled from references/design-reference.png.png */
+  --bg: #E4E9FF;
+  --surface: #FFFFFF;
+  --surface-soft: #F4F6FF;
+  --surface-sunk: #ECEFFD;
+  --line: #DBDFF8;
+  --line-strong: #C3C9EE;
+
+  --ink: #223075;
+  --ink-deep: #18105A;
+  --text: #4A5578;
+  --text-muted: #5A6385;
+
+  --primary: #3F63E8;
+  --primary-press: #2A46B8;
+  --primary-soft: #5177F6;
+  --primary-wash: #E8EDFF;
+  --primary-ink: #2C50D6; /* blue text on light surfaces (5.4:1 on bg) */
+
+  --sky: #5FBCFE;
+  --sky-wash: #E3F3FF;
+  --sky-ink: #0B5C96;
+  --lime: #8EE65A;
+  --lime-wash: #EDFBE3;
+  --lime-ink: #2D6A12;
+  --teal: #14B8A6;
+  --teal-wash: #DEF7F3;
+  --teal-ink: #0A7570;
+  --magenta: #E04FCF;
+  --magenta-wash: #FCE8F9;
+  --violet: #8972F6;
+  --rose: #E11D48;
+  --rose-wash: #FFF1F3;
+  --rose-ink: #BE123C;
+  --rose-press: #A10F33;
+  --new: #B7BCDA;
+  --new-wash: #F0F1F8;
+
+  --gradient: linear-gradient(100deg, #3DD69E 0%, #4A7FF1 52%, #8972F6 100%);
+
+  /* Mastery */
+  --m-new: var(--new);
+  --m-learning: var(--sky);
+  --m-familiar: var(--teal);
+  --m-mastered: var(--lime);
+
+  /* Topic container colours */
+  --t-customs: #E04FCF;
+  --t-ports: #5FBCFE;
+  --t-warehouse: #8EE65A;
+  --t-road: #8972F6;
+  --t-cargo: #14B8A6;
+  --t-docs: #3F63E8;
+
+  /* Type */
+  --font-display: "Merriweather", Georgia, serif;
+  --font-ui: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-stencil: "Big Shoulders Stencil", "Be Vietnam Pro", sans-serif;
+  --font-ipa: "Andika", "Be Vietnam Pro", "Segoe UI", sans-serif;
+
+  --fs-xs: 0.75rem;   /* 12 */
+  --fs-sm: 0.875rem;  /* 14 */
+  --fs-md: 1rem;      /* 16 */
+  --fs-lg: 1.125rem;  /* 18 */
+  --fs-xl: 1.375rem;  /* 22 */
+  --fs-2xl: 1.75rem;  /* 28 */
+  --fs-3xl: 2.25rem;  /* 36 */
+  --fs-hero: clamp(2rem, 1.2rem + 2.6vw, 3.25rem);
+
+  /* Space */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px;
+  --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px;
+
+  /* Shape */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-sheet: 28px;
+  --r-pill: 999px;
+
+  /* Elevation: kept rare on purpose */
+  --shadow-sheet: 0 30px 60px -30px rgba(34, 48, 117, 0.25);
+  --shadow-pop: 0 12px 32px -12px rgba(34, 48, 117, 0.28);
+
+  /* Motion: one vocabulary for every animation (see assets/motion.css) */
+  --dur-instant: 90ms;   /* press feedback */
+  --dur-fast: 140ms;     /* hover, colour changes */
+  --dur: 220ms;          /* small state changes */
+  --dur-slow: 380ms;     /* panels, sheets, feedback */
+  --dur-page: 320ms;     /* page transitions */
+  --dur-flip: 560ms;     /* flashcard flip */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);       /* entering, settling */
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);        /* leaving */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);    /* moving across the screen */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* playful overshoot: rewards only */
+
+  /* Layout */
+  --sidebar-w: 236px;
+  --bottomnav-h: 68px;
+}
