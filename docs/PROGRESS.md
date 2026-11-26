@@ -36,8 +36,8 @@ Plan: `docs/superpowers/plans/2026-11-27-logistics-glossary.md`. The detailed pe
 | 0 Foundation | ✅ done 2026-11-27 | tag `m0-foundation` |
 | 1 Content | ✅ done 2026-11-27 | tag `m1-content` |
 | 2 Learning engine | ✅ done 2026-11-27 | tag `m2-engine` |
-| 3 Local persistence | 🔄 next | |
-| 4 Screens and games | ⏳ | |
+| 3 Local persistence | ✅ done 2026-11-27 | tag `m3-local` |
+| 4 Screens and games | 🔄 next | |
 | 5 Firebase | ⏳ | |
 | 6 Hardening and release | ⏳ | |
 
@@ -56,6 +56,9 @@ Plan: `docs/superpowers/plans/2026-11-27-logistics-glossary.md`. The detailed pe
 - M2: `activity` (XP per day for the heatmap) keeps at most the newest 800 days, to bound Firestore document size.
 - M2: Smart Mix caps New words at 20% of the session, but tops up with New words when there aren't enough practised words (needed for beginners).
 - M2: The last Matching pair (solvable by elimination) earns XP but never changes mastery. On a never-seen word it leaves the word "New".
+- M3: IndexedDB database `lgx`. Every event is written in one strict-durability transaction (id = UUID, per-device seq) **before** the UI shows its result. Rows are scoped by owner (`guest` or uid), and snapshots and prefs are keyed `learning:<owner>` / `prefs:<owner>`, so accounts never see each other's local data.
+- M3: The learning store (`src/local/store.ts`) = snapshot + re-applied pending events, deduped by event id. `record` and `setBase` are serialized. The React hooks are `useLearning` and `useLearningStore`.
+- M3: Carried into M4: refresh mounted screens at local midnight; serialize and validate timezone/goal changes.
 
 ## Commands (Node 22)
 - `npm run dev`: dev server.
