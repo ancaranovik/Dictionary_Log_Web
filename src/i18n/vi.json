@@ -144,5 +144,19 @@
     "continue": "Tiếp tục",
     "seeResults": "Xem kết quả",
     "skip": "Bỏ qua"
+  },
+  "choice": {
+    "type": {
+      "def-term": "Chọn thuật ngữ đúng với định nghĩa",
+      "term-vn": "Chọn nghĩa đúng",
+      "term-def": "Chọn định nghĩa tiếng Anh đúng"
+    },
+    "correct": "Chính xác",
+    "notQuite": "Chưa đúng. Đáp án là {{term}}",
+    "youPicked": "Bạn đã chọn {{term}}: {{meaning}}",
+    "pickFirst": "Hãy chọn một đáp án trước.",
+    "xpGain": "+{{count}} XP",
+    "comboBonus": "thưởng combo +{{count}}",
+    "options": "Các đáp án"
   }
 }

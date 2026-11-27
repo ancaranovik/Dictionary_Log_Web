@@ -1,6 +1,7 @@
 import { Link, useLocation, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { decodeConfig } from "../../games/session";
+import { ChoiceGame } from "../../games/choice/ChoiceGame";
 
 /** Decodes and validates the session config from the URL, then hands it to the game. */
 export function PlayRoute() {
@@ -22,9 +23,14 @@ export function PlayRoute() {
       </main>
     );
   }
-  return (
-    <main className="fatal">
-      <h1>{t(`practice.games.${cfg.game}`)}</h1>
-    </main>
-  );
+  switch (cfg.game) {
+    case "choice":
+      return <ChoiceGame cfg={cfg} />;
+    default:
+      return (
+        <main className="fatal">
+          <h1>{t(`practice.games.${cfg.game}`)}</h1>
+        </main>
+      );
+  }
 }

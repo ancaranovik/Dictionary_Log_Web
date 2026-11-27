@@ -146,5 +146,19 @@
     "continue": "Continue",
     "seeResults": "See results",
     "skip": "Skip"
+  },
+  "choice": {
+    "type": {
+      "def-term": "Choose the term for this definition",
+      "term-vn": "Choose the meaning",
+      "term-def": "Choose the English definition"
+    },
+    "correct": "Correct",
+    "notQuite": "Not quite. The answer is {{term}}",
+    "youPicked": "You picked {{term}}: {{meaning}}",
+    "pickFirst": "Pick an answer first.",
+    "xpGain": "+{{count}} XP",
+    "comboBonus": "combo bonus +{{count}}",
+    "options": "Answers"
   }
 }
