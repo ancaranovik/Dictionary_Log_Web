@@ -26,8 +26,9 @@ service cloud.firestore {
     // The written document contains no keys outside `allowed`.
     function keysOnly(allowed) { return incoming().keys().hasOnly(allowed); }
 
-    // Optional field: absent, or present and passing the check.
-    function absent(key) { return !(key in incoming()); }
+    // True when `key` is not in the written document. Optional fields are
+    // written as `missing('k') || <check on k>`.
+    function missing(key) { return !(key in incoming()); }
 
     function isInt(v) { return v is int; }
     function isNonNegInt(v) { return v is int && v >= 0; }
@@ -44,17 +45,23 @@ service cloud.firestore {
         // Required fields must stay present after every write.
         && d.keys().hasAll(['uiLanguage', 'translationLanguage', 'timezone',
                             'dailyGoalXp', 'schemaVersion'])
-        && (absent('displayName') || (d.displayName is string && d.displayName.size() <= 60))
+        && (missing('displayName') || (d.displayName is string && d.displayName.size() <= 60))
         && d.uiLanguage in ['en', 'vi']
         && d.translationLanguage in ['vi', 'none']
-        // IANA-style zone such as "Asia/Ho_Chi_Minh" or "America/Argentina/Buenos_Aires".
+        // IANA-style zone: "UTC", "Asia/Ho_Chi_Minh" or "America/Argentina/Buenos_Aires".
         && d.timezone is string
         && d.timezone.size() <= 64
-        && d.timezone.matches('^[A-Za-z_]+(/[A-Za-z0-9_+\\-]+){1,2}$')
-        && (absent('timezoneChangedAt') || isTs(d.timezoneChangedAt))
+        && d.timezone.matches('^[A-Za-z_]+(/[A-Za-z0-9_+\\-]+){0,2}$')
+        && (missing('timezoneChangedAt') || isTs(d.timezoneChangedAt))
         && isInt(d.dailyGoalXp) && d.dailyGoalXp in [30, 60, 120, 200]
-        && (absent('onboardedAt') || isTs(d.onboardedAt))
+        && (missing('onboardedAt') || isTs(d.onboardedAt))
         && isInt(d.schemaVersion) && d.schemaVersion == 1;
+    }
+
+    // On create, a timezoneChangedAt (optional) must be the server time:
+    // no back-dated or future stamps.
+    function validInitialStamp() {
+      return missing('timezoneChangedAt') || incoming().timezoneChangedAt == request.time;
     }
 
     // Timezone may change at most once per 24 hours. The client must stamp the
@@ -68,7 +75,7 @@ service cloud.firestore {
       return
         // Any new value of timezoneChangedAt must be the server time, so it cannot
         // be back-dated to dodge the 24h limit.
-        (!stampChanged || after.timezoneChangedAt == request.time)
+        (!stampChanged || after.get('timezoneChangedAt', null) == request.time)
         && (!tzChanged || (
               after.get('timezoneChangedAt', null) == request.time
               && (!('timezoneChangedAt' in before)
@@ -83,39 +90,55 @@ service cloud.firestore {
                        'activity', 'matchingBest', 'updatedAt'])
         && isInt(d.schemaVersion) && d.schemaVersion == 1
         // Size caps keep the doc well under Firestore's 1 MiB limit.
-        && (absent('words') || isMapMax(d.words, 2000))
-        && (absent('bookmarks') || isListMax(d.bookmarks, 2000))
-        && (absent('xpTotal') || isNonNegInt(d.xpTotal))
-        && (absent('streak') || d.streak is map)
-        && (absent('activity') || isMapMax(d.activity, 800))
-        && (absent('matchingBest') || isMapMax(d.matchingBest, 200))
-        && (absent('updatedAt') || d.updatedAt is number);
+        && (missing('words') || isMapMax(d.words, 2000))
+        && (missing('bookmarks') || isListMax(d.bookmarks, 2000))
+        && (missing('xpTotal') || isNonNegInt(d.xpTotal))
+        && (missing('streak') || d.streak is map)
+        && (missing('activity') || isMapMax(d.activity, 800))
+        && (missing('matchingBest') || isMapMax(d.matchingBest, 200))
+        && (missing('updatedAt') || d.updatedAt is number);
     }
 
     // ---------- users/{uid}/days/{day}: DayDoc ----------
 
+    // The id is a real calendar date (2026-02-31 is rejected because the
+    // parsed date must round-trip to the same y/m/d) within the window
+    // [now - 800 days, now + 2 days]. 800 days matches the activity retention;
+    // the window caps how many day docs one account can create, so a single
+    // user cannot fill the project's shared Spark storage.
+    function validDayId(day) {
+      let y = int(day[0:4]);
+      let m = int(day[5:7]);
+      let dd = int(day[8:10]);
+      let t = timestamp.date(y, m, dd);
+      return t.year() == y && t.month() == m && t.day() == dd
+        && t >= request.time - duration.value(800, 'd')
+        && t <= request.time + duration.value(2, 'd');
+    }
+
     function validDay(day) {
       let d = incoming();
       return day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && validDayId(day)
         && keysOnly(['day', 'xp', 'sessions', 'answers', 'wordDaily',
                      'matchingWrong', 'eventIds', 'events'])
         // The body must name the same day as the document id.
         && d.get('day', null) == day
-        && (absent('xp') || isNonNegInt(d.xp))
-        && (absent('sessions') || isNonNegInt(d.sessions))
-        && (absent('answers') || isNonNegInt(d.answers))
-        && (absent('wordDaily') || d.wordDaily is map)
-        && (absent('matchingWrong') || d.matchingWrong is map)
+        && (missing('xp') || isNonNegInt(d.xp))
+        && (missing('sessions') || isNonNegInt(d.sessions))
+        && (missing('answers') || isNonNegInt(d.answers))
+        && (missing('wordDaily') || d.wordDaily is map)
+        && (missing('matchingWrong') || d.matchingWrong is map)
         // Event ids used for dedup, and the day's learning history.
-        && (absent('eventIds') || isListMax(d.eventIds, 3000))
-        && (absent('events') || isListMax(d.events, 3000));
+        && (missing('eventIds') || isListMax(d.eventIds, 3000))
+        && (missing('events') || isListMax(d.events, 3000));
     }
 
     // ---------- paths ----------
 
     match /users/{uid} {
       allow read, delete: if isOwner(uid);
-      allow create: if isOwner(uid) && validProfile();
+      allow create: if isOwner(uid) && validProfile() && validInitialStamp();
       allow update: if isOwner(uid) && validProfile() && validTimezoneChange();
 
       match /state/learning {

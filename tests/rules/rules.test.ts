@@ -9,7 +9,9 @@ import {
 } from "@firebase/rules-unit-testing";
 import {
   collection,
+  collectionGroup,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   getDocs,
@@ -23,6 +25,14 @@ import {
 const ALICE = "alice";
 const BOB = "bob";
 const HOUR = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR;
+
+/** UTC calendar date `offsetDays` from now, as "YYYY-MM-DD" (the rules parse ids as UTC dates). */
+function isoDay(offsetDays = 0): string {
+  return new Date(Date.now() + offsetDays * DAY_MS).toISOString().slice(0, 10);
+}
+const TODAY = isoDay(0);
+const YESTERDAY = isoDay(-1);
 
 let env: RulesTestEnvironment;
 
@@ -88,7 +98,7 @@ function learning(): Record<string, unknown> {
   };
 }
 
-function dayDoc(day = "2026-11-27"): Record<string, unknown> {
+function dayDoc(day = TODAY): Record<string, unknown> {
   return {
     day,
     xp: 40,
@@ -109,7 +119,7 @@ async function seed(path: string, data: Record<string, unknown>): Promise<void> 
 
 const PROFILE = (uid: string) => `users/${uid}`;
 const LEARNING = (uid: string) => `users/${uid}/state/learning`;
-const DAY = (uid: string, day = "2026-11-27") => `users/${uid}/days/${day}`;
+const DAY = (uid: string, day = TODAY) => `users/${uid}/days/${day}`;
 
 // --- tests ----------------------------------------------------------------
 
@@ -138,9 +148,25 @@ describe("ownership and access", () => {
     await assertFails(setDoc(doc(db, PROFILE(ALICE)), profile()));
     await assertFails(setDoc(doc(db, LEARNING(ALICE)), learning()));
     await assertFails(setDoc(doc(db, DAY(ALICE)), dayDoc()));
-    await assertFails(setDoc(doc(db, DAY(ALICE, "2026-11-28")), dayDoc("2026-11-28")));
+    await assertFails(setDoc(doc(db, DAY(ALICE, isoDay(1))), dayDoc(isoDay(1))));
     await assertFails(deleteDoc(doc(db, PROFILE(ALICE))));
     await assertFails(deleteDoc(doc(db, DAY(ALICE))));
+  });
+
+  it("other user cannot delete my learning doc", async () => {
+    await seed(LEARNING(ALICE), learning());
+    await assertFails(deleteDoc(doc(verified(BOB), LEARNING(ALICE))));
+  });
+
+  it("collection-group query on days is denied", async () => {
+    await seed(DAY(ALICE), dayDoc());
+    await assertFails(getDocs(collectionGroup(verified(ALICE), "days")));
+    await assertFails(getDocs(collectionGroup(verified(BOB), "days")));
+  });
+
+  it("verified user cannot run an unfiltered query on users", async () => {
+    await seed(PROFILE(ALICE), profile());
+    await assertFails(getDocs(collection(verified(BOB), "users")));
   });
 
   it("another user cannot list my days", async () => {
@@ -185,11 +211,11 @@ describe("ownership and access", () => {
 
   it("owner can list and delete own days", async () => {
     await seed(DAY(ALICE), dayDoc());
-    await seed(DAY(ALICE, "2026-11-26"), dayDoc("2026-11-26"));
+    await seed(DAY(ALICE, YESTERDAY), dayDoc(YESTERDAY));
     const db = verified(ALICE);
     await assertSucceeds(getDocs(collection(db, `users/${ALICE}/days`)));
     await assertSucceeds(deleteDoc(doc(db, DAY(ALICE))));
-    await assertSucceeds(deleteDoc(doc(db, DAY(ALICE, "2026-11-26"))));
+    await assertSucceeds(deleteDoc(doc(db, DAY(ALICE, YESTERDAY))));
   });
 });
 
@@ -206,6 +232,30 @@ describe("profile validation", () => {
     await assertFails(setDoc(doc(db, PROFILE(ALICE)), { ...profile(), dailyGoalXp: 45 }));
     await seed(PROFILE(ALICE), profile());
     await assertFails(updateDoc(doc(db, PROFILE(ALICE)), { dailyGoalXp: 45 }));
+  });
+
+  it("dailyGoalXp as a string rejected", async () => {
+    await assertFails(setDoc(doc(verified(ALICE), PROFILE(ALICE)), { ...profile(), dailyGoalXp: "60" }));
+  });
+
+  it("single-segment timezone UTC accepted, 'Bad Zone' rejected", async () => {
+    const db = verified(ALICE);
+    await assertFails(setDoc(doc(db, PROFILE(ALICE)), { ...profile(), timezone: "Bad Zone" }));
+    await assertSucceeds(setDoc(doc(db, PROFILE(ALICE)), { ...profile(), timezone: "UTC" }));
+  });
+
+  it("create with a back-dated timezoneChangedAt rejected", async () => {
+    await assertFails(
+      setDoc(doc(verified(ALICE), PROFILE(ALICE)), {
+        ...profile(),
+        timezoneChangedAt: Timestamp.fromMillis(Date.now() - 48 * HOUR),
+      }),
+    );
+  });
+
+  it("update removing an existing timezoneChangedAt rejected", async () => {
+    await seed(PROFILE(ALICE), { ...profile(), timezoneChangedAt: Timestamp.fromMillis(Date.now() - 1 * HOUR) });
+    await assertFails(updateDoc(doc(verified(ALICE), PROFILE(ALICE)), { timezoneChangedAt: deleteField() }));
   });
 
   it("missing required profile field or bad field values rejected", async () => {
@@ -282,6 +332,11 @@ describe("learning doc validation", () => {
     await assertFails(setDoc(doc(verified(ALICE), LEARNING(ALICE)), { ...learning(), cheat: 1 }));
   });
 
+  it("update adding an unknown key to the learning doc rejected", async () => {
+    await seed(LEARNING(ALICE), learning());
+    await assertFails(updateDoc(doc(verified(ALICE), LEARNING(ALICE)), { cheat: 1 }));
+  });
+
   it("xpTotal negative rejected", async () => {
     await assertFails(setDoc(doc(verified(ALICE), LEARNING(ALICE)), { ...learning(), xpTotal: -1 }));
   });
@@ -308,7 +363,7 @@ describe("day doc validation", () => {
   });
 
   it("day field that differs from the doc id rejected", async () => {
-    await assertFails(setDoc(doc(verified(ALICE), DAY(ALICE, "2026-11-27")), dayDoc("2026-11-26")));
+    await assertFails(setDoc(doc(verified(ALICE), DAY(ALICE, TODAY)), dayDoc(YESTERDAY)));
   });
 
   it("eventIds over 3000 rejected", async () => {
@@ -316,6 +371,27 @@ describe("day doc validation", () => {
     const ids = (n: number) => Array.from({ length: n }, (_, i) => `e${i}`);
     await assertSucceeds(setDoc(doc(db, DAY(ALICE)), { ...dayDoc(), eventIds: ids(3000) }));
     await assertFails(setDoc(doc(db, DAY(ALICE)), { ...dayDoc(), eventIds: ids(3001) }));
+  });
+
+  it("update adding an unknown key to a day doc rejected", async () => {
+    await seed(DAY(ALICE), dayDoc());
+    await assertFails(updateDoc(doc(verified(ALICE), DAY(ALICE)), { extra: true }));
+  });
+
+  it("day 801 days ago rejected, 799 days ago accepted", async () => {
+    const db = verified(ALICE);
+    await assertFails(setDoc(doc(db, DAY(ALICE, isoDay(-801))), dayDoc(isoDay(-801))));
+    await assertSucceeds(setDoc(doc(db, DAY(ALICE, isoDay(-799))), dayDoc(isoDay(-799))));
+  });
+
+  it("day 3 days ahead rejected, tomorrow accepted", async () => {
+    const db = verified(ALICE);
+    await assertFails(setDoc(doc(db, DAY(ALICE, isoDay(3))), dayDoc(isoDay(3))));
+    await assertSucceeds(setDoc(doc(db, DAY(ALICE, isoDay(1))), dayDoc(isoDay(1))));
+  });
+
+  it('invalid calendar date "2026-02-31" rejected', async () => {
+    await assertFails(setDoc(doc(verified(ALICE), DAY(ALICE, "2026-02-31")), dayDoc("2026-02-31")));
   });
 
   it("unknown key or negative counter in a day doc rejected", async () => {
