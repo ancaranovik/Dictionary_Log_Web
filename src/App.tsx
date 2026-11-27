@@ -1,40 +1,73 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RouterProvider } from "react-router";
 import type { i18n } from "i18next";
 import { createAppRouter } from "./routes";
 import { BootScreen } from "./ui/BootScreen";
 import { AppProviders } from "./AppProviders";
 import { createI18n } from "./i18n";
-import { createLearningStore, type LearningStore } from "./local/store";
+import { AuthProvider, useAuth } from "./auth/AuthProvider";
+import { takeNewAccount } from "./firebase/auth";
+import { SessionProvider } from "./session/SessionProvider";
+import { clearSnapshot, createLearningStore, type LearningStore } from "./local/store";
+import { reassignOwner, type Owner } from "./local/queue";
 
 const router = createAppRouter();
 
-type Boot = { store: LearningStore; i18n: i18n } | { error: string } | null;
+type Mounted = { owner: Owner; store: LearningStore; i18n: i18n };
+type Boot = Mounted | { error: string } | null;
 
-/** Real readiness only: fonts + the guest learning store (+ auth state in Milestone 5). */
-function useBoot(): Boot {
+/**
+ * Opens the learning store of the current owner: "guest" when signed out, the uid when signed in.
+ * The previous store stays mounted until the next one is ready, then it is disposed. Each owner's
+ * data lives under its own keys, so switching never mixes them.
+ */
+function useOwnerStore(owner: Owner | null): Boot {
   const [boot, setBoot] = useState<Boot>(null);
+  const i18nRef = useRef<i18n | null>(null);
+  const fonts = useRef<Promise<unknown> | null>(null);
+  const current = useRef<LearningStore | null>(null);
+  fonts.current ??= "fonts" in document ? document.fonts.ready.catch(() => undefined) : Promise.resolve();
+
   useEffect(() => {
+    if (owner === null) return;
     let alive = true;
-    const fonts = "fonts" in document ? document.fonts.ready.catch(() => undefined) : Promise.resolve();
-    Promise.all([fonts, createLearningStore("guest")])
-      .then(async ([, store]) => {
-        const instance = await createI18n(store.getSnapshot().uiLanguage, true);
-        if (alive) setBoot({ store, i18n: instance });
-      })
-      .catch((err: unknown) => {
-        console.error("app start failed", err);
-        if (alive) setBoot({ error: String(err) });
-      });
+    (async () => {
+      // A brand-new account created in this tab keeps the guest progress made before sign-up.
+      // It syncs once the email is verified (sync start, or the guest import, flushes it).
+      if (owner !== "guest" && (await takeNewAccount(owner))) {
+        await reassignOwner("guest", owner);
+        await clearSnapshot("guest");
+      }
+      const [, store] = await Promise.all([fonts.current, createLearningStore(owner)]);
+      if (!alive) {
+        store.dispose();
+        return;
+      }
+      i18nRef.current ??= await createI18n(store.getSnapshot().uiLanguage, true);
+      if (!alive) {
+        store.dispose();
+        return;
+      }
+      const previous = current.current;
+      current.current = store;
+      setBoot({ owner, store, i18n: i18nRef.current });
+      previous?.dispose(); // replaced: stop its midnight timer
+    })().catch((err: unknown) => {
+      console.error("app start failed", err);
+      if (alive) setBoot({ error: String(err) });
+    });
     return () => {
       alive = false;
     };
-  }, []);
+  }, [owner]);
+
   return boot;
 }
 
-export function App() {
-  const boot = useBoot();
+function Root() {
+  const auth = useAuth();
+  const owner: Owner | null = auth.status === "loading" ? null : (auth.user?.uid ?? "guest");
+  const boot = useOwnerStore(owner);
   return (
     <>
       <BootScreen ready={boot !== null} />
@@ -48,9 +81,20 @@ export function App() {
       )}
       {boot && "store" in boot && (
         <AppProviders store={boot.store} i18n={boot.i18n}>
-          <RouterProvider router={router} />
+          <SessionProvider store={boot.store} owner={boot.owner}>
+            <RouterProvider router={router} />
+          </SessionProvider>
         </AppProviders>
       )}
     </>
+  );
+}
+
+/** Boot waits for fonts, the first auth state (at most 4 s, then guest) and the owner's store. */
+export function App() {
+  return (
+    <AuthProvider>
+      <Root />
+    </AuthProvider>
   );
 }

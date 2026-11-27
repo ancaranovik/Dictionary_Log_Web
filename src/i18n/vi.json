@@ -9,7 +9,9 @@
     "brandHome": "Trang chủ Logistics Glossary",
     "guest": "Khách",
     "guestSub": "Cài đặt và đăng nhập",
-    "account": "Tài khoản và cài đặt"
+    "account": "Tài khoản và cài đặt",
+    "signIn": "Đăng nhập",
+    "signedInSub": "Tài khoản và cài đặt"
   },
   "common": {
     "terms_other": "{{count}} thuật ngữ",
@@ -38,7 +40,9 @@
   "langPrompt": {
     "title": "Chọn ngôn ngữ",
     "body": "Định nghĩa luôn bằng tiếng Anh. Chọn ngôn ngữ cho giao diện.",
-    "keep": "Giữ {{lang}}"
+    "keep": "Giữ {{lang}}",
+    "haveAccount": "Bạn đã học trên thiết bị khác?",
+    "signIn": "Đăng nhập"
   },
   "dict": {
     "title": "Từ điển",
@@ -286,5 +290,135 @@
     "noMissed": "Gần đây bạn không sai từ nào. Tốt lắm.",
     "reviewWeak": "Ôn các từ yếu",
     "pctLabel": "đã thuộc"
+  },
+  "auth": {
+    "tabs": "Tài khoản",
+    "signin": {
+      "tab": "Đăng nhập",
+      "title": "Chào mừng bạn quay lại",
+      "lede": "Đăng nhập để học tiếp từ chỗ bạn dừng lại, trên mọi thiết bị.",
+      "submit": "Đăng nhập"
+    },
+    "signup": {
+      "tab": "Tạo tài khoản",
+      "title": "Tạo tài khoản của bạn",
+      "lede": "Tiến độ, chuỗi ngày học và các từ đã lưu được đồng bộ trên mọi thiết bị của bạn.",
+      "submit": "Tạo tài khoản"
+    },
+    "forgot": {
+      "title": "Đặt lại mật khẩu",
+      "lede": "Nhập email tài khoản, chúng tôi sẽ gửi cho bạn đường link đặt lại mật khẩu.",
+      "submit": "Gửi link đặt lại",
+      "link": "Quên mật khẩu?",
+      "back": "Quay lại đăng nhập"
+    },
+    "sent": {
+      "title": "Kiểm tra email của bạn",
+      "body": "Nếu có tài khoản dùng <1>{{email}}</1>, chúng tôi đã gửi tới đó một đường link để đặt lại mật khẩu. Hãy mở link trên thiết bị này để tiếp tục.",
+      "back": "Quay lại đăng nhập"
+    },
+    "name": "Họ tên",
+    "namePlaceholder": "Nguyễn An",
+    "email": "Email",
+    "emailPlaceholder": "ban@truong.edu.vn",
+    "password": "Mật khẩu",
+    "passwordPlaceholder": "Ít nhất 8 ký tự",
+    "showPassword": "Hiện mật khẩu",
+    "hidePassword": "Ẩn mật khẩu",
+    "strength": {
+      "empty": "Dùng từ 8 ký tự trở lên",
+      "s0": "Quá ngắn",
+      "s1": "Yếu",
+      "s2": "Khá",
+      "s3": "Mạnh"
+    },
+    "or": "hoặc",
+    "google": "Tiếp tục với Google",
+    "working": "Vui lòng chờ…",
+    "brandQuote": "Học những từ vựng đưa hàng hoá đi khắp thế giới.",
+    "brandSub": "80 thuật ngữ logistics kèm phiên âm IPA, định nghĩa, bản dịch và trò chơi ghi nhớ những gì bạn đã biết.",
+    "footPrefix": "Chỉ cần tra một từ?",
+    "footLink": "Mở từ điển",
+    "footSuffix": "mà không cần tài khoản.",
+    "validation": {
+      "nameRequired": "Hãy nhập họ tên.",
+      "nameTooLong": "Họ tên tối đa 60 ký tự.",
+      "emailRequired": "Hãy nhập email.",
+      "emailInvalid": "Email này có vẻ chưa đúng. Hãy kiểm tra lại lỗi chính tả.",
+      "passwordRequired": "Hãy nhập mật khẩu.",
+      "passwordShort": "Mật khẩu cần ít nhất 8 ký tự."
+    },
+    "errors": {
+      "invalid-credentials": "Email hoặc mật khẩu không đúng.",
+      "email-in-use": "Email này đã có tài khoản. Hãy đăng nhập, hoặc đặt lại mật khẩu.",
+      "weak-password": "Mật khẩu này quá dễ đoán. Hãy dùng ít nhất 8 ký tự, có cả chữ và số.",
+      "invalid-email": "Email này có vẻ chưa đúng. Hãy kiểm tra lại lỗi chính tả.",
+      "network": "Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại.",
+      "too-many-requests": "Bạn đã thử quá nhiều lần. Hãy đợi vài phút rồi thử lại.",
+      "popup-blocked": "Trình duyệt đã chặn cửa sổ đăng nhập Google. Hãy cho phép cửa sổ bật lên (pop-up) cho trang này rồi thử lại.",
+      "popup-closed": "Cửa sổ đăng nhập Google đã đóng trước khi bạn hoàn tất. Hãy thử lại khi bạn sẵn sàng.",
+      "unavailable": "Tính năng tài khoản tạm thời chưa dùng được. Bạn vẫn có thể học với tư cách khách; tiến độ được lưu trên trình duyệt này.",
+      "unknown": "Đã có lỗi xảy ra. Vui lòng thử lại."
+    }
+  },
+  "verify": {
+    "title": "Xác minh email để đồng bộ",
+    "body": "Chúng tôi đã gửi một đường link tới {{email}}. Cho tới khi bạn mở link đó, tiến độ chỉ được lưu trên thiết bị này.",
+    "done": "Tôi đã xác minh",
+    "resend": "Gửi lại email",
+    "resent": "Đã gửi. Hãy kiểm tra hộp thư đến và thư mục spam.",
+    "notYet": "Email chưa được xác minh. Hãy mở link trong email rồi thử lại."
+  },
+  "merge": {
+    "title": "Thêm tiến độ học khi chưa đăng nhập trên thiết bị này vào tài khoản?",
+    "body_other": "Trình duyệt này có {{count}} câu trả lời bạn đã làm khi chưa đăng nhập. Bạn có thể thêm vào tài khoản hoặc bỏ đi.",
+    "note": "Đã bỏ thì không khôi phục được.",
+    "add": "Thêm vào tài khoản",
+    "discard": "Bỏ đi",
+    "failed": "Chưa thực hiện được. Hãy kiểm tra kết nối mạng rồi thử lại."
+  },
+  "onboarding": {
+    "progress": "Tiến trình thiết lập",
+    "step": "Bước {{n}}/{{total}}",
+    "back": "Quay lại",
+    "next": "Tiếp tục",
+    "finish": "Bắt đầu học",
+    "saving": "Đang lưu…",
+    "failed": "Chưa lưu được cài đặt. Hãy kiểm tra kết nối mạng rồi thử lại.",
+    "lang": {
+      "title": "Chọn ngôn ngữ",
+      "lede": "Định nghĩa luôn bằng tiếng Anh. Hãy chọn ngôn ngữ cho giao diện và ngôn ngữ bạn muốn xem bản dịch.",
+      "ui": "Ngôn ngữ giao diện",
+      "tr": "Dịch thuật ngữ sang",
+      "trHelp": "Các ngôn ngữ khác sẽ có khi giáo viên đã kiểm tra xong toàn bộ bản dịch.",
+      "soon": "{{lang}}, sắp ra mắt"
+    },
+    "tz": {
+      "title": "Xác nhận múi giờ",
+      "lede": "Chuỗi ngày học và mục tiêu ngày được tính lại lúc nửa đêm theo múi giờ này, dù bạn dùng thiết bị nào.",
+      "detected": "Lấy từ trình duyệt của bạn",
+      "label": "Múi giờ",
+      "help": "Bạn có thể đổi lại trong phần Cài đặt."
+    },
+    "goal": {
+      "title": "Đặt mục tiêu mỗi ngày",
+      "lede": "Đạt đủ số XP này mỗi ngày để kéo dài chuỗi ngày học. Bạn có thể đổi bất cứ lúc nào.",
+      "label": "Mục tiêu ngày",
+      "g30": "Nhẹ nhàng",
+      "g60": "Đều đặn",
+      "g120": "Nghiêm túc",
+      "g200": "Tăng tốc",
+      "n30": "Khoảng 5 phút mỗi ngày",
+      "n60": "Khoảng 10 phút mỗi ngày",
+      "n120": "Khoảng 20 phút mỗi ngày",
+      "n200": "Khoảng 30 phút mỗi ngày"
+    }
+  },
+  "account": {
+    "signedInAs": "Đang đăng nhập: {{name}}",
+    "signOut": "Đăng xuất",
+    "guestTitle": "Bạn đang học với tư cách khách",
+    "guestBody": "Tiến độ được lưu trên trình duyệt này. Đăng nhập để giữ tiến độ trên mọi thiết bị.",
+    "createAccount": "Tạo tài khoản"
   }
 }

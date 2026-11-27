@@ -9,7 +9,9 @@
     "brandHome": "Logistics Glossary home",
     "guest": "Guest",
     "guestSub": "Settings and sign in",
-    "account": "Account and settings"
+    "account": "Account and settings",
+    "signIn": "Sign in",
+    "signedInSub": "Account and settings"
   },
   "common": {
     "terms_one": "{{count}} term",
@@ -39,7 +41,9 @@
   "langPrompt": {
     "title": "Choose your language",
     "body": "Definitions stay in English. Pick the language for menus.",
-    "keep": "Keep {{lang}}"
+    "keep": "Keep {{lang}}",
+    "haveAccount": "Already learning on another device?",
+    "signIn": "Sign in"
   },
   "dict": {
     "title": "Dictionary",
@@ -294,5 +298,136 @@
     "noMissed": "Nothing missed recently. Nice work.",
     "reviewWeak": "Review weak words",
     "pctLabel": "mastered"
+  },
+  "auth": {
+    "tabs": "Account",
+    "signin": {
+      "tab": "Sign in",
+      "title": "Welcome back",
+      "lede": "Sign in to pick up where you left off, on any device.",
+      "submit": "Sign in"
+    },
+    "signup": {
+      "tab": "Create account",
+      "title": "Create your account",
+      "lede": "Your progress, streak and saved words sync across all your devices.",
+      "submit": "Create account"
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "lede": "Enter your account email and we'll send you a reset link.",
+      "submit": "Send reset link",
+      "link": "Forgot password?",
+      "back": "Back to sign in"
+    },
+    "sent": {
+      "title": "Check your email",
+      "body": "If an account uses <1>{{email}}</1>, we sent it a link to reset the password. Open it on this device to continue.",
+      "back": "Back to sign in"
+    },
+    "name": "Name",
+    "namePlaceholder": "An Nguyen",
+    "email": "Email",
+    "emailPlaceholder": "you@school.edu.vn",
+    "password": "Password",
+    "passwordPlaceholder": "At least 8 characters",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "strength": {
+      "empty": "Use 8 or more characters",
+      "s0": "Too short",
+      "s1": "Weak",
+      "s2": "Good",
+      "s3": "Strong"
+    },
+    "or": "or",
+    "google": "Continue with Google",
+    "working": "Please wait…",
+    "brandQuote": "Learn the words that move the world's cargo.",
+    "brandSub": "80 logistics terms with IPA, definitions, translations and games that remember what you know.",
+    "footPrefix": "Just looking up a word?",
+    "footLink": "Open the dictionary",
+    "footSuffix": "without an account.",
+    "validation": {
+      "nameRequired": "Enter your name.",
+      "nameTooLong": "Use 60 characters or fewer.",
+      "emailRequired": "Enter your email.",
+      "emailInvalid": "That email doesn't look right. Check for typos.",
+      "passwordRequired": "Enter your password.",
+      "passwordShort": "Use at least 8 characters."
+    },
+    "errors": {
+      "invalid-credentials": "Email or password is incorrect.",
+      "email-in-use": "An account already uses this email. Sign in instead, or reset the password.",
+      "weak-password": "That password is too easy to guess. Use at least 8 characters with letters and numbers.",
+      "invalid-email": "That email doesn't look right. Check for typos.",
+      "network": "Can't reach the server. Check your connection and try again.",
+      "too-many-requests": "Too many attempts. Wait a few minutes, then try again.",
+      "popup-blocked": "Your browser blocked the Google sign-in window. Allow pop-ups for this site, then try again.",
+      "popup-closed": "The Google sign-in window was closed before you finished. Try again when you're ready.",
+      "unavailable": "Accounts aren't available right now. You can keep learning as a guest; your progress stays in this browser.",
+      "unknown": "Something went wrong. Please try again."
+    }
+  },
+  "verify": {
+    "title": "Verify your email to sync",
+    "body": "We sent a link to {{email}}. Until you open it, your progress is saved on this device only.",
+    "done": "I've verified",
+    "resend": "Resend email",
+    "resent": "Sent. Check your inbox and spam folder.",
+    "notYet": "Not verified yet. Open the link in the email, then try again."
+  },
+  "merge": {
+    "title": "Add this device's guest progress to your account?",
+    "body_one": "This browser has {{count}} answer you made as a guest. Add it to your account, or discard it.",
+    "body_other": "This browser has {{count}} answers you made as a guest. Add them to your account, or discard them.",
+    "note": "Discarding can't be undone.",
+    "add": "Add to my account",
+    "discard": "Discard",
+    "failed": "Couldn't do that right now. Check your connection and try again."
+  },
+  "onboarding": {
+    "progress": "Setup progress",
+    "step": "Step {{n}} of {{total}}",
+    "back": "Back",
+    "next": "Continue",
+    "finish": "Start learning",
+    "saving": "Saving…",
+    "failed": "Couldn't save your settings. Check your connection and try again.",
+    "lang": {
+      "title": "Choose your languages",
+      "lede": "Definitions stay in English. Pick the language for menus and the one you want translations in.",
+      "ui": "App language",
+      "tr": "Translate terms into",
+      "trHelp": "More languages appear once a teacher has checked every translation.",
+      "soon": "{{lang}}, coming soon"
+    },
+    "tz": {
+      "title": "Confirm your time zone",
+      "lede": "Your streak and daily goal reset at midnight in this time zone, whichever device you use.",
+      "detected": "Detected from your browser",
+      "label": "Time zone",
+      "help": "You can change this later in Settings."
+    },
+    "goal": {
+      "title": "Set a daily goal",
+      "lede": "Earn this much XP each day to grow your streak. You can change it any time.",
+      "label": "Daily goal",
+      "g30": "Casual",
+      "g60": "Regular",
+      "g120": "Serious",
+      "g200": "Intense",
+      "n30": "About 5 min a day",
+      "n60": "About 10 min a day",
+      "n120": "About 20 min a day",
+      "n200": "About 30 min a day"
+    }
+  },
+  "account": {
+    "signedInAs": "Signed in as {{name}}",
+    "signOut": "Sign out",
+    "guestTitle": "You're learning as a guest",
+    "guestBody": "Your progress is saved in this browser. Sign in to keep it on every device.",
+    "createAccount": "Create account"
   }
 }
