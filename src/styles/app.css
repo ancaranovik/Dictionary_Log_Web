@@ -10,3 +10,11 @@
 .lang-prompt-actions { display: flex; gap: var(--s-2); flex-wrap: wrap; }
 .fatal { min-height: 100vh; display: grid; place-items: center; padding: var(--s-6); text-align: center; }
 .fatal h1 { font-size: var(--fs-xl); margin-bottom: var(--s-2); }
+
+/* view-transition-name creates a stacking context. While a full-screen mobile overlay
+   (dictionary detail, practice setup sheet) is open, drop it so the overlay layers above the top bar. */
+.main:has(.detail-open, .sheet-open) { view-transition-name: none; }
+
+/* The confusable-pair entries are links in the app (mockup used buttons). */
+a.confuse-item { color: var(--text); text-decoration: none; }
+a.confuse-item span { color: var(--text); }

@@ -1,6 +1,7 @@
 import { createHashRouter, Outlet } from "react-router";
 import { Shell } from "./ui/Shell";
 import { Placeholder } from "./screens/Placeholder";
+import { DictionaryScreen } from "./screens/Dictionary/DictionaryScreen";
 
 /** Hash routing: GitHub Pages has no server-side rewrites, so deep links must live after "#". */
 export const routes = [
@@ -11,8 +12,8 @@ export const routes = [
         element: <Shell />,
         children: [
           { index: true, element: <Placeholder title="Home" /> },
-          { path: "dictionary", element: <Placeholder title="Dictionary" /> },
-          { path: "dictionary/:termId", element: <Placeholder title="Dictionary" /> },
+          { path: "dictionary", element: <DictionaryScreen /> },
+          { path: "dictionary/:termId", element: <DictionaryScreen /> },
           { path: "practice", element: <Placeholder title="Practice" /> },
           { path: "progress", element: <Placeholder title="Progress" /> },
           { path: "settings", element: <Placeholder title="Settings" /> },

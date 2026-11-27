@@ -1,5 +1,13 @@
 {
-  "nav": { "home": "Home", "dictionary": "Dictionary", "practice": "Practice", "progress": "Progress", "settings": "Settings", "main": "Main", "brandHome": "Logistics Glossary home" },
+  "nav": {
+    "home": "Home",
+    "dictionary": "Dictionary",
+    "practice": "Practice",
+    "progress": "Progress",
+    "settings": "Settings",
+    "main": "Main",
+    "brandHome": "Logistics Glossary home"
+  },
   "common": {
     "terms_one": "{{count}} term",
     "terms_other": "{{count}} terms",
@@ -14,11 +22,60 @@
     "draft": "Draft, not reviewed",
     "notFound": "Page not found"
   },
-  "status": { "new": "New", "learning": "Learning", "familiar": "Familiar", "mastered": "Mastered" },
-  "boot": { "s1": "Unloading the glossary", "s2": "Checking your account", "s3": "Opening your yard" },
+  "status": {
+    "new": "New",
+    "learning": "Learning",
+    "familiar": "Familiar",
+    "mastered": "Mastered"
+  },
+  "boot": {
+    "s1": "Unloading the glossary",
+    "s2": "Checking your account",
+    "s3": "Opening your yard"
+  },
   "langPrompt": {
     "title": "Choose your language",
     "body": "Definitions stay in English. Pick the language for menus.",
     "keep": "Keep {{lang}}"
+  },
+  "dict": {
+    "title": "Dictionary",
+    "countOf": "{{shown}} of {{total}} terms",
+    "searchLabel": "Search terms",
+    "searchPlaceholder": "Search a term, definition or meaning",
+    "topicLabel": "Topic",
+    "allTopics": "All topics",
+    "statusLabel": "Mastery",
+    "anyStatus": "Any status",
+    "saved": "Saved",
+    "colTerm": "Term",
+    "colMeaning": "Meaning",
+    "colTopic": "Topic",
+    "emptyTitle": "No terms match “{{q}}”",
+    "emptyFilters": "these filters",
+    "emptyBody": "Try a shorter word, or search in Vietnamese without accents, like “thue”.",
+    "clear": "Clear filters",
+    "definition": "Definition",
+    "confuse": "Don't confuse with",
+    "examples": "Examples",
+    "hideTr": "Hide translation",
+    "showTr": "Show translation",
+    "examplesPending": "Examples for this term are being written and checked.",
+    "score": "{{score}} / 100",
+    "nextNew": "Not practised yet",
+    "nextDue": "Due for review today",
+    "nextTomorrow": "Next review tomorrow",
+    "nextIn_one": "Next review in {{count}} day",
+    "nextIn_other": "Next review in {{count}} days",
+    "typingNote": "Type this word correctly once, with no hints, to reach Mastered.",
+    "practise": "Practise this topic",
+    "save": "Save {{term}}",
+    "backToList": "Back to list",
+    "due": "Due",
+    "loading": "Loading your progress",
+    "terms": "Terms"
+  },
+  "lang": {
+    "vi": "Vietnamese"
   }
 }

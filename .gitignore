@@ -10,3 +10,4 @@ firestore-debug.log
 ui-debug.log
 .superpowers/
 .claude/settings.local.json
+dist-e2e/

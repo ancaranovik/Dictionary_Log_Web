@@ -1,5 +1,13 @@
 {
-  "nav": { "home": "Trang chủ", "dictionary": "Từ điển", "practice": "Luyện tập", "progress": "Tiến độ", "settings": "Cài đặt", "main": "Điều hướng chính", "brandHome": "Trang chủ Logistics Glossary" },
+  "nav": {
+    "home": "Trang chủ",
+    "dictionary": "Từ điển",
+    "practice": "Luyện tập",
+    "progress": "Tiến độ",
+    "settings": "Cài đặt",
+    "main": "Điều hướng chính",
+    "brandHome": "Trang chủ Logistics Glossary"
+  },
   "common": {
     "terms_other": "{{count}} thuật ngữ",
     "xp": "{{count}} XP",
@@ -13,11 +21,59 @@
     "draft": "Bản nháp, chưa duyệt",
     "notFound": "Không tìm thấy trang"
   },
-  "status": { "new": "Mới", "learning": "Đang học", "familiar": "Quen thuộc", "mastered": "Đã thuộc" },
-  "boot": { "s1": "Đang dỡ hàng từ vựng", "s2": "Đang kiểm tra tài khoản", "s3": "Đang mở bãi container" },
+  "status": {
+    "new": "Mới",
+    "learning": "Đang học",
+    "familiar": "Quen thuộc",
+    "mastered": "Đã thuộc"
+  },
+  "boot": {
+    "s1": "Đang dỡ hàng từ vựng",
+    "s2": "Đang kiểm tra tài khoản",
+    "s3": "Đang mở bãi container"
+  },
   "langPrompt": {
     "title": "Chọn ngôn ngữ",
     "body": "Định nghĩa luôn bằng tiếng Anh. Chọn ngôn ngữ cho giao diện.",
     "keep": "Giữ {{lang}}"
+  },
+  "dict": {
+    "title": "Từ điển",
+    "countOf": "{{shown}} / {{total}} thuật ngữ",
+    "searchLabel": "Tìm thuật ngữ",
+    "searchPlaceholder": "Tìm thuật ngữ, định nghĩa hoặc nghĩa",
+    "topicLabel": "Chủ đề",
+    "allTopics": "Tất cả chủ đề",
+    "statusLabel": "Mức độ thuộc",
+    "anyStatus": "Mọi trạng thái",
+    "saved": "Đã lưu",
+    "colTerm": "Thuật ngữ",
+    "colMeaning": "Nghĩa",
+    "colTopic": "Chủ đề",
+    "emptyTitle": "Không có thuật ngữ nào khớp “{{q}}”",
+    "emptyFilters": "bộ lọc này",
+    "emptyBody": "Thử từ ngắn hơn, hoặc gõ tiếng Việt không dấu, ví dụ “thue”.",
+    "clear": "Xóa bộ lọc",
+    "definition": "Định nghĩa",
+    "confuse": "Đừng nhầm với",
+    "examples": "Ví dụ",
+    "hideTr": "Ẩn bản dịch",
+    "showTr": "Hiện bản dịch",
+    "examplesPending": "Ví dụ cho thuật ngữ này đang được soạn và kiểm tra.",
+    "score": "{{score}} / 100",
+    "nextNew": "Chưa luyện tập",
+    "nextDue": "Cần ôn hôm nay",
+    "nextTomorrow": "Ôn lại vào ngày mai",
+    "nextIn_other": "Ôn lại sau {{count}} ngày",
+    "typingNote": "Gõ đúng từ này một lần, không dùng gợi ý, để đạt mức Đã thuộc.",
+    "practise": "Luyện chủ đề này",
+    "save": "Lưu {{term}}",
+    "backToList": "Quay lại danh sách",
+    "due": "Đến hạn",
+    "loading": "Đang tải tiến độ của bạn",
+    "terms": "Danh sách thuật ngữ"
+  },
+  "lang": {
+    "vi": "Tiếng Việt"
   }
 }
