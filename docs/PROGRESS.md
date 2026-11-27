@@ -37,7 +37,7 @@ Plan: `docs/superpowers/plans/2026-11-27-logistics-glossary.md`. The detailed pe
 | 1 Content | ✅ done 2026-11-27 | tag `m1-content` |
 | 2 Learning engine | ✅ done 2026-11-27 | tag `m2-engine` |
 | 3 Local persistence | ✅ done 2026-11-27 | tag `m3-local` |
-| 4 Screens and games | 🔄 next | |
+| 4 Screens and games | 🔄 in progress: 4.1 i18n ✅, 4.2 Dictionary ✅; next 4.3 Practice hub | |
 | 5 Firebase | ⏳ | |
 | 6 Hardening and release | ⏳ | |
 
@@ -59,9 +59,12 @@ Plan: `docs/superpowers/plans/2026-11-27-logistics-glossary.md`. The detailed pe
 - M3: IndexedDB database `lgx`. Every event is written in one strict-durability transaction (id = UUID, per-device seq) **before** the UI shows its result. Rows are scoped by owner (`guest` or uid), and snapshots and prefs are keyed `learning:<owner>` / `prefs:<owner>`, so accounts never see each other's local data.
 - M3: The learning store (`src/local/store.ts`) = snapshot + re-applied pending events, deduped by event id. `record` and `setBase` are serialized. The React hooks are `useLearning` and `useLearningStore`.
 - M3: Carried into M4: refresh mounted screens at local midnight; serialize and validate timezone/goal changes.
+- M4: The store stores **canonical** IANA names (Asia/Saigon → Asia/Ho_Chi_Minh) even though Node's and Edge's zone lists only know the legacy name. UI language, translation language and the first-run language choice are per-owner prefs in the store.
+- M4: Preview states (`?preview=skeleton|drafts`, inside the hash: `#/dictionary?preview=skeleton`) work only in dev and in the Playwright `e2e` build mode (`npm run build:e2e` → `dist-e2e`). The production build compiles them out.
+- M4: Example highlighting matches the headword ignoring case, spaces, hyphens and diacritics, and allows -s/-es/-ed/-d/-ing (all 162 examples are covered by a test).
 
 ## Commands (Node 22)
 - `npm run dev`: dev server.
 - `npm test`: unit tests (Vitest).
-- `npm run test:e2e`: Playwright (builds are served by `npm run preview`; run `npm run build` first).
+- `npm run test:e2e`: Playwright. It builds the e2e mode and serves it on port 4173 automatically.
 - `npm run lint` / `npm run typecheck` / `npm run build`.
