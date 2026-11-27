@@ -31,6 +31,28 @@ export async function enqueue(ev: NewEvent, owner: Owner): Promise<LearningEvent
   return full;
 }
 
+/**
+ * Puts already-complete events (an import) under `owner` AS THEY ARE: id, deviceId, seq, at and
+ * day are kept, so the engine and the sync dedupe them by id. An id already queued (under any
+ * owner) is skipped. One transaction; resolves after it commits.
+ */
+export async function enqueueExisting(events: readonly LearningEvent[], owner: Owner): Promise<{ added: number; duplicates: number }> {
+  const db = await openDb();
+  const tx = db.transaction("events", "readwrite", { durability: "strict" });
+  let added = 0;
+  let duplicates = 0;
+  for (const ev of events) {
+    if ((await tx.store.getKey(ev.id)) !== undefined) {
+      duplicates++;
+      continue;
+    }
+    await tx.store.put({ id: ev.id, event: ev, owner });
+    added++;
+  }
+  await tx.done;
+  return { added, duplicates };
+}
+
 export async function nextSeq(): Promise<number> {
   const db = await openDb();
   const tx = db.transaction("meta", "readwrite");
