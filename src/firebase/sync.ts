@@ -1,0 +1,324 @@
+import { doc, getDoc, runTransaction } from "firebase/firestore";
+import type { DocumentData, Firestore } from "firebase/firestore";
+import { applyEvents } from "../learning/engine";
+import type { EngineCtx } from "../learning/engine";
+import { addDays } from "../learning/day";
+import { emptyState } from "../learning/types";
+import type { DayDoc, LearningEvent, LearningState } from "../learning/types";
+import { markSynced, pending } from "../local/queue";
+import type { LearningStore } from "../local/store";
+import { dayPath, learningPath } from "./paths";
+
+// Firestore is reached only through `src/firebase/` and this module is itself loaded lazily
+// (its static `firebase/firestore` import must not land in the main bundle).
+
+export interface FlushResult {
+  /** Events newly scored into Firestore. */
+  applied: number;
+  /** Events whose id was already in the remote day's eventIds (sent before, ack lost). */
+  skippedDuplicates: number;
+  /** Events too old for the rules' day window; removed from the queue, never written. */
+  droppedTooOld: number;
+}
+
+export interface SyncDeps {
+  db: Firestore;
+  uid: string;
+  store: LearningStore;
+}
+
+export interface Sync {
+  flush(): Promise<FlushResult>;
+  pull(): Promise<void>;
+  /** Installs the triggers; returns stop(). */
+  start(): () => void;
+}
+
+/** At most this many events per transaction (≤ 200 day docs + 1 learning doc < 500 writes). */
+export const BATCH_SIZE = 200;
+/** The rules accept day ids in [now − 800 d, now + 2 d]; stay a day inside the lower edge. */
+export const MAX_AGE_DAYS = 799;
+export const MAX_AHEAD_DAYS = 2;
+export const FLUSH_EVERY_MS = 60_000;
+export const FLUSH_AT_PENDING = 10;
+const DEBOUNCE_MS = 300;
+
+const STATE_KEYS = [
+  "schemaVersion",
+  "words",
+  "bookmarks",
+  "xpTotal",
+  "streak",
+  "activity",
+  "matchingBest",
+  "updatedAt",
+] as const satisfies readonly (keyof LearningState)[];
+
+const DAY_KEYS = [
+  "day",
+  "xp",
+  "sessions",
+  "answers",
+  "wordDaily",
+  "matchingWrong",
+  "eventIds",
+] as const satisfies readonly (keyof DayDoc)[];
+
+const ZERO: FlushResult = { applied: 0, skippedDuplicates: 0, droppedTooOld: 0 };
+
+/** Codes that retrying cannot fix: surface them as "error". Everything else is "offline". */
+const FATAL_CODES = new Set(["permission-denied", "unauthenticated", "invalid-argument"]);
+
+/**
+ * Firestore rejects `undefined`; drop such keys (deeply) instead of writing them.
+ * Chosen over `ignoreUndefinedProperties` so the guarantee holds for any Firestore instance.
+ */
+export function stripUndefined<T>(value: T): T {
+  if (Array.isArray(value)) return value.map((v: unknown) => stripUndefined(v)) as T;
+  if (value !== null && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (v !== undefined) out[k] = stripUndefined(v);
+    }
+    return out as T;
+  }
+  return value;
+}
+
+function pick<K extends string>(src: Record<string, unknown>, keys: readonly K[]): Record<K, unknown> {
+  const out = {} as Record<K, unknown>;
+  for (const k of keys) if (src[k] !== undefined) out[k] = src[k];
+  return out;
+}
+
+function emptyDay(day: string): DayDoc {
+  return { day, xp: 0, sessions: 0, answers: 0, wordDaily: {}, matchingWrong: {}, eventIds: [] };
+}
+
+function toState(data: DocumentData | undefined): LearningState {
+  return data ? ({ ...emptyState(), ...pick(data, STATE_KEYS) } as LearningState) : emptyState();
+}
+
+/** The DayDoc part of a remote day doc (its `events` history stays out of the engine). */
+function toDay(day: string, data: DocumentData | undefined): DayDoc {
+  return data ? ({ ...emptyDay(day), ...pick(data, DAY_KEYS), day } as DayDoc) : emptyDay(day);
+}
+
+function utcToday(now = Date.now()): string {
+  return new Date(now).toISOString().slice(0, 10);
+}
+
+function errorCode(err: unknown): string {
+  if (err && typeof err === "object" && "code" in err && typeof err.code === "string") return err.code;
+  return "unknown";
+}
+
+interface BatchOutcome {
+  applied: number;
+  skipped: number;
+  state: LearningState;
+  days: Record<string, DayDoc>;
+}
+
+export function createSync({ db, uid, store }: SyncDeps): Sync {
+  const learningRef = doc(db, learningPath(uid));
+  const dayRef = (day: string) => doc(db, dayPath(uid, day));
+
+  /** One transaction: read learning + the batch's days (+ today), apply, write. */
+  function commitBatch(batch: LearningEvent[], today: string): Promise<BatchOutcome> {
+    const days = [...new Set([...batch.map((e) => e.day), today])].sort();
+    // The callback may run several times (contention); only the committed run's result is returned.
+    return runTransaction(db, async (tx) => {
+      const learnSnap = await tx.get(learningRef);
+      const daySnaps = await Promise.all(days.map((d) => tx.get(dayRef(d))));
+
+      const ctxDays: Record<string, DayDoc> = {};
+      const history: Record<string, unknown[]> = {};
+      days.forEach((d, i) => {
+        const data = daySnaps[i]?.data();
+        ctxDays[d] = toDay(d, data);
+        history[d] = Array.isArray(data?.events) ? (data.events as unknown[]) : [];
+      });
+      const ctx: EngineCtx = {
+        state: toState(learnSnap.data()),
+        days: ctxDays,
+        dailyGoalXp: store.getSnapshot().dailyGoalXp,
+      };
+
+      // applyEvents skips every id already in days[ev.day].eventIds: that is the dedupe.
+      const next = applyEvents(ctx, batch).ctx;
+
+      const byId = new Map(batch.map((e) => [e.id, e]));
+      let applied = 0;
+      for (const d of days) {
+        const before = ctxDays[d]?.eventIds.length ?? 0;
+        const after = next.days[d];
+        if (!after || after.eventIds.length === before) continue;
+        const added = after.eventIds.slice(before).map((id) => byId.get(id));
+        applied += added.length;
+        tx.set(
+          dayRef(d),
+          stripUndefined({ ...pick(after as unknown as Record<string, unknown>, DAY_KEYS), events: [...(history[d] ?? []), ...added] }),
+        );
+      }
+      if (applied > 0) {
+        tx.set(learningRef, stripUndefined(pick(next.state as unknown as Record<string, unknown>, STATE_KEYS)));
+      }
+      return { applied, skipped: batch.length - applied, state: next.state, days: next.days };
+    });
+  }
+
+  async function doFlush(): Promise<FlushResult> {
+    const result: FlushResult = { ...ZERO };
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      store.setSyncStatus("offline");
+      return result;
+    }
+    let state: LearningState | null = null;
+    const seenDays: Record<string, DayDoc> = {};
+    let warned = false;
+    try {
+      for (;;) {
+        const nowDay = utcToday();
+        const oldest = addDays(nowDay, -MAX_AGE_DAYS);
+        const newest = addDays(nowDay, MAX_AHEAD_DAYS);
+        const queued = await pending(uid);
+
+        const tooOld = queued.filter((e) => e.day < oldest);
+        if (tooOld.length > 0) {
+          if (!warned) {
+            console.warn(`sync: dropping ${tooOld.length} event(s) dated before ${oldest}; they cannot be stored`);
+            warned = true;
+          }
+          await markSynced(tooOld.map((e) => e.id));
+          result.droppedTooOld += tooOld.length;
+        }
+        // Future-dated events (device clock ahead) stay queued until their day is in range.
+        const ready = queued.filter((e) => e.day >= oldest && e.day <= newest);
+        if (ready.length === 0) break;
+
+        const batch = ready.slice(0, BATCH_SIZE);
+        const out = await commitBatch(batch, store.getSnapshot().today);
+        // Only after the commit. Duplicates are already in Firestore, so they are synced too.
+        // A crash before this line re-sends the batch, and the eventIds dedupe skips it.
+        await markSynced(batch.map((e) => e.id));
+        result.applied += out.applied;
+        result.skippedDuplicates += out.skipped;
+        state = out.state;
+        Object.assign(seenDays, out.days);
+      }
+      if (state) await store.setBase({ state, days: seenDays });
+      store.setSyncStatus(store.getSnapshot().pendingCount > 0 ? "pending" : "synced");
+      return result;
+    } catch (err) {
+      reportFailure(err, "flush");
+      // Partial progress (earlier committed batches) is real: report it.
+      if (state) await store.setBase({ state, days: seenDays }).catch(() => undefined);
+      return { ...result };
+    }
+  }
+
+  function reportFailure(err: unknown, what: string): void {
+    const code = errorCode(err);
+    if (FATAL_CODES.has(code)) {
+      console.error(`sync: ${what} failed: ${code}`, err);
+      store.setSyncStatus("error");
+    } else {
+      store.setSyncStatus("offline");
+    }
+  }
+
+  async function doPull(): Promise<void> {
+    try {
+      const today = store.getSnapshot().today;
+      const [learnSnap, daySnap] = await Promise.all([getDoc(learningRef), getDoc(dayRef(today))]);
+      await store.setBase({
+        state: toState(learnSnap.data()),
+        days: { [today]: toDay(today, daySnap.data()) },
+      });
+    } catch (err) {
+      reportFailure(err, "pull");
+    }
+  }
+
+  // Flushes and pulls run one at a time. A flush requested while another one waits to run
+  // joins it, so a burst of triggers while a flush runs causes exactly one more flush.
+  let tail: Promise<unknown> = Promise.resolve();
+  let queuedFlush: Promise<FlushResult> | null = null;
+
+  function enqueueRun<T>(fn: () => Promise<T>): Promise<T> {
+    const run = tail.then(fn, fn);
+    tail = run.catch(() => undefined);
+    return run;
+  }
+
+  function flush(): Promise<FlushResult> {
+    if (queuedFlush) return queuedFlush;
+    const run: Promise<FlushResult> = enqueueRun(() => {
+      if (queuedFlush === run) queuedFlush = null;
+      return doFlush();
+    });
+    queuedFlush = run;
+    return run;
+  }
+
+  function pull(): Promise<void> {
+    return enqueueRun(doPull);
+  }
+
+  function start(): () => void {
+    let stopped = false;
+    let debounce: ReturnType<typeof setTimeout> | undefined;
+    const trigger = (): void => {
+      if (stopped || debounce !== undefined) return;
+      debounce = setTimeout(() => {
+        debounce = undefined;
+        if (!stopped) void flush();
+      }, DEBOUNCE_MS);
+    };
+
+    void pull().then(() => (stopped ? undefined : flush()));
+
+    const onOnline = (): void => trigger();
+    // Best effort only: correctness never depends on this request completing.
+    const onVisibility = (): void => {
+      if (!stopped && document.visibilityState === "hidden") void flush();
+    };
+    if (typeof window !== "undefined") window.addEventListener("online", onOnline);
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisibility);
+
+    const interval = setInterval(() => {
+      if (store.getSnapshot().pendingCount > 0) trigger();
+    }, FLUSH_EVERY_MS);
+
+    let lastCount = store.getSnapshot().pendingCount;
+    const unsubscribe = store.subscribe(() => {
+      const count = store.getSnapshot().pendingCount;
+      const grew = count > lastCount;
+      lastCount = count;
+      if (!grew || stopped) return;
+      if (count >= FLUSH_AT_PENDING) {
+        trigger();
+        return;
+      }
+      // Session end: the newest pending event is a session event.
+      void pending(uid)
+        .then((list) => {
+          if (list[list.length - 1]?.kind === "session") trigger();
+        })
+        .catch(() => undefined);
+    });
+
+    return () => {
+      stopped = true;
+      if (debounce !== undefined) clearTimeout(debounce);
+      debounce = undefined;
+      clearInterval(interval);
+      unsubscribe();
+      if (typeof window !== "undefined") window.removeEventListener("online", onOnline);
+      if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }
+
+  return { flush, pull, start };
+}

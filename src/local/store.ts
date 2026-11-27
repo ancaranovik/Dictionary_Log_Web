@@ -45,6 +45,7 @@ export interface LearningStore {
   setPrefs(patch: Partial<Prefs>): Promise<void>;
   setTimeZone(tz: string): Promise<void>;
   setDailyGoal(xp: number): Promise<void>;
+  /** "offline"/"error"/... override the status; "synced"/"pending" return it to pendingCount. */
   setSyncStatus(s: SyncStatus): void;
   /** Stops the midnight timer. */
   dispose(): void;
@@ -249,7 +250,9 @@ export async function createLearningStore(
     },
 
     setSyncStatus(s) {
-      remoteStatus = s;
+      // "synced"/"pending" clear the override: they follow pendingCount from then on,
+      // so a later record() shows "pending" again. Failures stick until the next success.
+      remoteStatus = s === "synced" || s === "pending" ? null : s;
       invalidate();
     },
 

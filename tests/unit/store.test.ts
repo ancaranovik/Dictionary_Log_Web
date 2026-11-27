@@ -199,6 +199,13 @@ describe("learning store", () => {
     expect(a.getSnapshot().syncStatus).toBe("pending");
     a.setSyncStatus("offline");
     expect(a.getSnapshot().syncStatus).toBe("offline");
+    // A success returns the status to pendingCount, so a later answer shows "pending" again.
+    await markSynced((await pending("uidA")).map((e) => e.id));
+    await a.setBase({ state: emptyState(), days: {} });
+    a.setSyncStatus("synced");
+    expect(a.getSnapshot().syncStatus).toBe("synced");
+    await a.record(answer());
+    expect(a.getSnapshot().syncStatus).toBe("pending");
   });
 
   it("setTimeZone and setDailyGoal persist as preferences", async () => {
