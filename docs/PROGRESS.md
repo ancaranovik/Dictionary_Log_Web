@@ -38,7 +38,7 @@ Plan: `docs/superpowers/plans/2026-11-27-logistics-glossary.md`. The detailed pe
 | 2 Learning engine | ✅ done 2026-11-27 | tag `m2-engine` |
 | 3 Local persistence | ✅ done 2026-11-27 | tag `m3-local` |
 | 4 Screens and games | ✅ done 2026-11-27 | tag `m4-screens` |
-| 5 Firebase | 🔄 next | |
+| 5 Firebase | ✅ code done 2026-11-28 (5.1–5.5); ⏸ 5.6 waits for the user (real Firebase project) | tag `m5-firebase-code` |
 | 6 Hardening and release | ⏳ | |
 
 ## Decisions made during implementation
@@ -67,6 +67,14 @@ Plan: `docs/superpowers/plans/2026-11-27-logistics-glossary.md`. The detailed pe
 - M4: An independent UI/UX review against the mockups found 5 Important issues, all fixed: sticky desktop shell, Skip in Multiple Choice, guest Settings entry, non-stencil numbers (the stencil "0" read as "()"), solid mobile header.
 - M4: Test gates: `tests/e2e/a11y-layout.spec.ts` audits every screen at 1440/834/390 (overflow, targets ≥ 40px, names, WCAG AA contrast, console errors).
 - Housekeeping for the user: a screenshot script once created an empty stray folder `D:\d`. It's safe to delete (the files were moved).
+- M5: Firebase is emulator-first (project `demo-lgx`, no real project needed for development). The SDK loads lazily, and `check:bundle` enforces that it stays out of the main entry chunk.
+- M5: Security Rules: owner-only access, verified email or Google required, key allow-lists, size caps, day-doc ids limited to a ~799-day window (caps documents per account), timezone change at most once per 24 h with server timestamps. 33 emulator tests.
+- M5: Sync: one transaction per ≤200 events, deduped by event id inside the transaction; events are marked synced only after commit. Two-device convergence and lost-ack idempotency are tested.
+- M5: Accounts: email/password with verification (verification read from the ID token) and Google popup. Sign-out clears the account's local cache except unsynced events. Guest import: automatic for a new account, an Add/Discard prompt for an existing one.
+- M5: Settings, Export/Import (zod-validated; hostile files are rejected or filtered, so they can't block sync) and account deletion (re-auth → server-only reads → purge every day doc → learning → profile → auth user → local wipe; resumable; unverified accounts skip the purge).
+- M5: Every task got an independent review (most capable model for rules, sync, auth and deletion). Fix rounds: 5.1 ×1, 5.2 ×1, 5.4 ×1, 5.5 ×2.
+- Carried into M6 (Task 6.1 resilience): quarantine a poison batch so one rejected write can't stall a queue forever; refresh status after a drop-only flush; offline edge cases in settings and verification; a per-day cap that counts existing events; lazy-load auth/onboarding (main chunk ~612 kB).
+- Commands: `npm run emulators`, `npm run test:rules`, `npm run test:sync`, `npm run test:e2e:emulator` (need Java 21; first run downloads the emulator jars).
 
 ## Commands (Node 22)
 - `npm run dev`: dev server.
