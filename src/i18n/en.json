@@ -77,5 +77,74 @@
   },
   "lang": {
     "vi": "Vietnamese"
+  },
+  "practice": {
+    "title": "Practice",
+    "subtitle": "Pick a game. Every answer updates the mastery of that word.",
+    "quickTitle": "Quick review",
+    "quickBody": "{{due}} due and {{weak}} weak words, 10 questions of Multiple Choice",
+    "games": {
+      "flashcards": "Flashcards",
+      "choice": "Multiple Choice",
+      "matching": "Matching",
+      "typing": "Typing Challenge"
+    },
+    "desc": {
+      "flashcards": "Flip a card, then rate how well you knew it: Again, Hard or Got it.",
+      "choice": "Pick the right answer from four. Wrong options come from look-alike terms.",
+      "matching": "Pair each term with its meaning against the clock. Beat your best time.",
+      "typing": "Read the definition and type the term. Hints are there if you need them."
+    },
+    "impact": {
+      "flashcards": "Light: you rate yourself",
+      "choice": "Medium: you recognise it",
+      "matching": "Light: first-try matches only",
+      "typing": "Strong: you recall and spell it"
+    },
+    "impactLabel": "Mastery impact",
+    "gamesLabel": "Game",
+    "wordsFrom": "Words from",
+    "src": {
+      "all": "All words",
+      "smart": "Smart Mix",
+      "weak": "Weak words",
+      "saved": "Saved"
+    },
+    "topicPick": "Or pick one topic",
+    "hint": {
+      "all": "All {{count}} terms, in random order.",
+      "smart": "Overdue words first, then recent mistakes, then a few new ones.",
+      "weak": "{{count}} words you often get wrong.",
+      "saved": "{{count}} words you saved in the Dictionary.",
+      "topic": "{{count}} terms in {{topic}}."
+    },
+    "empty": "Nothing to practise here yet. Pick another source.",
+    "howMany": "How many words",
+    "all": "All",
+    "questionType": "Question type",
+    "types": {
+      "mixed": "Mixed",
+      "term-vn": "Term → meaning",
+      "def-term": "Definition → Term",
+      "term-def": "Term → Definition"
+    },
+    "cardFront": "Card front",
+    "front": {
+      "term": "Term first",
+      "meaning": "Meaning first"
+    },
+    "pairs": "Pairs on the board",
+    "startGame": "Start {{game}}",
+    "closeSetup": "Close setup",
+    "badConfig": "That practice link is broken. Choose a game to start again."
+  },
+  "play": {
+    "quit": "Quit session",
+    "progress": "Session progress",
+    "combo": "Combo ×{{count}}",
+    "check": "Check",
+    "continue": "Continue",
+    "seeResults": "See results",
+    "skip": "Skip"
   }
 }

@@ -1,6 +1,6 @@
 /* Focused play screens (Multiple Choice) */
 [hidden] { display: none !important; }
-body.play { background: var(--surface); min-height: 100vh; display: flex; flex-direction: column; }
+.play-screen { background: var(--surface); min-height: 100vh; display: flex; flex-direction: column; }
 .play-bar { display: flex; align-items: center; gap: var(--s-5); max-width: 980px; width: 100%; margin: 0 auto; padding: var(--s-6) var(--s-6) var(--s-4); }
 .play-progress { flex: 1; display: flex; gap: 6px; }
 .play-progress span { flex: 1; height: 12px; border-radius: var(--r-pill); background: var(--surface-sunk); transition: background var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out); }

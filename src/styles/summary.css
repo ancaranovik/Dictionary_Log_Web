@@ -1,5 +1,5 @@
 /* Session summary */
-body.summary { background: var(--bg); }
+.summary-screen { background: var(--bg); }
 .sum { width: 100%; max-width: 760px; margin: 0 auto; padding: var(--s-6) var(--s-6) var(--s-16); }
 .sum-art { max-width: 620px; margin: 0 auto; aspect-ratio: 720 / 400; }
 .sum-art svg { width: 100%; height: 100%; overflow: hidden; }

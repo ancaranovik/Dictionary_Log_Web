@@ -75,5 +75,74 @@
   },
   "lang": {
     "vi": "Tiếng Việt"
+  },
+  "practice": {
+    "title": "Luyện tập",
+    "subtitle": "Chọn một trò chơi. Mỗi câu trả lời đều cập nhật mức độ thuộc của từ đó.",
+    "quickTitle": "Ôn nhanh",
+    "quickBody": "{{due}} từ đến hạn và {{weak}} từ yếu, 10 câu trắc nghiệm",
+    "games": {
+      "flashcards": "Thẻ ghi nhớ",
+      "choice": "Trắc nghiệm",
+      "matching": "Ghép cặp",
+      "typing": "Thử thách gõ từ"
+    },
+    "desc": {
+      "flashcards": "Lật thẻ, rồi tự đánh giá mức độ nhớ: Again, Hard hoặc Got it.",
+      "choice": "Chọn đáp án đúng trong bốn lựa chọn. Đáp án nhiễu lấy từ các từ dễ nhầm.",
+      "matching": "Ghép mỗi thuật ngữ với nghĩa của nó và đua với đồng hồ. Phá kỷ lục của bạn.",
+      "typing": "Đọc định nghĩa và gõ thuật ngữ. Có gợi ý khi bạn cần."
+    },
+    "impact": {
+      "flashcards": "Nhẹ: bạn tự đánh giá",
+      "choice": "Vừa: bạn nhận ra từ",
+      "matching": "Nhẹ: chỉ tính lần ghép đúng đầu tiên",
+      "typing": "Mạnh: bạn tự nhớ và viết đúng"
+    },
+    "impactLabel": "Ảnh hưởng tới mức độ thuộc",
+    "gamesLabel": "Trò chơi",
+    "wordsFrom": "Lấy từ",
+    "src": {
+      "all": "Tất cả",
+      "smart": "Smart Mix",
+      "weak": "Từ yếu",
+      "saved": "Đã lưu"
+    },
+    "topicPick": "Hoặc chọn một chủ đề",
+    "hint": {
+      "all": "Cả {{count}} thuật ngữ, theo thứ tự ngẫu nhiên.",
+      "smart": "Từ quá hạn trước, rồi đến từ vừa sai, sau đó là một ít từ mới.",
+      "weak": "{{count}} từ bạn hay trả lời sai.",
+      "saved": "{{count}} từ bạn đã lưu trong Từ điển.",
+      "topic": "{{count}} thuật ngữ thuộc chủ đề {{topic}}."
+    },
+    "empty": "Chưa có từ nào để luyện ở đây. Hãy chọn nguồn khác.",
+    "howMany": "Số lượng từ",
+    "all": "Tất cả",
+    "questionType": "Dạng câu hỏi",
+    "types": {
+      "mixed": "Kết hợp",
+      "term-vn": "Thuật ngữ → nghĩa",
+      "def-term": "Định nghĩa → thuật ngữ",
+      "term-def": "Thuật ngữ → định nghĩa"
+    },
+    "cardFront": "Mặt trước thẻ",
+    "front": {
+      "term": "Thuật ngữ trước",
+      "meaning": "Nghĩa trước"
+    },
+    "pairs": "Số cặp trên bàn",
+    "startGame": "Bắt đầu {{game}}",
+    "closeSetup": "Đóng thiết lập",
+    "badConfig": "Liên kết luyện tập bị lỗi. Hãy chọn lại trò chơi."
+  },
+  "play": {
+    "quit": "Thoát lượt chơi",
+    "progress": "Tiến độ lượt chơi",
+    "combo": "Combo ×{{count}}",
+    "check": "Kiểm tra",
+    "continue": "Tiếp tục",
+    "seeResults": "Xem kết quả",
+    "skip": "Bỏ qua"
   }
 }
