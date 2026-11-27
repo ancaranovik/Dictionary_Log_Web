@@ -73,3 +73,41 @@ a.confuse-item span { color: var(--text); }
 .opt kbd { min-width: 24px; text-align: center; }
 .opt.is-wrong kbd { border-color: var(--rose); color: var(--rose-ink); }
 .opt.is-correct kbd { border-color: #6CC93A; color: var(--lime-ink); }
+
+/* ---------- Accounts (Task 5.4) ---------- */
+.lang-prompt-account { font-size: var(--fs-sm); margin-top: 4px; }
+.lang-prompt-account a { font-weight: 600; }
+
+/* Unverified email: same quiet band as the language prompt, with a mail badge. */
+.verify-banner {
+  display: flex; align-items: center; gap: var(--s-4); flex-wrap: wrap;
+  padding: var(--s-4) var(--s-5); margin-bottom: var(--s-6);
+  border-radius: var(--r-lg); background: var(--primary-wash);
+  animation: enter var(--dur-slow) var(--ease-out) both;
+}
+.verify-icon { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 14px; background: var(--surface); color: var(--primary-ink); }
+.verify-text { flex: 1 1 260px; min-width: 0; }
+.verify-text h2 { font-size: var(--fs-lg); }
+.verify-text p { font-size: var(--fs-sm); }
+.verify-note { font-weight: 600; color: var(--ink); margin-top: 2px; }
+.verify-note:empty { display: none; }
+.verify-actions { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
+.verify-actions .btn { min-height: 40px; font-size: var(--fs-sm); padding: 0 var(--s-4); }
+
+.form-error { padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--rose-wash); }
+.merge-dialog h2 { font-size: var(--fs-xl); }
+
+/* Settings stand-in (Task 5.5 replaces it): who is signed in, or how to sign in. */
+.account-bridge {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap;
+  max-width: 760px; padding: var(--s-5); border-radius: var(--r-lg); background: var(--surface-soft);
+}
+.account-bridge strong { color: var(--ink); }
+.account-bridge-actions { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+
+@media (max-width: 760px) {
+  .verify-actions { width: 100%; }
+  .verify-actions .btn { flex: 1; }
+}
+/* The art carries width/height attributes (no layout shift); let CSS size it. */
+.auth-art { height: auto; }

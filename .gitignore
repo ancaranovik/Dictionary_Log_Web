@@ -11,3 +11,4 @@ ui-debug.log
 .superpowers/
 .claude/settings.local.json
 dist-e2e/
+dist-e2e-emulator/
