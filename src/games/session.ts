@@ -1,4 +1,5 @@
 import type { ApplyOutcome } from "../learning/engine";
+import { summariseMoves, type WordMove } from "./moves";
 import type { Source } from "../learning/select";
 import type { AnswerResult, DistributiveOmit, GameId } from "../learning/types";
 import type { TermId, TopicId } from "../content/types";
@@ -22,7 +23,8 @@ export type AnswerInput = DistributiveOmit<AnswerResult, "comboStep">;
 export interface SessionResult {
   sessionId: string;
   config: SessionConfig;
-  outcomes: ApplyOutcome[];
+  /** Net mastery change per word (kept small: this travels in router history state). */
+  moves: WordMove[];
   answered: number;
   correct: number;
   xp: number;
@@ -51,6 +53,7 @@ export function isCorrect(r: AnswerResult | AnswerInput): boolean {
 export function createSession(store: LearningStore, config: SessionConfig, words: TermId[]) {
   const sessionId = crypto.randomUUID();
   const outcomes: ApplyOutcome[] = [];
+  const answers: { termId: TermId; outcome: ApplyOutcome }[] = [];
   let combo = 0;
   let bestCombo = 0;
   let xp = 0;
@@ -81,6 +84,7 @@ export function createSession(store: LearningStore, config: SessionConfig, words
       const result = (input.game === "flashcards" ? input : { ...input, comboStep: combo }) as AnswerResult;
       const outcome = await store.record({ kind: "answer", termId, sessionId, result });
       outcomes.push(outcome);
+      answers.push({ termId, outcome });
       xp += outcome.xp;
       if (input.game !== "flashcards") {
         combo = isCorrect(input) ? combo + 1 : 0;
@@ -97,7 +101,7 @@ export function createSession(store: LearningStore, config: SessionConfig, words
         const outcome = await store.record({ kind: "session", game: config.game, sessionId, ...extra });
         xp += outcome.xp;
         const newBest = extra.matchingTimeMs !== undefined && (before === undefined || extra.matchingTimeMs < before);
-        return { sessionId, config, outcomes: [...outcomes], answered: outcomes.length, correct, xp, bestCombo, matchingTimeMs: extra.matchingTimeMs, newBest };
+        return { sessionId, config, moves: summariseMoves(answers), answered: outcomes.length, correct, xp, bestCombo, matchingTimeMs: extra.matchingTimeMs, newBest };
       })();
       return finished;
     },

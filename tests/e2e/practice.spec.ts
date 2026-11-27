@@ -5,7 +5,7 @@ test("starting a game opens /play with a valid config", async ({ page }) => {
   await page.getByRole("radio", { name: /Typing Challenge/ }).click();
   await page.getByRole("button", { name: "Start Typing Challenge" }).click();
   await expect(page).toHaveURL(/#\/play\/typing\?cfg=/);
-  await expect(page.getByRole("heading", { name: "Typing Challenge" })).toBeVisible();
+  await expect(page.locator(".prompt-def")).toBeVisible();
 });
 
 test("mobile: choosing a game opens the setup sheet above the top bar", async ({ page, isMobile }) => {
