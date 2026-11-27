@@ -1,0 +1,12 @@
+/* App-level additions on top of the ported mockup styles. */
+.lang-prompt {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap;
+  padding: var(--s-4) var(--s-5); margin-bottom: var(--s-6);
+  border-radius: var(--r-lg); background: var(--surface-soft);
+  animation: enter var(--dur-slow) var(--ease-out) both;
+}
+.lang-prompt h2 { font-size: var(--fs-lg); }
+.lang-prompt p { font-size: var(--fs-sm); }
+.lang-prompt-actions { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+.fatal { min-height: 100vh; display: grid; place-items: center; padding: var(--s-6); text-align: center; }
+.fatal h1 { font-size: var(--fs-xl); margin-bottom: var(--s-2); }

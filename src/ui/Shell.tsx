@@ -1,26 +1,31 @@
-import type { ReactNode } from "react";
 import { Link, NavLink, Outlet } from "react-router";
+import { useTranslation } from "react-i18next";
+import { useLearning, useLearningStore } from "../local/LearningProvider";
+import { displayStreak } from "../learning/stats";
+import { LANGUAGES, isSelectable } from "../i18n/languages";
 import { BrandMark, Icon, type IconName } from "./Icon";
 
-const NAV: { to: string; label: string; icon: IconName }[] = [
-  { to: "/", label: "Home", icon: "home" },
-  { to: "/dictionary", label: "Dictionary", icon: "book" },
-  { to: "/practice", label: "Practice", icon: "target" },
-  { to: "/progress", label: "Progress", icon: "chart" },
+const NAV: { to: string; key: string; icon: IconName }[] = [
+  { to: "/", key: "nav.home", icon: "home" },
+  { to: "/dictionary", key: "nav.dictionary", icon: "book" },
+  { to: "/practice", key: "nav.practice", icon: "target" },
+  { to: "/progress", key: "nav.progress", icon: "chart" },
 ];
 
 function NavLinks() {
+  const { t } = useTranslation();
   return NAV.map((n) => (
-    <NavLink key={n.to} to={n.to} end={n.to === "/"} aria-label={n.label} viewTransition>
+    <NavLink key={n.to} to={n.to} end={n.to === "/"} aria-label={t(n.key)} viewTransition>
       <Icon name={n.icon} />
-      <span>{n.label}</span>
+      <span>{t(n.key)}</span>
     </NavLink>
   ));
 }
 
 function Brand({ withSub }: { withSub: boolean }) {
+  const { t } = useTranslation();
   return (
-    <Link className="brand" to="/" aria-label="Logistics Glossary home" viewTransition>
+    <Link className="brand" to="/" aria-label={t("nav.brandHome")} viewTransition>
       <BrandMark />
       <span className="brand-text">
         <span className="brand-name">LGX</span>
@@ -30,29 +35,114 @@ function Brand({ withSub }: { withSub: boolean }) {
   );
 }
 
+function useStats() {
+  const snap = useLearning();
+  return {
+    streak: displayStreak(snap.state, snap.today),
+    xpTotal: snap.state.xpTotal,
+    xpToday: snap.days[snap.today]?.xp ?? 0,
+    goal: snap.dailyGoalXp,
+  };
+}
+
+function SidebarStats() {
+  const { t } = useTranslation();
+  const s = useStats();
+  return (
+    <div className="sidebar-foot">
+      <div className="stat-inline">
+        <Icon name="flame" className="flame" />
+        <strong>{s.streak}</strong> {t("common.dayStreak")}
+      </div>
+      <div className="stat-inline">
+        <Icon name="bolt" className="bolt" />
+        <strong>{s.xpTotal.toLocaleString("en")}</strong> XP
+      </div>
+      <div className="goal">
+        <div className="goal-head">
+          <span>{t("common.dailyGoal")}</span>
+          <span>{`${Math.min(s.xpToday, s.goal)} / ${s.goal} XP`}</span>
+        </div>
+        <div className="goal-track">
+          <span style={{ transform: `scaleX(${Math.min(1, s.xpToday / s.goal)})` }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MobileStats() {
+  const { t } = useTranslation();
+  const s = useStats();
+  return (
+    <div className="mobile-stats">
+      <span className="stat-inline" aria-label={`${s.streak} ${t("common.dayStreak")}`}>
+        <Icon name="flame" className="flame" />
+        <strong>{s.streak}</strong>
+      </span>
+      <span className="stat-inline" aria-label={`${s.xpTotal} XP`}>
+        <Icon name="bolt" className="bolt" />
+        <strong>{s.xpTotal.toLocaleString("en")}</strong>
+      </span>
+    </div>
+  );
+}
+
+/** First-run interface-language choice. Dismissing it keeps the detected language. */
+function LanguagePrompt() {
+  const { t } = useTranslation();
+  const { uiLanguage, languageChosen } = useLearning();
+  const store = useLearningStore();
+  if (languageChosen) return null;
+  const current = LANGUAGES.find((l) => l.code === uiLanguage)!;
+  return (
+    <section className="lang-prompt" aria-labelledby="lang-prompt-title">
+      <div>
+        <h2 id="lang-prompt-title">{t("langPrompt.title")}</h2>
+        <p className="muted">{t("langPrompt.body")}</p>
+      </div>
+      <div className="lang-prompt-actions">
+        {LANGUAGES.filter((l) => isSelectable(l.code, "ui")).map((l) => (
+          <button
+            key={l.code}
+            type="button"
+            className={`btn ${l.code === uiLanguage ? "" : "btn-secondary"}`}
+            lang={l.code}
+            onClick={() => void store.setPrefs({ uiLanguage: l.code as "en" | "vi", languageChosen: true })}
+          >
+            {l.code === uiLanguage ? t("langPrompt.keep", { lang: current.native }) : l.native}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /** App chrome for browsing screens: sidebar on desktop, icon rail on tablet, top bar + bottom nav on mobile. */
-export function Shell({ sidebarFoot, mobileStats }: { sidebarFoot?: ReactNode; mobileStats?: ReactNode }) {
+export function Shell() {
+  const { t } = useTranslation();
   return (
     <>
       <div className="app">
         <aside className="sidebar">
           <Brand withSub />
-          <nav className="nav" aria-label="Main">
+          <nav className="nav" aria-label={t("nav.main")}>
             <NavLinks />
           </nav>
-          {sidebarFoot}
+          <SidebarStats />
         </aside>
         <div className="content">
           <header className="mobile-bar">
             <Brand withSub={false} />
-            {mobileStats}
+            <MobileStats />
           </header>
           <main className="main" id="main">
+            <LanguagePrompt />
             <Outlet />
           </main>
         </div>
       </div>
-      <nav className="bottom-nav" aria-label="Main">
+      <nav className="bottom-nav" aria-label={t("nav.main")}>
         <NavLinks />
       </nav>
     </>

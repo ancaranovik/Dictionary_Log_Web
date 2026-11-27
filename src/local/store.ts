@@ -1,7 +1,7 @@
 import { applyEvent, applyEvents } from "../learning/engine";
 import type { ApplyOutcome, EngineCtx } from "../learning/engine";
 import { SCORING } from "../learning/scoring.config";
-import { canonicalTimeZone, localDay } from "../learning/day";
+import { TZ_ALIASES, localDay } from "../learning/day";
 import { emptyState } from "../learning/types";
 import type { DayDoc, DistributiveOmit, LearningEvent, LearningState } from "../learning/types";
 import { openDb } from "./db";
@@ -18,10 +18,20 @@ export interface Base {
   days: Record<string, DayDoc>;
 }
 
-export interface LearningSnapshot extends Base {
-  today: string;
-  dailyGoalXp: number;
+export type UiLanguage = "en" | "vi";
+export type TranslationLanguage = "vi" | "none";
+
+export interface Prefs {
   timeZone: string;
+  dailyGoalXp: number;
+  uiLanguage: UiLanguage;
+  translationLanguage: TranslationLanguage;
+  /** False until the learner confirms a language (drives the first-run language prompt). */
+  languageChosen: boolean;
+}
+
+export interface LearningSnapshot extends Base, Prefs {
+  today: string;
   pendingCount: number;
   syncStatus: SyncStatus;
 }
@@ -31,9 +41,13 @@ export interface LearningStore {
   subscribe(cb: () => void): () => void;
   record(e: NewEvent): Promise<ApplyOutcome>;
   setBase(remote: Base): Promise<void>;
+  /** Serialised; canonicalises the time zone and rejects an invalid one without changing state. */
+  setPrefs(patch: Partial<Prefs>): Promise<void>;
   setTimeZone(tz: string): Promise<void>;
   setDailyGoal(xp: number): Promise<void>;
   setSyncStatus(s: SyncStatus): void;
+  /** Stops the midnight timer. */
+  dispose(): void;
 }
 
 export interface StoreOptions {
@@ -42,19 +56,39 @@ export interface StoreOptions {
   now?: () => number;
 }
 
-interface Prefs {
-  timeZone: string;
-  dailyGoalXp: number;
-}
-
 const prefsKey = (owner: Owner): string => `prefs:${owner}`;
 const snapshotKey = (owner: Owner): string => `learning:${owner}`;
 
 function deviceTimeZone(): string {
-  const device = new Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const supported =
-    typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
-  return canonicalTimeZone(device, supported);
+  return new Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
+/**
+ * The canonical IANA name to STORE (project rule): legacy aliases such as "Asia/Saigon" become
+ * "Asia/Ho_Chi_Minh" even when the runtime's own zone list only knows the legacy name.
+ * Throws RangeError for a zone Intl cannot use.
+ */
+function validTimeZone(tz: string): string {
+  const canonical = TZ_ALIASES[tz] ?? tz;
+  new Intl.DateTimeFormat("en", { timeZone: canonical }); // throws RangeError if invalid
+  return canonical;
+}
+
+function defaultUiLanguage(): UiLanguage {
+  return typeof navigator !== "undefined" && navigator.language?.toLowerCase().startsWith("vi") ? "vi" : "en";
+}
+
+/** Milliseconds from `at` until the next local midnight in `timeZone` (plus a small margin). */
+function msUntilNextMidnight(at: number, timeZone: string): number {
+  const today = localDay(at, timeZone);
+  let lo = at;
+  let hi = at + 26 * 3600_000;
+  while (hi - lo > 1000) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (localDay(mid, timeZone) === today) lo = mid;
+    else hi = mid;
+  }
+  return hi - at + 50;
 }
 
 async function readBase(owner: Owner): Promise<Base> {
@@ -84,18 +118,23 @@ export async function createLearningStore(
 ): Promise<LearningStore> {
   const now = opts.now ?? Date.now;
   const stored = await readPrefs(owner);
-  let timeZone = opts.timeZone ?? stored.timeZone ?? deviceTimeZone();
-  let dailyGoalXp = opts.dailyGoalXp ?? stored.dailyGoalXp ?? SCORING.dailyGoalDefault;
+  let prefs: Prefs = {
+    timeZone: validTimeZone(opts.timeZone ?? stored.timeZone ?? deviceTimeZone()),
+    dailyGoalXp: opts.dailyGoalXp ?? stored.dailyGoalXp ?? SCORING.dailyGoalDefault,
+    uiLanguage: stored.uiLanguage ?? defaultUiLanguage(),
+    translationLanguage: stored.translationLanguage ?? "vi",
+    languageChosen: stored.languageChosen ?? false,
+  };
   if (
-    (opts.timeZone !== undefined && opts.timeZone !== stored.timeZone) ||
+    (opts.timeZone !== undefined && prefs.timeZone !== stored.timeZone) ||
     (opts.dailyGoalXp !== undefined && opts.dailyGoalXp !== stored.dailyGoalXp)
   ) {
-    await writePrefs(owner, { timeZone, dailyGoalXp });
+    await writePrefs(owner, prefs);
   }
 
   const base = await readBase(owner);
   const pendingEvents = await pending(owner);
-  let derived: EngineCtx = applyEvents({ ...base, dailyGoalXp }, pendingEvents).ctx;
+  let derived: EngineCtx = applyEvents({ ...base, dailyGoalXp: prefs.dailyGoalXp }, pendingEvents).ctx;
   let pendingCount = pendingEvents.length;
   let remoteStatus: SyncStatus | null = null;
 
@@ -111,9 +150,8 @@ export async function createLearningStore(
   const build = (): LearningSnapshot => ({
     state: derived.state,
     days: derived.days,
-    today: localDay(now(), timeZone),
-    dailyGoalXp,
-    timeZone,
+    ...prefs,
+    today: localDay(now(), prefs.timeZone),
     pendingCount,
     syncStatus: statusNow(),
   });
@@ -122,6 +160,17 @@ export async function createLearningStore(
     cached = build();
     for (const cb of [...listeners]) cb();
   };
+
+  // Mounted screens must roll over to the new learning day at local midnight.
+  let midnightTimer: ReturnType<typeof setTimeout> | undefined;
+  const scheduleMidnight = (): void => {
+    if (midnightTimer !== undefined) clearTimeout(midnightTimer);
+    midnightTimer = setTimeout(() => {
+      invalidate();
+      scheduleMidnight();
+    }, msUntilNextMidnight(now(), prefs.timeZone));
+  };
+  scheduleMidnight();
 
   async function saveSnapshot(): Promise<void> {
     try {
@@ -141,9 +190,9 @@ export async function createLearningStore(
     return run;
   };
 
-  return {
+  const api: LearningStore = {
     getSnapshot() {
-      if (!cached || cached.today !== localDay(now(), timeZone)) cached = build();
+      if (!cached || cached.today !== localDay(now(), prefs.timeZone)) cached = build();
       return cached;
     },
 
@@ -157,7 +206,7 @@ export async function createLearningStore(
     record(e) {
       return serial(async () => {
         const at = now();
-        const day = localDay(at, timeZone);
+        const day = localDay(at, prefs.timeZone);
         const saved = await enqueue({ ...e, at, day } as Parameters<typeof enqueue>[0], owner);
         const outcome = applyEvent(derived, saved);
         derived = outcome.ctx;
@@ -171,30 +220,43 @@ export async function createLearningStore(
     setBase(remote) {
       return serial(async () => {
         const rest = await pending(owner);
-        derived = applyEvents({ ...remote, dailyGoalXp }, rest).ctx;
+        derived = applyEvents({ ...remote, dailyGoalXp: prefs.dailyGoalXp }, rest).ctx;
         pendingCount = rest.length;
         await saveSnapshot();
         invalidate();
       });
     },
 
-    async setTimeZone(tz) {
-      timeZone = tz;
-      derived = { ...derived, dailyGoalXp };
-      await writePrefs(owner, { timeZone, dailyGoalXp });
-      invalidate();
+    setPrefs(patch) {
+      return serial(async () => {
+        const next: Prefs = { ...prefs, ...patch };
+        if (patch.timeZone !== undefined) next.timeZone = validTimeZone(patch.timeZone);
+        await writePrefs(owner, next); // persist first: memory never runs ahead of disk
+        const zoneChanged = next.timeZone !== prefs.timeZone;
+        prefs = next;
+        derived = { ...derived, dailyGoalXp: prefs.dailyGoalXp };
+        invalidate();
+        if (zoneChanged) scheduleMidnight();
+      });
     },
 
-    async setDailyGoal(xp) {
-      dailyGoalXp = xp;
-      derived = { ...derived, dailyGoalXp };
-      await writePrefs(owner, { timeZone, dailyGoalXp });
-      invalidate();
+    setTimeZone(tz) {
+      return api.setPrefs({ timeZone: tz });
+    },
+
+    setDailyGoal(xp) {
+      return api.setPrefs({ dailyGoalXp: xp });
     },
 
     setSyncStatus(s) {
       remoteStatus = s;
       invalidate();
     },
+
+    dispose() {
+      if (midnightTimer !== undefined) clearTimeout(midnightTimer);
+      midnightTimer = undefined;
+    },
   };
+  return api;
 }

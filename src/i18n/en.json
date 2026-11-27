@@ -1,0 +1,24 @@
+{
+  "nav": { "home": "Home", "dictionary": "Dictionary", "practice": "Practice", "progress": "Progress", "settings": "Settings", "main": "Main", "brandHome": "Logistics Glossary home" },
+  "common": {
+    "terms_one": "{{count}} term",
+    "terms_other": "{{count}} terms",
+    "xp": "{{count}} XP",
+    "dayStreak": "day streak",
+    "dailyGoal": "Daily goal",
+    "back": "Back",
+    "close": "Close",
+    "continue": "Continue",
+    "start": "Start",
+    "play": "Play pronunciation of {{term}}",
+    "draft": "Draft, not reviewed",
+    "notFound": "Page not found"
+  },
+  "status": { "new": "New", "learning": "Learning", "familiar": "Familiar", "mastered": "Mastered" },
+  "boot": { "s1": "Unloading the glossary", "s2": "Checking your account", "s3": "Opening your yard" },
+  "langPrompt": {
+    "title": "Choose your language",
+    "body": "Definitions stay in English. Pick the language for menus.",
+    "keep": "Keep {{lang}}"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "nav": { "home": "Trang chủ", "dictionary": "Từ điển", "practice": "Luyện tập", "progress": "Tiến độ", "settings": "Cài đặt", "main": "Điều hướng chính", "brandHome": "Trang chủ Logistics Glossary" },
+  "common": {
+    "terms_other": "{{count}} thuật ngữ",
+    "xp": "{{count}} XP",
+    "dayStreak": "ngày liên tiếp",
+    "dailyGoal": "Mục tiêu ngày",
+    "back": "Quay lại",
+    "close": "Đóng",
+    "continue": "Tiếp tục",
+    "start": "Bắt đầu",
+    "play": "Nghe phát âm {{term}}",
+    "draft": "Bản nháp, chưa duyệt",
+    "notFound": "Không tìm thấy trang"
+  },
+  "status": { "new": "Mới", "learning": "Đang học", "familiar": "Quen thuộc", "mastered": "Đã thuộc" },
+  "boot": { "s1": "Đang dỡ hàng từ vựng", "s2": "Đang kiểm tra tài khoản", "s3": "Đang mở bãi container" },
+  "langPrompt": {
+    "title": "Chọn ngôn ngữ",
+    "body": "Định nghĩa luôn bằng tiếng Anh. Chọn ngôn ngữ cho giao diện.",
+    "keep": "Giữ {{lang}}"
+  }
+}
