@@ -37,8 +37,8 @@ Plan: `docs/superpowers/plans/2026-11-27-logistics-glossary.md`. The detailed pe
 | 1 Content | ✅ done 2026-11-27 | tag `m1-content` |
 | 2 Learning engine | ✅ done 2026-11-27 | tag `m2-engine` |
 | 3 Local persistence | ✅ done 2026-11-27 | tag `m3-local` |
-| 4 Screens and games | 🔄 in progress: 4.1 i18n ✅, 4.2 Dictionary ✅; next 4.3 Practice hub | |
-| 5 Firebase | ⏳ | |
+| 4 Screens and games | ✅ done 2026-11-27 | tag `m4-screens` |
+| 5 Firebase | 🔄 next | |
 | 6 Hardening and release | ⏳ | |
 
 ## Decisions made during implementation
@@ -62,6 +62,11 @@ Plan: `docs/superpowers/plans/2026-11-27-logistics-glossary.md`. The detailed pe
 - M4: The store stores **canonical** IANA names (Asia/Saigon → Asia/Ho_Chi_Minh) even though Node's and Edge's zone lists only know the legacy name. UI language, translation language and the first-run language choice are per-owner prefs in the store.
 - M4: Preview states (`?preview=skeleton|drafts`, inside the hash: `#/dictionary?preview=skeleton`) work only in dev and in the Playwright `e2e` build mode (`npm run build:e2e` → `dist-e2e`). The production build compiles them out.
 - M4: Example highlighting matches the headword ignoring case, spaces, hyphens and diacritics, and allows -s/-es/-ed/-d/-ing (all 162 examples are covered by a test).
+- M4: The whole product works as a guest, offline, in EN/VI: Dictionary, Practice hub, Flashcards, Multiple Choice, Matching, Typing, Summary, Progress, Home. The Settings, Auth and Onboarding routes are placeholders until M5.
+- M4: Session results travel in router state as a compact `moves` list (not raw engine outcomes).
+- M4: An independent UI/UX review against the mockups found 5 Important issues, all fixed: sticky desktop shell, Skip in Multiple Choice, guest Settings entry, non-stencil numbers (the stencil "0" read as "()"), solid mobile header.
+- M4: Test gates: `tests/e2e/a11y-layout.spec.ts` audits every screen at 1440/834/390 (overflow, targets ≥ 40px, names, WCAG AA contrast, console errors).
+- Housekeeping for the user: a screenshot script once created an empty stray folder `D:\d`. It's safe to delete (the files were moved).
 
 ## Commands (Node 22)
 - `npm run dev`: dev server.
