@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { decodeConfig } from "../../games/session";
 import { ChoiceGame } from "../../games/choice/ChoiceGame";
 import { FlashcardsGame } from "../../games/flashcards/FlashcardsGame";
+import { MatchingGame } from "../../games/matching/MatchingGame";
 
 /** Decodes and validates the session config from the URL, then hands it to the game. */
 export function PlayRoute() {
@@ -29,6 +30,8 @@ export function PlayRoute() {
       return <ChoiceGame cfg={cfg} />;
     case "flashcards":
       return <FlashcardsGame cfg={cfg} />;
+    case "matching":
+      return <MatchingGame cfg={cfg} />;
     default:
       return (
         <main className="fatal">

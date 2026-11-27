@@ -18,3 +18,18 @@
 /* The confusable-pair entries are links in the app (mockup used buttons). */
 a.confuse-item { color: var(--text); text-decoration: none; }
 a.confuse-item span { color: var(--text); }
+
+/* ---------- Matching ---------- */
+.match-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; margin-bottom: var(--s-6); }
+.match-head h1 { font-size: var(--fs-xl); }
+.match-timer { font-family: var(--font-stencil); font-weight: 800; font-size: 2rem; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1; }
+.match-best { font-size: var(--fs-sm); color: var(--text-muted); }
+.match-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
+.match-col { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; }
+.match-col h2 { font-size: var(--fs-sm); color: var(--text-muted); font-weight: 600; margin-bottom: var(--s-1); }
+.opt.tile { min-height: 56px; padding: var(--s-2) var(--s-4); font-size: var(--fs-sm); transition: border-color var(--dur-fast), background var(--dur-fast), opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out); }
+.opt.tile.term { font-weight: 600; font-size: var(--fs-md); }
+.opt.tile[aria-pressed="true"] { border-color: var(--primary-soft); background: var(--primary-wash); box-shadow: 0 3px 0 var(--primary-soft); }
+.opt.tile.is-matched { opacity: 0; transform: scale(0.94); pointer-events: none; }
+.opt.tile.is-flash { border-color: #6CC93A; background: var(--lime-wash); box-shadow: 0 3px 0 #6CC93A; }
+@media (max-width: 760px) { .match-board { gap: var(--s-2); } .opt.tile { min-height: 52px; padding: var(--s-2) var(--s-3); } }

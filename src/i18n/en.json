@@ -174,5 +174,14 @@
     "cardLabelMeaning": "Flashcard. Press to flip.",
     "example": "Example",
     "flipBack": "Flip back"
+  },
+  "match": {
+    "prompt": "Match each term with its meaning",
+    "terms": "Terms",
+    "meanings": "Meanings",
+    "time": "Time",
+    "best": "Best {{time}}",
+    "noBest": "No best time yet",
+    "pickTerm": "Pick a term, then its meaning."
   }
 }

@@ -172,5 +172,14 @@
     "cardLabelMeaning": "Thẻ ghi nhớ. Nhấn để lật.",
     "example": "Ví dụ",
     "flipBack": "Lật lại"
+  },
+  "match": {
+    "prompt": "Ghép mỗi thuật ngữ với nghĩa của nó",
+    "terms": "Thuật ngữ",
+    "meanings": "Nghĩa",
+    "time": "Thời gian",
+    "best": "Kỷ lục {{time}}",
+    "noBest": "Chưa có kỷ lục",
+    "pickTerm": "Chọn một thuật ngữ, rồi chọn nghĩa của nó."
   }
 }
