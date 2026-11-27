@@ -16,22 +16,47 @@ export interface AuthUser {
   emailVerified: boolean;
   /** Sign-in providers linked to the account, e.g. ["password"] or ["google.com"]. */
   providers: string[];
+  /**
+   * What the Firestore rules will see: from the ID token's claims, not from the user record
+   * (which can say verified while a cached token still says otherwise).
+   */
+  verified: boolean;
 }
 
 export const MAX_DISPLAY_NAME = 60;
 
-/** Email accounts must verify before syncing; a Google sign-in is verified by Google. */
-export function isVerified(user: AuthUser | null): boolean {
-  return !!user && (user.emailVerified || user.providers.includes("google.com"));
+/** The rules' test: `email_verified == true || firebase.sign_in_provider == 'google.com'`. */
+export function claimsVerified(claims: Record<string, unknown>): boolean {
+  const firebase = claims.firebase as { sign_in_provider?: unknown } | undefined;
+  return claims.email_verified === true || firebase?.sign_in_provider === "google.com";
 }
 
-function snapshot(u: User): AuthUser {
+/** Email accounts must verify before syncing; a Google sign-in is verified by Google. */
+export function isVerified(user: AuthUser | null): boolean {
+  return !!user && user.verified;
+}
+
+/**
+ * Snapshot of `u` with `verified` taken from its ID token. When the user record is verified but
+ * the cached token is not (verified in another tab, then reloaded), the token is refreshed once.
+ */
+export async function toAuthUser(u: User): Promise<AuthUser> {
+  let verified: boolean;
+  try {
+    verified = claimsVerified((await u.getIdTokenResult()).claims);
+    if (!verified && u.emailVerified) verified = claimsVerified((await u.getIdTokenResult(true)).claims);
+  } catch (err) {
+    // Offline with an expired token: nothing can sync now anyway; trust the user record.
+    console.warn("auth: could not read the ID token", err);
+    verified = u.emailVerified;
+  }
   return {
     uid: u.uid,
     email: u.email,
     displayName: u.displayName,
     emailVerified: u.emailVerified,
     providers: u.providerData.map((p) => p.providerId),
+    verified,
   };
 }
 
@@ -43,11 +68,20 @@ async function handles() {
   return fb;
 }
 
+/** Each emission gets a number; a slower token read never overwrites a newer state. */
+let emitted = 0;
+
+async function emit(u: User | null, cbs: ((u: AuthUser | null) => void)[]): Promise<AuthUser | null> {
+  const n = ++emitted;
+  const snap = u ? await toAuthUser(u) : null;
+  if (n === emitted) for (const cb of cbs) cb(snap);
+  return snap;
+}
+
 /** Re-emits the current user after an in-place change (profile name, verification). */
-async function notifyCurrent(): Promise<void> {
+async function notifyCurrent(): Promise<AuthUser | null> {
   const fb = await getFirebase();
-  const u = fb?.auth.currentUser ?? null;
-  for (const cb of [...listeners]) cb(u ? snapshot(u) : null);
+  return emit(fb?.auth.currentUser ?? null, [...listeners]);
 }
 
 /**
@@ -61,7 +95,7 @@ export async function subscribeAuth(cb: (u: AuthUser | null) => void): Promise<(
   listeners.add(cb);
   const off = onAuthStateChanged(
     fb.auth,
-    (u) => cb(u ? snapshot(u) : null),
+    (u) => void emit(u, [...listeners]),
     () => cb(null),
   );
   return () => {
@@ -162,12 +196,11 @@ export async function reloadUser(): Promise<AuthUser | null> {
   if (!u) return null;
   try {
     await m.reload(u);
-    if (u.emailVerified) await u.getIdToken(true);
   } catch (err) {
     throw mapAuthError(err);
   }
-  await notifyCurrent();
-  return snapshot(u);
+  // toAuthUser refreshes the ID token when the reload found the email verified.
+  return notifyCurrent();
 }
 
 export async function signOut(): Promise<void> {

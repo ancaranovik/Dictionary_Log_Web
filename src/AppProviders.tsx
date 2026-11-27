@@ -14,11 +14,21 @@ function LanguageSync({ i18n }: { i18n: i18n }) {
   return null;
 }
 
+/** Exposes the sync status on <html data-sync> (styling hooks and end-to-end checks). */
+function SyncStatusAttr() {
+  const { syncStatus } = useLearning();
+  useEffect(() => {
+    document.documentElement.dataset.sync = syncStatus;
+  }, [syncStatus]);
+  return null;
+}
+
 export function AppProviders({ store, i18n, children }: { store: LearningStore; i18n: i18n; children: ReactNode }) {
   return (
     <I18nextProvider i18n={i18n}>
       <LearningProvider store={store}>
         <LanguageSync i18n={i18n} />
+        <SyncStatusAttr />
         {children}
       </LearningProvider>
     </I18nextProvider>

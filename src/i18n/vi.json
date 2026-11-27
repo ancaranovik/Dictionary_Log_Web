@@ -370,7 +370,7 @@
     "notYet": "Email chưa được xác minh. Hãy mở link trong email rồi thử lại."
   },
   "merge": {
-    "title": "Thêm tiến độ học khi chưa đăng nhập trên thiết bị này vào tài khoản?",
+    "title": "Thêm tiến độ bạn đã học ở chế độ khách trên thiết bị này vào tài khoản?",
     "body_other": "Trình duyệt này có {{count}} câu trả lời bạn đã làm khi chưa đăng nhập. Bạn có thể thêm vào tài khoản hoặc bỏ đi.",
     "note": "Đã bỏ thì không khôi phục được.",
     "add": "Thêm vào tài khoản",

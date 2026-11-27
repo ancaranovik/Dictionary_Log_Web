@@ -8,7 +8,7 @@ import { createI18n } from "./i18n";
 import { AuthProvider, useAuth } from "./auth/AuthProvider";
 import { takeNewAccount } from "./firebase/auth";
 import { SessionProvider } from "./session/SessionProvider";
-import { clearSnapshot, createLearningStore, type LearningStore } from "./local/store";
+import { clearOwnerCache, clearSnapshot, createLearningStore, type LearningStore } from "./local/store";
 import { reassignOwner, type Owner } from "./local/queue";
 
 const router = createAppRouter();
@@ -19,13 +19,14 @@ type Boot = Mounted | { error: string } | null;
 /**
  * Opens the learning store of the current owner: "guest" when signed out, the uid when signed in.
  * The previous store stays mounted until the next one is ready, then it is disposed. Each owner's
- * data lives under its own keys, so switching never mixes them.
+ * data lives under its own keys, so switching never mixes them. On sign-out the account's cached
+ * snapshot and prefs are deleted; only its unsynced queue rows stay, to sync at the next sign-in.
  */
 function useOwnerStore(owner: Owner | null): Boot {
   const [boot, setBoot] = useState<Boot>(null);
   const i18nRef = useRef<i18n | null>(null);
   const fonts = useRef<Promise<unknown> | null>(null);
-  const current = useRef<LearningStore | null>(null);
+  const current = useRef<{ owner: Owner; store: LearningStore } | null>(null);
   fonts.current ??= "fonts" in document ? document.fonts.ready.catch(() => undefined) : Promise.resolve();
 
   useEffect(() => {
@@ -49,9 +50,13 @@ function useOwnerStore(owner: Owner | null): Boot {
         return;
       }
       const previous = current.current;
-      current.current = store;
+      current.current = { owner, store };
       setBoot({ owner, store, i18n: i18nRef.current });
-      previous?.dispose(); // replaced: stop its midnight timer
+      previous?.store.dispose(); // replaced: stop its timer and its cache writes
+      // Signed out (shared school computers): keep nothing of the account but its unsynced events.
+      if (owner === "guest" && previous && previous.owner !== "guest") {
+        await clearOwnerCache(previous.owner).catch((err: unknown) => console.warn("could not clear the account cache", err));
+      }
     })().catch((err: unknown) => {
       console.error("app start failed", err);
       if (alive) setBoot({ error: String(err) });

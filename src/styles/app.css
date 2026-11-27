@@ -111,3 +111,5 @@ a.confuse-item span { color: var(--text); }
 }
 /* The art carries width/height attributes (no layout shift); let CSS size it. */
 .auth-art { height: auto; }
+/* The auth tabs use the full tabs pattern (aria-selected), styled like the selected segment. */
+.auth-tabs button[aria-selected="true"] { background: var(--surface); color: var(--primary-ink); box-shadow: 0 1px 0 var(--line-strong), 0 0 0 1px var(--line); }

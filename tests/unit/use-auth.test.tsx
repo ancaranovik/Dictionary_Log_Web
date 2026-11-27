@@ -50,12 +50,11 @@ describe("useAuth", () => {
     expect(screen.getByTestId("auth")).toHaveTextContent("guest|-|false");
   });
 
-  it("verified is true for a Google sign-in or a verified email, false for an unverified email", async () => {
+  it("verified follows the token-derived flag, not the user record", async () => {
     const { isVerified } = await import("../../src/firebase/auth");
-    const base = { uid: "u", email: "a@b.co", displayName: null };
-    expect(isVerified({ ...base, emailVerified: false, providers: ["password"] })).toBe(false);
-    expect(isVerified({ ...base, emailVerified: true, providers: ["password"] })).toBe(true);
-    expect(isVerified({ ...base, emailVerified: false, providers: ["google.com"] })).toBe(true);
+    const base = { uid: "u", email: "a@b.co", displayName: null, providers: ["password"] };
+    expect(isVerified({ ...base, emailVerified: true, verified: false })).toBe(false);
+    expect(isVerified({ ...base, emailVerified: false, verified: true })).toBe(true);
     expect(isVerified(null)).toBe(false);
   });
 });

@@ -89,6 +89,7 @@ export function SessionProvider({ store, owner, children }: { store: LearningSto
         console.warn("profile read failed; will retry on the next sign-in", err);
       }
 
+      if (!alive) return; // signed out or switched while the profile was read
       try {
         const res = await importGuestProgress({ db: fb.db, uid: owner, store, decision: "auto", flush: sync.flush });
         if (alive) setMergeState(res.kind === "ask" ? { key: owner, count: res.count } : null);

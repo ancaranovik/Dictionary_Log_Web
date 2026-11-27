@@ -119,6 +119,18 @@ export async function clearSnapshot(owner: Owner): Promise<void> {
   await db.delete("snapshot", snapshotKey(owner));
 }
 
+/**
+ * Sign-out on a shared computer: removes an account's cached snapshot and preferences. Its
+ * still-unsynced queue rows stay (they sync at the next sign-in, when the store re-derives from
+ * the remote state + pending events). Dispose that owner's store first, so nothing rewrites them.
+ */
+export async function clearOwnerCache(owner: Owner): Promise<void> {
+  const db = await openDb();
+  const tx = db.transaction(["snapshot", "meta"], "readwrite");
+  await Promise.all([tx.objectStore("snapshot").delete(snapshotKey(owner)), tx.objectStore("meta").delete(prefsKey(owner))]);
+  await tx.done;
+}
+
 export async function createLearningStore(
   owner: Owner,
   opts: StoreOptions = {},
@@ -147,6 +159,8 @@ export async function createLearningStore(
 
   const listeners = new Set<() => void>();
   let cached: LearningSnapshot | null = null;
+  /** After dispose() the cache (snapshot, prefs) is never written again; events still are. */
+  let disposed = false;
 
   const statusNow = (): SyncStatus => {
     if (owner === "guest") return "guest";
@@ -180,6 +194,7 @@ export async function createLearningStore(
   scheduleMidnight();
 
   async function saveSnapshot(): Promise<void> {
+    if (disposed) return;
     try {
       const db = await openDb();
       await db.put("snapshot", { state: derived.state, days: derived.days }, snapshotKey(owner));
@@ -238,7 +253,7 @@ export async function createLearningStore(
       return serial(async () => {
         const next: Prefs = { ...prefs, ...patch };
         if (patch.timeZone !== undefined) next.timeZone = validTimeZone(patch.timeZone);
-        await writePrefs(owner, next); // persist first: memory never runs ahead of disk
+        if (!disposed) await writePrefs(owner, next); // persist first: memory never runs ahead of disk
         const zoneChanged = next.timeZone !== prefs.timeZone;
         prefs = next;
         derived = { ...derived, dailyGoalXp: prefs.dailyGoalXp };
@@ -263,6 +278,7 @@ export async function createLearningStore(
     },
 
     dispose() {
+      disposed = true;
       if (midnightTimer !== undefined) clearTimeout(midnightTimer);
       midnightTimer = undefined;
     },
