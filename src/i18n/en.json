@@ -160,5 +160,19 @@
     "xpGain": "+{{count}} XP",
     "comboBonus": "combo bonus +{{count}}",
     "options": "Answers"
+  },
+  "flash": {
+    "hint": "Tap the card or press Space to flip",
+    "rateGroup": "How well did you know it?",
+    "again": "Again",
+    "againSub": "Show it again soon",
+    "hard": "Hard",
+    "hardSub": "Got it, slowly",
+    "good": "Got it",
+    "goodSub": "Knew it well",
+    "cardLabel": "Flashcard: {{term}}. Press to flip.",
+    "cardLabelMeaning": "Flashcard. Press to flip.",
+    "example": "Example",
+    "flipBack": "Flip back"
   }
 }

@@ -158,5 +158,19 @@
     "xpGain": "+{{count}} XP",
     "comboBonus": "thưởng combo +{{count}}",
     "options": "Các đáp án"
+  },
+  "flash": {
+    "hint": "Chạm vào thẻ hoặc nhấn Space để lật",
+    "rateGroup": "Bạn nhớ từ này đến mức nào?",
+    "again": "Again",
+    "againSub": "Cho xem lại sớm",
+    "hard": "Hard",
+    "hardSub": "Nhớ được nhưng chậm",
+    "good": "Got it",
+    "goodSub": "Nhớ rõ",
+    "cardLabel": "Thẻ: {{term}}. Nhấn để lật.",
+    "cardLabelMeaning": "Thẻ ghi nhớ. Nhấn để lật.",
+    "example": "Ví dụ",
+    "flipBack": "Lật lại"
   }
 }
