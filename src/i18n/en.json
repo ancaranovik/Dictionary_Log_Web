@@ -183,5 +183,23 @@
     "best": "Best {{time}}",
     "noBest": "No best time yet",
     "pickTerm": "Pick a term, then its meaning."
+  },
+  "typing": {
+    "prompt": "Type the term for this definition",
+    "answer": "Your answer",
+    "placeholder": "Type the term",
+    "hint": "Hint",
+    "hintsLeft_one": "Hint ({{count}} left)",
+    "hintsLeft_other": "Hint ({{count}} left)",
+    "hintMeaning": "Meaning: {{meaning}}",
+    "hintFirst": "Starts with “{{letter}}”",
+    "hintCount": "{{pattern}} ({{count}} letters)",
+    "almost": "Almost! Check the spelling and try once more.",
+    "typeFirst": "Type an answer first.",
+    "correct": "Correct",
+    "withFix": "Correct after one fix",
+    "withHint": "Correct with a hint",
+    "answerWas": "The answer is {{term}}",
+    "youTyped": "You typed “{{text}}”"
   }
 }

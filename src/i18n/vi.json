@@ -181,5 +181,22 @@
     "best": "Kỷ lục {{time}}",
     "noBest": "Chưa có kỷ lục",
     "pickTerm": "Chọn một thuật ngữ, rồi chọn nghĩa của nó."
+  },
+  "typing": {
+    "prompt": "Gõ thuật ngữ đúng với định nghĩa",
+    "answer": "Câu trả lời của bạn",
+    "placeholder": "Gõ thuật ngữ",
+    "hint": "Gợi ý",
+    "hintsLeft_other": "Gợi ý (còn {{count}})",
+    "hintMeaning": "Nghĩa: {{meaning}}",
+    "hintFirst": "Bắt đầu bằng “{{letter}}”",
+    "hintCount": "{{pattern}} ({{count}} chữ cái)",
+    "almost": "Gần đúng! Kiểm tra chính tả và thử lại một lần.",
+    "typeFirst": "Hãy gõ câu trả lời trước.",
+    "correct": "Chính xác",
+    "withFix": "Đúng sau một lần sửa",
+    "withHint": "Đúng nhờ gợi ý",
+    "answerWas": "Đáp án là {{term}}",
+    "youTyped": "Bạn đã gõ “{{text}}”"
   }
 }

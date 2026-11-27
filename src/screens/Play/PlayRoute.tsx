@@ -4,6 +4,7 @@ import { decodeConfig } from "../../games/session";
 import { ChoiceGame } from "../../games/choice/ChoiceGame";
 import { FlashcardsGame } from "../../games/flashcards/FlashcardsGame";
 import { MatchingGame } from "../../games/matching/MatchingGame";
+import { TypingGame } from "../../games/typing/TypingGame";
 
 /** Decodes and validates the session config from the URL, then hands it to the game. */
 export function PlayRoute() {
@@ -32,11 +33,7 @@ export function PlayRoute() {
       return <FlashcardsGame cfg={cfg} />;
     case "matching":
       return <MatchingGame cfg={cfg} />;
-    default:
-      return (
-        <main className="fatal">
-          <h1>{t(`practice.games.${cfg.game}`)}</h1>
-        </main>
-      );
+    case "typing":
+      return <TypingGame cfg={cfg} />;
   }
 }
