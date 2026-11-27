@@ -113,6 +113,12 @@ async function writePrefs(owner: Owner, prefs: Prefs): Promise<void> {
   await db.put("meta", prefs, prefsKey(owner));
 }
 
+/** Drops an owner's cached learning snapshot. Queued events stay; they are the source of truth. */
+export async function clearSnapshot(owner: Owner): Promise<void> {
+  const db = await openDb();
+  await db.delete("snapshot", snapshotKey(owner));
+}
+
 export async function createLearningStore(
   owner: Owner,
   opts: StoreOptions = {},
