@@ -38,7 +38,7 @@ describe("auth error mapping", () => {
   it("every error code has an English and a Vietnamese message", () => {
     const codes = [
       "invalid-credentials", "email-in-use", "weak-password", "invalid-email", "network",
-      "too-many-requests", "popup-blocked", "popup-closed", "unavailable", "unknown",
+      "too-many-requests", "popup-blocked", "popup-closed", "unavailable", "requires-recent-login", "password-required", "unknown",
     ] as const;
     const errorsEn = (en as { auth: { errors: Record<string, string> } }).auth.errors;
     const errorsVi = (vi as { auth: { errors: Record<string, string> } }).auth.errors;

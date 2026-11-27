@@ -9,6 +9,8 @@ export type AuthErrorCode =
   | "popup-blocked"
   | "popup-closed"
   | "unavailable"
+  | "requires-recent-login"
+  | "password-required"
   | "unknown";
 
 export class AuthError extends Error {
@@ -36,6 +38,8 @@ const BY_FIREBASE_CODE: Record<string, AuthErrorCode> = {
   "auth/popup-closed-by-user": "popup-closed",
   "auth/cancelled-popup-request": "popup-closed",
   "auth/user-cancelled": "popup-closed",
+  "auth/requires-recent-login": "requires-recent-login",
+  "auth/user-mismatch": "invalid-credentials",
 };
 
 export function mapAuthError(err: unknown): AuthError {
