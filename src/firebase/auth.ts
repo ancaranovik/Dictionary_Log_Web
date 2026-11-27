@@ -209,3 +209,17 @@ export async function signOut(): Promise<void> {
   const m = await import("firebase/auth");
   await m.signOut(fb.auth);
 }
+
+/** Renames the signed-in user (auth profile); the caller saves the Firestore profile too. */
+export async function updateDisplayName(name: string): Promise<void> {
+  const { auth } = await handles();
+  const m = await import("firebase/auth");
+  const u = auth.currentUser;
+  if (!u) return;
+  try {
+    await m.updateProfile(u, { displayName: name.trim().slice(0, MAX_DISPLAY_NAME) || null });
+  } catch (err) {
+    throw mapAuthError(err);
+  }
+  await notifyCurrent();
+}

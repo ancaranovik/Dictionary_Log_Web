@@ -5,6 +5,7 @@ import { getFirebase } from "../firebase/app";
 import { isVerified, reloadUser } from "../firebase/auth";
 import type { FlushResult } from "../firebase/sync";
 import type { LearningStore, TranslationLanguage, UiLanguage } from "../local/store";
+import { getPendingDeletion } from "../local/wipe";
 
 export interface OnboardingValues {
   uiLanguage: UiLanguage;
@@ -22,6 +23,14 @@ export interface SessionApi {
   completeOnboarding(values: OnboardingValues): Promise<void>;
   /** Reloads the user; true once the email is verified (sync then starts by itself). */
   checkVerified(): Promise<boolean>;
+  /** An account deletion of this account started on this browser and did not finish. */
+  pendingDeletion: boolean;
+  /** Re-authenticates (password, or Google popup when omitted) and deletes the account completely. */
+  deleteAccount(password?: string): Promise<void>;
+  /** Finishes an interrupted deletion; `password`/`reauth` when deleting the auth user needs a fresh sign-in. */
+  resumeDeletion(opts?: { password?: string; reauth?: boolean }): Promise<void>;
+  /** Sends pending events now (after an import). No-op for a guest. */
+  syncNow(): Promise<void>;
 }
 
 const NOOP: SessionApi = {
@@ -30,6 +39,10 @@ const NOOP: SessionApi = {
   resolveMerge: () => Promise.resolve(),
   completeOnboarding: () => Promise.resolve(),
   checkVerified: () => Promise.resolve(false),
+  pendingDeletion: false,
+  deleteAccount: () => Promise.reject(new Error("not signed in")),
+  resumeDeletion: () => Promise.resolve(),
+  syncNow: () => Promise.resolve(),
 };
 
 const SessionContext = createContext<SessionApi>(NOOP);
@@ -42,6 +55,7 @@ export function useSession(): SessionApi {
 const loadSync = () => import("../firebase/sync");
 const loadImport = () => import("../firebase/guestImport");
 const loadProfile = () => import("../firebase/profile");
+const loadDelete = () => import("../firebase/deleteAccount");
 
 /**
  * Wires the signed-in account to Firestore. `store` must belong to `owner`; nothing runs until
@@ -62,16 +76,27 @@ export function SessionProvider({ store, owner, children }: { store: LearningSto
   const needsOnboarding = key !== null && onboardFor === key;
   const merge = useMemo(() => (mergeState && mergeState.key === key ? { count: mergeState.count } : null), [mergeState, key]);
   const flushRef = useRef<(() => Promise<FlushResult>) | null>(null);
+  const stopRef = useRef<(() => void) | null>(null);
+  const [deletingFor, setDeletingFor] = useState<string | null>(null);
+  const pendingDeletion = active && deletingFor === owner;
 
   useEffect(() => {
     if (!active) return;
-    if (!auth.verified) {
-      store.setSyncStatus("unverified");
-      return;
-    }
     let alive = true;
     let stop: (() => void) | null = null;
     void (async () => {
+      // An interrupted account deletion comes first: no sync (it would re-create the docs), no
+      // onboarding (the profile may already be gone). SessionGate asks to finish it.
+      const marker = await getPendingDeletion().catch(() => null);
+      if (!alive) return;
+      if (marker === owner) {
+        setDeletingFor(owner);
+        return;
+      }
+      if (!auth.verified) {
+        store.setSyncStatus("unverified");
+        return;
+      }
       const fb = await getFirebase();
       if (!fb || !alive) return;
       const [{ createSync }, { importGuestProgress }, profileM] = await Promise.all([loadSync(), loadImport(), loadProfile()]);
@@ -79,6 +104,7 @@ export function SessionProvider({ store, owner, children }: { store: LearningSto
       const sync = createSync({ db: fb.db, uid: owner, store });
       flushRef.current = sync.flush;
       stop = sync.start();
+      stopRef.current = stop;
 
       try {
         const profile = await profileM.readProfile(fb.db, owner);
@@ -100,6 +126,7 @@ export function SessionProvider({ store, owner, children }: { store: LearningSto
     return () => {
       alive = false;
       flushRef.current = null;
+      stopRef.current = null;
       stop?.();
     };
   }, [active, auth.verified, owner, store]);
@@ -135,9 +162,48 @@ export function SessionProvider({ store, owner, children }: { store: LearningSto
 
   const checkVerified = useCallback(async () => isVerified(await reloadUser()), []);
 
+  /** Stops the sync for good (its queue rows are already deleted) and waits for a flush in flight. */
+  const quiesce = useCallback(async () => {
+    stopRef.current?.();
+    stopRef.current = null;
+    await flushRef.current?.().catch(() => undefined);
+  }, []);
+
+  const deleteAccount = useCallback(
+    async (password?: string) => {
+      if (!active) throw new Error("not signed in");
+      const fb = await getFirebase();
+      if (!fb) throw new Error("firebase unavailable");
+      const m = await loadDelete();
+      try {
+        await m.deleteAccount({ password, quiesce, handles: fb });
+      } catch (err) {
+        // Failed after the marker was written: the resume prompt takes over.
+        if (await m.hasPendingDeletion(owner).catch(() => false)) setDeletingFor(owner);
+        throw err;
+      }
+    },
+    [active, owner, quiesce],
+  );
+
+  const resumeDeletion = useCallback(
+    async (opts: { password?: string; reauth?: boolean } = {}) => {
+      const fb = await getFirebase();
+      if (!fb) throw new Error("firebase unavailable");
+      const m = await loadDelete();
+      const res = await m.resumePendingDeletion({ uid: owner, quiesce, handles: fb, ...opts });
+      if (res === "none") setDeletingFor(null);
+    },
+    [owner, quiesce],
+  );
+
+  const syncNow = useCallback(async () => {
+    await flushRef.current?.();
+  }, []);
+
   const api = useMemo<SessionApi>(
-    () => ({ needsOnboarding, merge, resolveMerge, completeOnboarding, checkVerified }),
-    [needsOnboarding, merge, resolveMerge, completeOnboarding, checkVerified],
+    () => ({ needsOnboarding, merge, resolveMerge, completeOnboarding, checkVerified, pendingDeletion, deleteAccount, resumeDeletion, syncNow }),
+    [needsOnboarding, merge, resolveMerge, completeOnboarding, checkVerified, pendingDeletion, deleteAccount, resumeDeletion, syncNow],
   );
   return <SessionContext.Provider value={api}>{children}</SessionContext.Provider>;
 }

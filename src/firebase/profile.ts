@@ -1,4 +1,4 @@
-import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
+import { deleteField, doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
 import type { Firestore } from "firebase/firestore";
 import { TZ_ALIASES } from "../learning/day";
 import type { Prefs, TranslationLanguage, UiLanguage } from "../local/store";
@@ -58,4 +58,45 @@ export function profileToPrefs(p: Profile): Partial<Prefs> {
   if (typeof p.timezone === "string" && p.timezone) out.timeZone = p.timezone;
   if ((DAILY_GOALS as readonly number[]).includes(p.dailyGoalXp)) out.dailyGoalXp = p.dailyGoalXp;
   return out;
+}
+
+/** The rules allow one time-zone change per 24 hours (server time). */
+export const TZ_CHANGE_INTERVAL_MS = 24 * 3600_000;
+
+export interface ProfileWithStamp {
+  profile: Profile;
+  /** When the time zone last changed (server time, ms), or null when never stamped. */
+  timezoneChangedAt: number | null;
+}
+
+/** The profile plus its time-zone stamp (Settings shows when the next change is allowed). */
+export async function readProfileWithStamp(db: Firestore, uid: string): Promise<ProfileWithStamp | null> {
+  const snap = await getDoc(doc(db, profilePath(uid)));
+  if (!snap.exists()) return null;
+  const data = snap.data();
+  const stamp = data.timezoneChangedAt as { toMillis?: () => number } | undefined;
+  return { profile: data as Profile, timezoneChangedAt: typeof stamp?.toMillis === "function" ? stamp.toMillis() : null };
+}
+
+/**
+ * Saves Settings. The rules want every required key on every write, so the FULL profile is
+ * written (merge keeps onboardedAt and an unchanged timezoneChangedAt). `timezoneChangedAt` is
+ * stamped with the server time only when the zone changes; the rules reject a second change
+ * within 24 hours. An empty display name removes the field.
+ */
+export async function saveProfile(db: Firestore, uid: string, p: NewProfile, opts: { timezoneChanged: boolean }): Promise<void> {
+  const name = p.displayName?.trim().slice(0, 60);
+  await setDoc(
+    doc(db, profilePath(uid)),
+    {
+      displayName: name ? name : deleteField(),
+      uiLanguage: p.uiLanguage,
+      translationLanguage: p.translationLanguage,
+      timezone: TZ_ALIASES[p.timezone] ?? p.timezone,
+      ...(opts.timezoneChanged ? { timezoneChangedAt: serverTimestamp() } : {}),
+      dailyGoalXp: p.dailyGoalXp,
+      schemaVersion: PROFILE_SCHEMA_VERSION,
+    },
+    { merge: true },
+  );
 }

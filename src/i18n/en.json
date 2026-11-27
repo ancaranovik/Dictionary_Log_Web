@@ -366,6 +366,8 @@
       "popup-blocked": "Your browser blocked the Google sign-in window. Allow pop-ups for this site, then try again.",
       "popup-closed": "The Google sign-in window was closed before you finished. Try again when you're ready.",
       "unavailable": "Accounts aren't available right now. You can keep learning as a guest; your progress stays in this browser.",
+      "requires-recent-login": "For your safety, confirm it's you again, then try once more.",
+      "password-required": "Enter your password to confirm it's you.",
       "unknown": "Something went wrong. Please try again."
     }
   },
@@ -429,5 +431,97 @@
     "guestTitle": "You're learning as a guest",
     "guestBody": "Your progress is saved in this browser. Sign in to keep it on every device.",
     "createAccount": "Create account"
+  },
+  "settings": {
+    "title": "Settings",
+    "lede": "Changes save automatically and sync to your other devices.",
+    "ledeLocal": "Changes save automatically in this browser.",
+    "saved": "Saved",
+    "saveFailed": "Couldn't save that change. Check your connection and try again.",
+    "profile": {
+      "title": "Profile",
+      "lede": "How you appear in the app.",
+      "name": "Display name"
+    },
+    "goal": {
+      "title": "Daily goal",
+      "lede": "XP to earn each day to keep your streak growing.",
+      "saved": "Daily goal set to {{xp}} XP"
+    },
+    "lang": {
+      "title": "Language",
+      "lede": "Definitions always stay in English.",
+      "ui": "App language",
+      "tr": "Translate terms into",
+      "trVi": "Tiếng Việt (Vietnamese)",
+      "trNone": "No translation, English only",
+      "soon": "Chinese, Japanese, Korean, German, French and Spanish are being reviewed."
+    },
+    "tz": {
+      "title": "Time zone",
+      "lede": "Sets when your day ends for streaks, daily goals and daily score limits.",
+      "label": "Time zone",
+      "today": "Today is {{date}}",
+      "useDevice": "Use this device's time zone ({{tz}})",
+      "note": "Your streak is kept when you change time zone. Today's progress stays on today. You can change it once every 24 hours.",
+      "locked": "You changed your time zone in the last 24 hours, so it can't change again yet. You can change it after {{time}}.",
+      "saved": "Time zone updated",
+      "rejected": "Time zone changes are limited to once every 24 hours. Try again later."
+    },
+    "data": {
+      "title": "Your data",
+      "lede": "Keep a copy of your learning history, or bring one back.",
+      "exportText": "Download every answer you've made as a JSON file.",
+      "export": "Export",
+      "exporting": "Preparing…",
+      "importText": "Add answers from an export file. Answers already in your history are skipped, so importing a file twice is safe.",
+      "import": "Import",
+      "importing": "Importing…",
+      "exportFailed": "Couldn't export your data. Check your connection and try again.",
+      "added_one": "Added {{count}} answer",
+      "added_other": "Added {{count}} answers",
+      "duplicates_one": "{{count}} already in your history",
+      "duplicates_other": "{{count}} already in your history",
+      "skipped_one": "{{count}} skipped",
+      "skipped_other": "{{count}} skipped",
+      "sep": ", ",
+      "reject": {
+        "too-large": "That file is larger than 10 MB, so it can't be an export from this app.",
+        "unreadable": "Couldn't read that file. Try again, or choose another file.",
+        "not-json": "That file isn't a learning export from this app.",
+        "wrong-format": "That file isn't a learning export from this app.",
+        "wrong-version": "That export comes from a newer version of the app. Reload the page, then try again.",
+        "too-many": "That file has more than 20,000 answers, which is more than one import can take."
+      }
+    },
+    "account": {
+      "title": "Account",
+      "signedInAs": "Signed in as {{email}}.",
+      "guest": "You're learning as a guest.",
+      "signOutText": "Sign out on this device. Your progress stays in your account.",
+      "deleteText": "Delete your account and all your learning data. This can't be undone.",
+      "delete": "Delete account"
+    },
+    "delete": {
+      "title": "Delete your account?",
+      "body": "This permanently deletes your profile, mastery, streak, saved words and history. It can't be undone.",
+      "confirmLabel": "Type {{word}} to confirm",
+      "confirmError": "Type {{word}} in capital letters to confirm.",
+      "password": "Password",
+      "passwordHelp": "Enter your password to confirm it's you.",
+      "google": "You'll confirm it's you in a Google sign-in window.",
+      "cancel": "Keep my account",
+      "confirm": "Delete account",
+      "working": "Deleting…",
+      "done": "Your account was deleted. You're learning as a guest.",
+      "failed": "Couldn't delete your account. Check your connection and try again."
+    },
+    "resume": {
+      "title": "Finish deleting your account",
+      "body": "You started deleting this account on this device, but it didn't finish. Some of your data may already be gone.",
+      "needsAuth": "To finish, confirm it's you.",
+      "working": "Finishing…",
+      "finish": "Finish deleting"
+    }
   }
 }

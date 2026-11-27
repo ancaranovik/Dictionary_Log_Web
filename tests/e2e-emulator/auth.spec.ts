@@ -253,7 +253,7 @@ test("password reset shows the check-your-email state", async ({ page, request }
   await page.getByRole("button", { name: "Send reset link" }).click();
 
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
-  await expect(page.getByRole("status")).toContainText("chi@school.edu.vn");
+  await expect(page.getByRole("status").filter({ hasText: "Check your email" })).toContainText("chi@school.edu.vn");
   expect(await oobCode(request, "chi@school.edu.vn", "PASSWORD_RESET")).toHaveLength(1);
 
   // An unknown address gets the same answer: the screen never reveals which emails have accounts.

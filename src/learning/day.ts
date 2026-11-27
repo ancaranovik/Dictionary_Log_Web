@@ -21,6 +21,16 @@ export function canonicalTimeZone(tz: string, supported: string[]): string {
   return alias ?? canonical;
 }
 
+/** Same zone once legacy aliases are normalised (never "same offset"). */
+export function sameTz(a: string, b: string): boolean {
+  return (TZ_ALIASES[a] ?? a) === (TZ_ALIASES[b] ?? b);
+}
+
+/** Display name of a zone: canonical, underscores as spaces ("Asia/Ho Chi Minh"). */
+export function tzLabel(tz: string): string {
+  return (TZ_ALIASES[tz] ?? tz).replace(/_/g, " ");
+}
+
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
 function formatterFor(timeZone: string): Intl.DateTimeFormat {

@@ -358,6 +358,8 @@
       "popup-blocked": "Trình duyệt đã chặn cửa sổ đăng nhập Google. Hãy cho phép cửa sổ bật lên (pop-up) cho trang này rồi thử lại.",
       "popup-closed": "Cửa sổ đăng nhập Google đã đóng trước khi bạn hoàn tất. Hãy thử lại khi bạn sẵn sàng.",
       "unavailable": "Tính năng tài khoản tạm thời chưa dùng được. Bạn vẫn có thể học với tư cách khách; tiến độ được lưu trên trình duyệt này.",
+      "requires-recent-login": "Để bảo vệ tài khoản, hãy xác nhận lại danh tính rồi thử lần nữa.",
+      "password-required": "Nhập mật khẩu để xác nhận đây là bạn.",
       "unknown": "Đã có lỗi xảy ra. Vui lòng thử lại."
     }
   },
@@ -420,5 +422,97 @@
     "guestTitle": "Bạn đang học với tư cách khách",
     "guestBody": "Tiến độ được lưu trên trình duyệt này. Đăng nhập để giữ tiến độ trên mọi thiết bị.",
     "createAccount": "Tạo tài khoản"
+  },
+  "settings": {
+    "title": "Cài đặt",
+    "lede": "Thay đổi được lưu tự động và đồng bộ sang các thiết bị khác của bạn.",
+    "ledeLocal": "Thay đổi được lưu tự động trên trình duyệt này.",
+    "saved": "Đã lưu",
+    "saveFailed": "Chưa lưu được thay đổi. Hãy kiểm tra kết nối rồi thử lại.",
+    "profile": {
+      "title": "Hồ sơ",
+      "lede": "Tên hiển thị của bạn trong ứng dụng.",
+      "name": "Tên hiển thị"
+    },
+    "goal": {
+      "title": "Mục tiêu hằng ngày",
+      "lede": "Số XP cần đạt mỗi ngày để giữ chuỗi ngày học.",
+      "saved": "Đã đặt mục tiêu {{xp}} XP mỗi ngày"
+    },
+    "lang": {
+      "title": "Ngôn ngữ",
+      "lede": "Phần định nghĩa luôn giữ bằng tiếng Anh.",
+      "ui": "Ngôn ngữ ứng dụng",
+      "tr": "Dịch thuật ngữ sang",
+      "trVi": "Tiếng Việt",
+      "trNone": "Không dịch, chỉ dùng tiếng Anh",
+      "soon": "Tiếng Trung, Nhật, Hàn, Đức, Pháp và Tây Ban Nha đang được kiểm duyệt."
+    },
+    "tz": {
+      "title": "Múi giờ",
+      "lede": "Quyết định khi nào một ngày học kết thúc, áp dụng cho chuỗi ngày học, mục tiêu và giới hạn điểm mỗi ngày.",
+      "label": "Múi giờ",
+      "today": "Hôm nay là {{date}}",
+      "useDevice": "Dùng múi giờ của thiết bị này ({{tz}})",
+      "note": "Chuỗi ngày học vẫn được giữ khi bạn đổi múi giờ. Tiến độ hôm nay vẫn tính cho hôm nay. Mỗi 24 giờ bạn chỉ đổi được múi giờ một lần.",
+      "locked": "Bạn vừa đổi múi giờ trong 24 giờ qua nên chưa đổi tiếp được. Bạn có thể đổi lại sau {{time}}.",
+      "saved": "Đã cập nhật múi giờ",
+      "rejected": "Mỗi 24 giờ chỉ được đổi múi giờ một lần. Hãy thử lại sau."
+    },
+    "data": {
+      "title": "Dữ liệu của bạn",
+      "lede": "Lưu một bản lịch sử học tập, hoặc khôi phục từ bản đã lưu.",
+      "exportText": "Tải về mọi câu trả lời của bạn dưới dạng tệp JSON.",
+      "export": "Xuất dữ liệu",
+      "exporting": "Đang chuẩn bị…",
+      "importText": "Thêm câu trả lời từ tệp đã xuất. Câu trả lời đã có trong lịch sử sẽ được bỏ qua, nên nhập cùng một tệp hai lần vẫn an toàn.",
+      "import": "Nhập dữ liệu",
+      "importing": "Đang nhập…",
+      "exportFailed": "Chưa xuất được dữ liệu. Hãy kiểm tra kết nối rồi thử lại.",
+      "added_one": "Đã thêm {{count}} câu trả lời",
+      "added_other": "Đã thêm {{count}} câu trả lời",
+      "duplicates_one": "{{count}} câu đã có trong lịch sử",
+      "duplicates_other": "{{count}} câu đã có trong lịch sử",
+      "skipped_one": "bỏ qua {{count}} câu không hợp lệ",
+      "skipped_other": "bỏ qua {{count}} câu không hợp lệ",
+      "sep": ", ",
+      "reject": {
+        "too-large": "Tệp này lớn hơn 10 MB nên không phải tệp xuất từ ứng dụng này.",
+        "unreadable": "Không đọc được tệp này. Hãy thử lại hoặc chọn tệp khác.",
+        "not-json": "Tệp này không phải tệp dữ liệu học tập xuất từ ứng dụng này.",
+        "wrong-format": "Tệp này không phải tệp dữ liệu học tập xuất từ ứng dụng này.",
+        "wrong-version": "Tệp này được xuất từ phiên bản mới hơn của ứng dụng. Hãy tải lại trang rồi thử lại.",
+        "too-many": "Tệp này có hơn 20.000 câu trả lời, vượt quá giới hạn của một lần nhập."
+      }
+    },
+    "account": {
+      "title": "Tài khoản",
+      "signedInAs": "Đã đăng nhập bằng {{email}}.",
+      "guest": "Bạn đang học với tư cách khách.",
+      "signOutText": "Đăng xuất trên thiết bị này. Tiến độ vẫn được giữ trong tài khoản của bạn.",
+      "deleteText": "Xóa tài khoản và toàn bộ dữ liệu học tập. Không thể hoàn tác.",
+      "delete": "Xóa tài khoản"
+    },
+    "delete": {
+      "title": "Xóa tài khoản của bạn?",
+      "body": "Thao tác này xóa vĩnh viễn hồ sơ, mức thành thạo, chuỗi ngày học, từ đã lưu và lịch sử học tập. Không thể hoàn tác.",
+      "confirmLabel": "Gõ {{word}} để xác nhận",
+      "confirmError": "Hãy gõ {{word}} bằng chữ in hoa để xác nhận.",
+      "password": "Mật khẩu",
+      "passwordHelp": "Nhập mật khẩu để xác nhận đây là bạn.",
+      "google": "Bạn sẽ xác nhận danh tính trong cửa sổ đăng nhập Google.",
+      "cancel": "Giữ tài khoản",
+      "confirm": "Xóa tài khoản",
+      "working": "Đang xóa…",
+      "done": "Đã xóa tài khoản. Bạn đang học với tư cách khách.",
+      "failed": "Chưa xóa được tài khoản. Hãy kiểm tra kết nối rồi thử lại."
+    },
+    "resume": {
+      "title": "Hoàn tất việc xóa tài khoản",
+      "body": "Bạn đã bắt đầu xóa tài khoản này trên thiết bị này nhưng quá trình chưa xong. Một phần dữ liệu có thể đã bị xóa.",
+      "needsAuth": "Để hoàn tất, hãy xác nhận đây là bạn.",
+      "working": "Đang hoàn tất…",
+      "finish": "Hoàn tất việc xóa"
+    }
   }
 }

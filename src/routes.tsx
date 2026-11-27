@@ -1,6 +1,7 @@
 import { createHashRouter, Outlet, ScrollRestoration } from "react-router";
 import { Shell } from "./ui/Shell";
-import { Placeholder, SettingsPlaceholder } from "./screens/Placeholder";
+import { Placeholder } from "./screens/Placeholder";
+import { ToastHost } from "./ui/Toast";
 import { AuthScreen } from "./screens/Auth/AuthScreen";
 import { OnboardingScreen } from "./screens/Onboarding/OnboardingScreen";
 import { SessionGate } from "./session/SessionGate";
@@ -20,6 +21,7 @@ export const routes = [
         <ScrollRestoration />
         <SessionGate />
         <Outlet />
+        <ToastHost />
       </>
     ),
     children: [
@@ -31,7 +33,8 @@ export const routes = [
           { path: "dictionary/:termId", element: <DictionaryScreen /> },
           { path: "practice", element: <PracticeScreen /> },
           { path: "progress", element: <ProgressScreen /> },
-          { path: "settings", element: <SettingsPlaceholder /> },
+          // Lazy: Settings (zod, export/import) stays out of the entry chunk.
+          { path: "settings", lazy: () => import("./screens/Settings/SettingsScreen").then((m) => ({ Component: m.SettingsScreen })) },
         ],
       },
       { path: "play/:game", element: <PlayRoute /> },

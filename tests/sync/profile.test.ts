@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { assertFails, initializeTestEnvironment, type RulesTestEnvironment } from "@firebase/rules-unit-testing";
-import { doc, getDoc, type Firestore } from "firebase/firestore";
-import { createProfile, profileToPrefs, readProfile } from "../../src/firebase/profile";
+import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from "@firebase/rules-unit-testing";
+import { Timestamp, doc, getDoc, setDoc, type Firestore } from "firebase/firestore";
+import { createProfile, profileToPrefs, readProfile, readProfileWithStamp, saveProfile } from "../../src/firebase/profile";
+import { readRemoteEvents } from "../../src/firebase/history";
 
 let env: RulesTestEnvironment;
 
@@ -44,5 +45,49 @@ describe("onboarding profile", () => {
   it("is rejected for an unverified email account", async () => {
     const d = db("erin", { email_verified: false });
     await assertFails(createProfile(d, "erin", { uiLanguage: "en", translationLanguage: "vi", timezone: "UTC", dailyGoalXp: 60 }));
+  });
+});
+
+describe("settings profile", () => {
+  const base = { displayName: "Fay", uiLanguage: "en", translationLanguage: "vi", timezone: "UTC", dailyGoalXp: 60 } as const;
+
+  /** A profile whose time zone last changed `hoursAgo` hours ago (written with the rules off). */
+  async function seeded(uid: string, hoursAgo: number) {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), `users/${uid}`), {
+        ...base,
+        schemaVersion: 1,
+        onboardedAt: Timestamp.fromMillis(Date.now() - 100 * 3600_000),
+        timezoneChangedAt: Timestamp.fromMillis(Date.now() - hoursAgo * 3600_000),
+      });
+    });
+    return db(uid, { email_verified: true });
+  }
+
+  it("writes the full profile, keeps onboardedAt and the stamp when the zone is unchanged", async () => {
+    const d = await seeded("fay", 1);
+    const before = await readProfileWithStamp(d, "fay");
+    await assertSucceeds(saveProfile(d, "fay", { ...base, displayName: "", dailyGoalXp: 120 }, { timezoneChanged: false }));
+    const raw = (await getDoc(doc(d, "users/fay"))).data();
+    expect(raw).toMatchObject({ dailyGoalXp: 120, timezone: "UTC", schemaVersion: 1 });
+    expect(raw?.displayName).toBeUndefined();
+    expect(raw?.onboardedAt).toBeDefined();
+    expect((await readProfileWithStamp(d, "fay"))?.timezoneChangedAt).toBe(before?.timezoneChangedAt);
+  });
+
+  it("allows a time-zone change after 24 h (stored canonical) and rejects a second one within 24 h", async () => {
+    const d = await seeded("gus", 25);
+    await assertSucceeds(saveProfile(d, "gus", { ...base, timezone: "Asia/Saigon" }, { timezoneChanged: true }));
+    const after = await readProfileWithStamp(d, "gus");
+    expect(after?.profile.timezone).toBe("Asia/Ho_Chi_Minh");
+    expect(Date.now() - (after?.timezoneChangedAt ?? 0)).toBeLessThan(60_000);
+    await assertFails(saveProfile(d, "gus", { ...base, timezone: "Europe/Paris" }, { timezoneChanged: true }));
+  });
+
+  it("reads the synced history from every day doc", async () => {
+    const d = db("hal", { email_verified: true });
+    const today = new Date().toISOString().slice(0, 10);
+    await setDoc(doc(d, `users/hal/days/${today}`), { day: today, events: [{ id: "a" }, { id: "b" }, "junk"] });
+    expect((await readRemoteEvents(d, "hal")).map((e) => e.id)).toEqual(["a", "b"]);
   });
 });

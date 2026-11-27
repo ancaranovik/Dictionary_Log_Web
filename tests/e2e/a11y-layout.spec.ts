@@ -7,6 +7,7 @@ const ROUTES = [
   "#/dictionary/demurrage",
   "#/practice",
   "#/progress",
+  "#/settings",
   `#/play/choice?cfg=${cfg({ game: "choice", source: { kind: "all" }, count: 5, choiceType: "term-def" })}`,
   `#/play/flashcards?cfg=${cfg({ game: "flashcards", source: { kind: "all" }, count: 5, flashFront: "term" })}`,
   `#/play/matching?cfg=${cfg({ game: "matching", source: { kind: "all" }, count: "all", matchingPairs: 6 })}`,
