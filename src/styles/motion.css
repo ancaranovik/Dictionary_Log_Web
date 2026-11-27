@@ -37,7 +37,7 @@
 /* ---------- Rewards ---------- */
 .xp-fly {
   position: fixed; z-index: 80; pointer-events: none;
-  font-family: var(--font-stencil); font-weight: 800; font-size: 1.5rem; color: var(--lime-ink);
+  font-family: var(--font-numeric); font-weight: 800; font-size: 1.5rem; color: var(--lime-ink);
   padding: 2px 10px; border-radius: var(--r-pill); background: var(--lime);
   will-change: transform, opacity;
 }

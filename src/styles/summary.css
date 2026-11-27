@@ -36,7 +36,7 @@
 .moved-term span { font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .moved-status { display: flex; align-items: center; gap: var(--s-2); }
 .moved-status .arrow { color: var(--text-muted); }
-.delta { font-family: var(--font-stencil); font-weight: 800; font-size: 1.25rem; text-align: right; }
+.delta { font-family: var(--font-numeric); font-weight: 800; font-size: 1.25rem; text-align: right; }
 .delta.up { color: var(--lime-ink); }
 .delta.down { color: var(--rose-ink); }
 

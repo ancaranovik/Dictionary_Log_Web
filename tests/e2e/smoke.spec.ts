@@ -14,3 +14,12 @@ for (const route of ROUTES) {
     expect(errors).toEqual([]);
   });
 }
+
+test("navigating to another page starts at the top", async ({ page, isMobile }) => {
+  test.skip(isMobile, "on mobile the deep link opens the full-screen detail over the navigation");
+  await page.goto("#/dictionary/telematics");
+  await page.evaluate(() => window.scrollTo(0, 2000));
+  await page.getByRole("link", { name: "Home" }).first().click();
+  await expect(page).toHaveURL(/#\/$/);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});

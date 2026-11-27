@@ -57,3 +57,11 @@ test("reload mid-session keeps already-answered events", async ({ page }) => {
   await page.goto(`#/dictionary/${t.id}`);
   await expect(page.locator(".detail-mastery .status")).toHaveText("Learning");
 });
+
+test("Skip records a wrong answer and shows the right term", async ({ page }) => {
+  await page.goto(URL5);
+  const t = await currentTerm(page);
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(page.locator(".play-foot")).toHaveAttribute("data-state", "wrong");
+  await expect(page.locator(".fb-title")).toHaveText(`Not quite. The answer is ${t.term}`);
+});

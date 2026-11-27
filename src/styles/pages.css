@@ -23,7 +23,7 @@
 .hero-stats > div:first-child { padding-left: 0; border-left: 0; }
 .hero-stats dt { font-size: var(--fs-sm); color: var(--text-muted); font-weight: 500; }
 .hero-stats dd { margin: 4px 0 0; font-size: 2.25rem; }
-.hero-stats .of { font-family: var(--font-stencil); font-size: 1.25rem; color: var(--text-muted); margin-left: 4px; font-weight: 700; }
+.hero-stats .of { font-family: var(--font-numeric); font-size: 1.25rem; color: var(--text-muted); margin-left: 4px; font-weight: 700; }
 .hero-art { justify-self: end; width: 100%; max-width: 600px; }
 .hero-art img { width: 100%; height: auto; }
 

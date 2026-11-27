@@ -108,8 +108,8 @@ export function PracticeScreen() {
           <Icon name="shuffle" size="lg" />
         </span>
         <span className="quick-text">
-          <strong>{t("practice.quickTitle")}</strong>
-          <span>{t("practice.quickBody", { due: dueCount, weak: weakCount })}</span>
+          <strong>{dueCount + weakCount > 0 ? t("practice.quickTitle") : t("practice.quickEmptyTitle")}</strong>
+          <span>{dueCount + weakCount > 0 ? t("practice.quickBody", { due: dueCount, weak: weakCount }) : t("practice.quickEmptyBody")}</span>
         </span>
         <span className="btn quick-btn">{t("common.start")}</span>
       </Link>

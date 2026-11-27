@@ -79,7 +79,7 @@
 .fb-line { font-size: var(--fs-sm); color: var(--ink); }
 .fb-line .ipa { color: var(--text); }
 .fb-vs { color: var(--text); margin-top: 2px; }
-.fb-xp { margin-left: auto; font-family: var(--font-stencil); font-weight: 800; font-size: 1.75rem; color: var(--lime-ink); text-align: right; line-height: 1; }
+.fb-xp { margin-left: auto; font-family: var(--font-numeric); font-weight: 800; font-size: 1.75rem; color: var(--lime-ink); text-align: right; line-height: 1; }
 .fb-xp span { display: block; font-family: var(--font-ui); font-size: var(--fs-xs); font-weight: 600; margin-top: 4px; }
 
 .preview-tag { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 60; margin: 0; padding: 4px 12px; border-radius: var(--r-pill); background: var(--ink-deep); color: #fff; font-size: var(--fs-xs); font-weight: 600; pointer-events: none; }

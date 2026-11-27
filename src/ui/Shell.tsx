@@ -71,6 +71,22 @@ function SidebarStats() {
   );
 }
 
+/** Identity entry: always visible, so guests can reach Settings and sign-in. */
+function AccountRow() {
+  const { t } = useTranslation();
+  return (
+    <NavLink className={({ isActive }) => `account${isActive ? " is-active" : ""}`} to="/settings" aria-label={t("nav.account")} viewTransition>
+      <span className="avatar guest" aria-hidden="true">
+        <Icon name="settings" size="sm" />
+      </span>
+      <span className="account-text">
+        <strong>{t("nav.guest")}</strong>
+        <span>{t("nav.guestSub")}</span>
+      </span>
+    </NavLink>
+  );
+}
+
 function MobileStats() {
   const { t } = useTranslation();
   const s = useStats();
@@ -84,6 +100,9 @@ function MobileStats() {
         <Icon name="bolt" className="bolt" />
         <strong>{s.xpTotal.toLocaleString("en")}</strong>
       </span>
+      <Link className="avatar avatar-link guest" to="/settings" aria-label={t("nav.account")} viewTransition>
+        <Icon name="settings" size="sm" />
+      </Link>
     </div>
   );
 }
@@ -130,6 +149,7 @@ export function Shell() {
             <NavLinks />
           </nav>
           <SidebarStats />
+          <AccountRow />
         </aside>
         <div className="content">
           <header className="mobile-bar">

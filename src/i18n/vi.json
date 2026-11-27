@@ -6,7 +6,10 @@
     "progress": "Tiến độ",
     "settings": "Cài đặt",
     "main": "Điều hướng chính",
-    "brandHome": "Trang chủ Logistics Glossary"
+    "brandHome": "Trang chủ Logistics Glossary",
+    "guest": "Khách",
+    "guestSub": "Cài đặt và đăng nhập",
+    "account": "Tài khoản và cài đặt"
   },
   "common": {
     "terms_other": "{{count}} thuật ngữ",
@@ -134,7 +137,9 @@
     "pairs": "Số cặp trên bàn",
     "startGame": "Bắt đầu {{game}}",
     "closeSetup": "Đóng thiết lập",
-    "badConfig": "Liên kết luyện tập bị lỗi. Hãy chọn lại trò chơi."
+    "badConfig": "Liên kết luyện tập bị lỗi. Hãy chọn lại trò chơi.",
+    "quickEmptyTitle": "Khởi động",
+    "quickEmptyBody": "Chưa có từ nào đến hạn. Bắt đầu với 10 từ mới trong phần Trắc nghiệm."
   },
   "play": {
     "quit": "Thoát lượt chơi",
@@ -255,7 +260,9 @@
     "weakBody": "Sai trong 3 lần gần nhất, hoặc vẫn dưới 40 điểm",
     "weakNone": "Hiện chưa có từ yếu nào.",
     "reviewWeak": "Ôn các từ yếu",
-    "loading": "Đang tải tiến độ của bạn"
+    "loading": "Đang tải tiến độ của bạn",
+    "forecastEmpty": "7 ngày tới chưa có từ nào cần ôn.",
+    "weakEmptyTitle": "Từ yếu"
   },
   "home": {
     "searchLabel": "Tìm thuật ngữ",
@@ -277,6 +284,7 @@
     "missed": "Vừa trả lời sai",
     "mixedWith": "Dễ nhầm với {{term}}",
     "noMissed": "Gần đây bạn không sai từ nào. Tốt lắm.",
-    "reviewWeak": "Ôn các từ yếu"
+    "reviewWeak": "Ôn các từ yếu",
+    "pctLabel": "đã thuộc"
   }
 }

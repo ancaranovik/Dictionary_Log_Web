@@ -1,4 +1,4 @@
-import { createHashRouter, Outlet } from "react-router";
+import { createHashRouter, Outlet, ScrollRestoration } from "react-router";
 import { Shell } from "./ui/Shell";
 import { Placeholder } from "./screens/Placeholder";
 import { DictionaryScreen } from "./screens/Dictionary/DictionaryScreen";
@@ -11,7 +11,13 @@ import { SummaryScreen } from "./screens/Summary/SummaryScreen";
 /** Hash routing: GitHub Pages has no server-side rewrites, so deep links must live after "#". */
 export const routes = [
   {
-    element: <Outlet />,
+    // New pages start at the top; Back restores the previous scroll position.
+    element: (
+      <>
+        <ScrollRestoration />
+        <Outlet />
+      </>
+    ),
     children: [
       {
         element: <Shell />,

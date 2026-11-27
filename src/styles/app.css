@@ -22,7 +22,7 @@ a.confuse-item span { color: var(--text); }
 /* ---------- Matching ---------- */
 .match-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; margin-bottom: var(--s-6); }
 .match-head h1 { font-size: var(--fs-xl); }
-.match-timer { font-family: var(--font-stencil); font-weight: 800; font-size: 2rem; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1; }
+.match-timer { font-family: var(--font-numeric); font-weight: 800; font-size: 2rem; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1; }
 .match-best { font-size: var(--fs-sm); color: var(--text-muted); }
 .match-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
 .match-col { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; }
@@ -48,3 +48,28 @@ a.confuse-item span { color: var(--text); }
 .guest-prompt { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; margin-top: var(--s-8); padding: var(--s-4) var(--s-5); border-radius: var(--r-lg); background: var(--surface); }
 .guest-prompt strong { color: var(--ink); }
 .guest-prompt p { font-size: var(--fs-sm); }
+
+/* ---------- Review fixes (M4 UI/UX review) ---------- */
+/* The column divider belongs to the content so it runs the full height of the frame. */
+.sidebar { border-right: 0; }
+.content { border-left: 1px solid var(--line); min-height: 100%; }
+@media (max-width: 760px) { .content { border-left: 0; } }
+/* Desktop dictionary: the detail pane stays in view and scrolls on its own. */
+@media (min-width: 761px) {
+  .dict-detail { max-height: calc(100vh - 48px); overflow-y: auto; overscroll-behavior: contain; }
+}
+/* Guest identity row (sidebar) and avatar button (mobile). */
+.account .avatar.guest, .avatar-link.guest { background: var(--surface-sunk); color: var(--ink); }
+.avatar-link { width: 44px; height: 44px; }
+/* Language prompt actions: compact, so they never compete with a page's primary action. */
+.lang-prompt .btn { min-height: 40px; font-size: var(--fs-sm); padding: 0 var(--s-4); box-shadow: none; }
+.lang-prompt .btn:not(.btn-secondary) { --btn-bg: var(--primary-wash); --btn-fg: var(--primary-ink); }
+.lang-prompt .btn:not(.btn-secondary):hover { background: var(--primary-wash); filter: brightness(0.97); }
+/* "New" status glyph must not look like an empty checkbox. */
+.status[data-s="new"] .status-dot rect:first-child { stroke-dasharray: 2.5 2; }
+/* Keyboard hints make no sense on touch screens. */
+@media (hover: none) { .fc-hint kbd, .opt kbd, .home-search kbd, .dict-search kbd { display: none; } }
+/* Choice: number badge follows the tile state; badges are fixed width so labels align. */
+.opt kbd { min-width: 24px; text-align: center; }
+.opt.is-wrong kbd { border-color: var(--rose); color: var(--rose-ink); }
+.opt.is-correct kbd { border-color: #6CC93A; color: var(--lime-ink); }

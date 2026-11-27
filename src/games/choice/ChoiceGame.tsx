@@ -53,14 +53,14 @@ export function ChoiceGame({ cfg }: { cfg: SessionConfig }) {
     return x.en;
   };
 
-  const check = useCallback(async () => {
+  const check = useCallback(async (skip = false) => {
     if (!q || answered || busy) return;
-    if (!picked) {
+    if (!picked && !skip) {
       setError(t("choice.pickFirst"));
       return;
     }
     setBusy(true);
-    const ok = picked === q.termId;
+    const ok = !skip && picked === q.termId;
     const outcome = await session.answer(q.termId, { game: "choice", correct: ok });
     setBusy(false);
     const base = ok ? 10 : 0;
@@ -169,6 +169,11 @@ export function ChoiceGame({ cfg }: { cfg: SessionConfig }) {
               </div>
             )}
             <div className="foot-actions">
+              {!answered && (
+                <button className="btn btn-ghost foot-skip" type="button" disabled={busy} onClick={() => void check(true)}>
+                  {t("play.skip")}
+                </button>
+              )}
               <button className="btn btn-lg foot-main" type="button" disabled={busy} onClick={() => void (answered ? next() : check())}>
                 {answered ? (last ? t("play.seeResults") : t("play.continue")) : t("play.check")}
               </button>

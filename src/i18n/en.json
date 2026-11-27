@@ -6,7 +6,10 @@
     "progress": "Progress",
     "settings": "Settings",
     "main": "Main",
-    "brandHome": "Logistics Glossary home"
+    "brandHome": "Logistics Glossary home",
+    "guest": "Guest",
+    "guestSub": "Settings and sign in",
+    "account": "Account and settings"
   },
   "common": {
     "terms_one": "{{count}} term",
@@ -136,7 +139,9 @@
     "pairs": "Pairs on the board",
     "startGame": "Start {{game}}",
     "closeSetup": "Close setup",
-    "badConfig": "That practice link is broken. Choose a game to start again."
+    "badConfig": "That practice link is broken. Choose a game to start again.",
+    "quickEmptyTitle": "Warm up",
+    "quickEmptyBody": "Nothing is due yet. Start with 10 new words in Multiple Choice."
   },
   "play": {
     "quit": "Quit session",
@@ -262,7 +267,9 @@
     "weakBody": "Wrong in the last 3 tries, or still below 40 points",
     "weakNone": "No weak words right now.",
     "reviewWeak": "Review weak words",
-    "loading": "Loading your progress"
+    "loading": "Loading your progress",
+    "forecastEmpty": "Nothing is scheduled for the next 7 days.",
+    "weakEmptyTitle": "Weak words"
   },
   "home": {
     "searchLabel": "Search terms",
@@ -285,6 +292,7 @@
     "missed": "Recently missed",
     "mixedWith": "Mixed up with {{term}}",
     "noMissed": "Nothing missed recently. Nice work.",
-    "reviewWeak": "Review weak words"
+    "reviewWeak": "Review weak words",
+    "pctLabel": "mastered"
   }
 }

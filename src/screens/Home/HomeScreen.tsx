@@ -48,7 +48,7 @@ export function HomeScreen() {
     e.preventDefault();
     navigate(`/dictionary${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ""}`, { viewTransition: true });
   };
-  const dateText = new Intl.DateTimeFormat(i18n.language, { weekday: "long", day: "numeric", month: "long", timeZone: snap.timeZone }).format(new Date());
+  const dateText = new Intl.DateTimeFormat(i18n.language === "en" ? "en-GB" : i18n.language, { weekday: "long", day: "numeric", month: "long", timeZone: snap.timeZone }).format(new Date());
 
   return (
     <div>
@@ -135,7 +135,7 @@ export function HomeScreen() {
                     {ORDER.map((s) => (c[s] ? <span key={s} className={`m-${s}`} style={{ flex: c[s] }} /> : null))}
                   </div>
                   <span className="topic-pct">
-                    <strong>{t("home.pctMastered", { pct: Math.round((c.mastered / ids.length) * 100) })}</strong>
+                    <strong>{Math.round((c.mastered / ids.length) * 100)}%</strong> {t("home.pctLabel")}
                   </span>
                   <Link className="btn btn-ghost topic-go" to={`/practice?topic=${topic.id}`} aria-label={t("home.practiseTopic", { topic: name })} viewTransition>
                     {t("home.practise")}

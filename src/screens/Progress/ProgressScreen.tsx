@@ -204,6 +204,9 @@ export function ProgressScreen() {
           <div className="section-head">
             <h2 id="due-title">{t("progress.comingUp")}</h2>
           </div>
+          {forecast.every((f) => f.n === 0) ? (
+            <p className="muted">{t("progress.forecastEmpty")}</p>
+          ) : (
           <div className="forecast" role="img" aria-label={`${t("progress.forecastLabel")}: ${forecast.map((f) => f.n).join(", ")}`}>
             {forecast.map((f, i) => (
               <div key={f.day} className={`fc${i === 0 ? " today" : ""}`}>
@@ -213,9 +216,10 @@ export function ProgressScreen() {
               </div>
             ))}
           </div>
+          )}
           <div className="weak">
             <p className="weak-head">
-              <strong>{t("progress.weakTitle", { count: weak.length })}</strong>
+              <strong>{weak.length > 0 ? t("progress.weakTitle", { count: weak.length }) : t("progress.weakEmptyTitle")}</strong>
               <span className="muted">{t("progress.weakBody")}</span>
             </p>
             {weak.length === 0 ? (
