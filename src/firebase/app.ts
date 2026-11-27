@@ -31,7 +31,14 @@ async function init(): Promise<FirebaseHandles | null> {
 
 /** Lazily loads Firebase. Resolves null when unconfigured or on any failure; never throws. */
 export function getFirebase(): Promise<FirebaseHandles | null> {
-  pending ??= init();
+  if (!pending) {
+    const attempt = init().then((h) => {
+      // Only a success is memoised; a failure clears the cache so the next call retries.
+      if (!h && pending === attempt) pending = null;
+      return h;
+    });
+    pending = attempt;
+  }
   return pending;
 }
 
