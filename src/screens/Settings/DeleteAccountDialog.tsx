@@ -46,7 +46,7 @@ export function DeleteAccountDialog({ google, onClose, onDeleted }: { google: bo
       onDeleted();
     } catch (err) {
       console.warn("account deletion failed", err);
-      setError(err instanceof AuthError ? t(authErrorKey(err.code)) : t("settings.delete.failed"));
+      setError(err instanceof AuthError ? t(err.code === "network" ? "settings.delete.offline" : authErrorKey(err.code)) : t("settings.delete.failed"));
       setBusy(false);
     }
   };

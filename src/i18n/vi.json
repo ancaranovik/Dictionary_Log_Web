@@ -457,7 +457,10 @@
       "note": "Chuỗi ngày học vẫn được giữ khi bạn đổi múi giờ. Tiến độ hôm nay vẫn tính cho hôm nay. Mỗi 24 giờ bạn chỉ đổi được múi giờ một lần.",
       "locked": "Bạn vừa đổi múi giờ trong 24 giờ qua nên chưa đổi tiếp được. Bạn có thể đổi lại sau {{time}}.",
       "saved": "Đã cập nhật múi giờ",
-      "rejected": "Mỗi 24 giờ chỉ được đổi múi giờ một lần. Hãy thử lại sau."
+      "rejected": "Mỗi 24 giờ chỉ được đổi múi giờ một lần. Hãy thử lại sau.",
+      "offline": "Bạn đang ngoại tuyến. Cần có kết nối mạng để đổi múi giờ, nên múi giờ chưa được đổi.",
+      "loadFailed": "Chưa tải được cài đặt tài khoản nên tạm thời chưa thể đổi múi giờ.",
+      "retry": "Thử lại"
     },
     "data": {
       "title": "Dữ liệu của bạn",
@@ -481,9 +484,11 @@
         "unreadable": "Không đọc được tệp này. Hãy thử lại hoặc chọn tệp khác.",
         "not-json": "Tệp này không phải tệp dữ liệu học tập xuất từ ứng dụng này.",
         "wrong-format": "Tệp này không phải tệp dữ liệu học tập xuất từ ứng dụng này.",
-        "wrong-version": "Tệp này được xuất từ phiên bản mới hơn của ứng dụng. Hãy tải lại trang rồi thử lại.",
-        "too-many": "Tệp này có hơn 20.000 câu trả lời, vượt quá giới hạn của một lần nhập."
-      }
+        "wrong-version": "Ứng dụng này không đọc được phiên bản của tệp xuất này.",
+        "too-many": "Tệp này có hơn 20.000 câu trả lời, vượt quá giới hạn của một lần nhập.",
+        "newer-version": "Tệp này được xuất từ phiên bản mới hơn của ứng dụng. Hãy tải lại trang rồi thử lại."
+      },
+      "exportOffline": "Bạn đang ngoại tuyến. Cần có kết nối mạng để xuất lịch sử học tập của tài khoản, nên chưa có tệp nào được tạo."
     },
     "account": {
       "title": "Tài khoản",
@@ -505,14 +510,17 @@
       "confirm": "Xóa tài khoản",
       "working": "Đang xóa…",
       "done": "Đã xóa tài khoản. Bạn đang học với tư cách khách.",
-      "failed": "Chưa xóa được tài khoản. Hãy kiểm tra kết nối rồi thử lại."
+      "failed": "Chưa xóa được tài khoản. Hãy kiểm tra kết nối rồi thử lại.",
+      "offline": "Bạn đang ngoại tuyến. Cần có kết nối mạng để xóa tài khoản, nên chưa có dữ liệu nào bị xóa."
     },
     "resume": {
       "title": "Hoàn tất việc xóa tài khoản",
       "body": "Bạn đã bắt đầu xóa tài khoản này trên thiết bị này nhưng quá trình chưa xong. Một phần dữ liệu có thể đã bị xóa.",
       "needsAuth": "Để hoàn tất, hãy xác nhận đây là bạn.",
       "working": "Đang hoàn tất…",
-      "finish": "Hoàn tất việc xóa"
-    }
+      "finish": "Hoàn tất việc xóa",
+      "retry": "Thử lại"
+    },
+    "savedOffline": "Đã lưu trên thiết bị này. Thay đổi sẽ được đồng bộ vào tài khoản khi bạn có mạng trở lại."
   }
 }

@@ -10,6 +10,7 @@ import { takeNewAccount } from "./firebase/auth";
 import { SessionProvider } from "./session/SessionProvider";
 import { clearOwnerCache, clearSnapshot, createLearningStore, type LearningStore } from "./local/store";
 import { reassignOwner, type Owner } from "./local/queue";
+import { finishLocalWipe } from "./local/wipe";
 
 const router = createAppRouter();
 
@@ -33,6 +34,8 @@ function useOwnerStore(owner: Owner | null): Boot {
     if (owner === null) return;
     let alive = true;
     (async () => {
+      // An account deleted on this browser whose local wipe was cut short: finish it first.
+      await finishLocalWipe().catch((err: unknown) => console.warn("could not finish a local wipe", err));
       // A brand-new account created in this tab keeps the guest progress made before sign-up.
       // It syncs once the email is verified (sync start, or the guest import, flushes it).
       if (owner !== "guest" && (await takeNewAccount(owner))) {

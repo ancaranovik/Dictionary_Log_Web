@@ -466,7 +466,10 @@
       "note": "Your streak is kept when you change time zone. Today's progress stays on today. You can change it once every 24 hours.",
       "locked": "You changed your time zone in the last 24 hours, so it can't change again yet. You can change it after {{time}}.",
       "saved": "Time zone updated",
-      "rejected": "Time zone changes are limited to once every 24 hours. Try again later."
+      "rejected": "Time zone changes are limited to once every 24 hours. Try again later.",
+      "offline": "You're offline. Changing the time zone needs a connection, so it wasn't changed.",
+      "loadFailed": "Couldn't load your account settings, so the time zone can't change right now.",
+      "retry": "Try again"
     },
     "data": {
       "title": "Your data",
@@ -490,9 +493,11 @@
         "unreadable": "Couldn't read that file. Try again, or choose another file.",
         "not-json": "That file isn't a learning export from this app.",
         "wrong-format": "That file isn't a learning export from this app.",
-        "wrong-version": "That export comes from a newer version of the app. Reload the page, then try again.",
-        "too-many": "That file has more than 20,000 answers, which is more than one import can take."
-      }
+        "wrong-version": "That export's version isn't one this app can read.",
+        "too-many": "That file has more than 20,000 answers, which is more than one import can take.",
+        "newer-version": "That export comes from a newer version of the app. Reload the page, then try again."
+      },
+      "exportOffline": "You're offline. Exporting your account's history needs a connection, so no file was made."
     },
     "account": {
       "title": "Account",
@@ -514,14 +519,17 @@
       "confirm": "Delete account",
       "working": "Deleting…",
       "done": "Your account was deleted. You're learning as a guest.",
-      "failed": "Couldn't delete your account. Check your connection and try again."
+      "failed": "Couldn't delete your account. Check your connection and try again.",
+      "offline": "You're offline. Deleting your account needs a connection, so nothing was deleted."
     },
     "resume": {
       "title": "Finish deleting your account",
       "body": "You started deleting this account on this device, but it didn't finish. Some of your data may already be gone.",
       "needsAuth": "To finish, confirm it's you.",
       "working": "Finishing…",
-      "finish": "Finish deleting"
-    }
+      "finish": "Finish deleting",
+      "retry": "Try again"
+    },
+    "savedOffline": "Saved on this device. It will sync to your account when you're back online."
   }
 }

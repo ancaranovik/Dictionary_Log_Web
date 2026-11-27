@@ -1,4 +1,4 @@
-import { deleteField, doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
+import { deleteField, doc, getDoc, runTransaction, serverTimestamp, setDoc } from "firebase/firestore";
 import type { Firestore } from "firebase/firestore";
 import { TZ_ALIASES } from "../learning/day";
 import type { Prefs, TranslationLanguage, UiLanguage } from "../local/store";
@@ -86,17 +86,23 @@ export async function readProfileWithStamp(db: Firestore, uid: string): Promise<
  */
 export async function saveProfile(db: Firestore, uid: string, p: NewProfile, opts: { timezoneChanged: boolean }): Promise<void> {
   const name = p.displayName?.trim().slice(0, 60);
-  await setDoc(
-    doc(db, profilePath(uid)),
-    {
-      displayName: name ? name : deleteField(),
-      uiLanguage: p.uiLanguage,
-      translationLanguage: p.translationLanguage,
-      timezone: TZ_ALIASES[p.timezone] ?? p.timezone,
-      ...(opts.timezoneChanged ? { timezoneChangedAt: serverTimestamp() } : {}),
-      dailyGoalXp: p.dailyGoalXp,
-      schemaVersion: PROFILE_SCHEMA_VERSION,
-    },
-    { merge: true },
-  );
+  const ref = doc(db, profilePath(uid));
+  const data = {
+    displayName: name ? name : deleteField(),
+    uiLanguage: p.uiLanguage,
+    translationLanguage: p.translationLanguage,
+    timezone: TZ_ALIASES[p.timezone] ?? p.timezone,
+    ...(opts.timezoneChanged ? { timezoneChangedAt: serverTimestamp() } : {}),
+    dailyGoalXp: p.dailyGoalXp,
+    schemaVersion: PROFILE_SCHEMA_VERSION,
+  };
+  if (opts.timezoneChanged) {
+    // A transaction is never queued offline: the change commits now (server time) or fails.
+    await runTransaction(db, async (tx) => {
+      tx.set(ref, data, { merge: true });
+    });
+    return;
+  }
+  // Queued by Firestore while offline and sent when the connection returns.
+  await setDoc(ref, data, { merge: true });
 }

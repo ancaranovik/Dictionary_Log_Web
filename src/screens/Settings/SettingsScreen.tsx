@@ -11,7 +11,7 @@ import { showToast } from "../../ui/Toast";
 import { DataSection } from "./DataSection";
 import { DeleteAccountDialog } from "./DeleteAccountDialog";
 import { TimeZoneSection } from "./TimeZoneSection";
-import { TimeZoneLockedError, useSettingsSaver } from "./useSettingsSaver";
+import { TimeZoneLockedError, TimeZoneOfflineError, useSettingsSaver } from "./useSettingsSaver";
 
 /** Port of mockups/settings.html: profile, daily goal, languages, time zone, data, account. */
 export function SettingsScreen() {
@@ -19,11 +19,13 @@ export function SettingsScreen() {
   const snap = useLearning();
   const auth = useAuth();
   const navigate = useNavigate();
-  const { save, profile, account, loading } = useSettingsSaver();
+  const { save, changeTimeZone, profile, account, loading, loadError, retry } = useSettingsSaver();
   const user = auth.status === "signed-in" ? auth.user : null;
   const owner = user?.uid ?? "guest";
 
-  const savedName = profile?.displayName ?? user?.displayName ?? "";
+  // The name last saved here wins until the profile is read again.
+  const [lastSavedName, setLastSavedName] = useState<string | null>(null);
+  const savedName = lastSavedName ?? profile?.displayName ?? user?.displayName ?? "";
   // null while not editing: the field shows the saved name.
   const [draft, setDraft] = useState<string | null>(null);
   const name = draft ?? savedName;
@@ -32,17 +34,31 @@ export function SettingsScreen() {
   const [signingOut, setSigningOut] = useState(false);
 
   const run = useCallback(
-    async (patch: Partial<Prefs>, message: string, opts: { displayName?: string; timezoneChanged?: boolean } = {}) => {
+    async (patch: Partial<Prefs>, message: string, opts: { displayName?: string } = {}) => {
       try {
-        await save(patch, opts);
-        showToast(message);
+        const res = await save(patch, opts);
+        showToast(res === "pending" ? t("settings.savedOffline") : message);
       } catch (err) {
         console.warn("settings save failed", err);
-        showToast(err instanceof TimeZoneLockedError ? t("settings.tz.rejected") : t("settings.saveFailed"));
+        showToast(t("settings.saveFailed"));
       }
     },
     [save, t],
   );
+
+  const [zoneBusy, setZoneBusy] = useState(false);
+  const onZone = async (tz: string) => {
+    setZoneBusy(true);
+    try {
+      await changeTimeZone(tz);
+      showToast(t("settings.tz.saved"));
+    } catch (err) {
+      console.warn("time zone change failed", err);
+      showToast(err instanceof TimeZoneLockedError ? t("settings.tz.rejected") : err instanceof TimeZoneOfflineError ? t("settings.tz.offline") : t("settings.saveFailed"));
+    } finally {
+      setZoneBusy(false);
+    }
+  };
 
   const saveName = async () => {
     if (draft === null) return;
@@ -52,9 +68,11 @@ export function SettingsScreen() {
       return;
     }
     try {
-      await updateDisplayName(next);
-      await save({}, { displayName: next });
-      showToast(t("settings.saved"));
+      setLastSavedName(next);
+      const res = await save({}, { displayName: next });
+      // The auth profile (sidebar name) follows; offline it fails and the profile doc still has it.
+      void updateDisplayName(next).catch((err: unknown) => console.warn("auth display name update failed", err));
+      showToast(res === "pending" ? t("settings.savedOffline") : t("settings.saved"));
     } catch (err) {
       console.warn("display name save failed", err);
       showToast(t("settings.saveFailed"));
@@ -175,8 +193,10 @@ export function SettingsScreen() {
           timeZone={snap.timeZone}
           uiLanguage={snap.uiLanguage}
           changedAt={account ? (profile?.timezoneChangedAt ?? null) : null}
-          loading={loading}
-          onChange={(tz) => void run({ timeZone: tz }, t("settings.tz.saved"), { timezoneChanged: true })}
+          loading={loading || zoneBusy}
+          loadError={loadError}
+          onRetry={retry}
+          onChange={(tz) => void onZone(tz)}
         />
 
         <DataSection owner={owner} synced={account} />

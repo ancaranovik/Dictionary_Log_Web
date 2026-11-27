@@ -27,7 +27,8 @@ export function ResumeDeletionPrompt() {
   const [phase, setPhase] = useState<Phase>("working");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const onKeyDown = useModal(dialog, first);
+  // While working the buttons are disabled: the dialog itself holds focus (never a disabled button).
+  const onKeyDown = useModal(dialog, dialog);
   const providers = auth.user?.providers ?? [];
   const google = providers.includes("google.com") && !providers.includes("password");
 
@@ -45,7 +46,7 @@ export function ResumeDeletionPrompt() {
         return;
       }
       setPhase(opts.password !== undefined || opts.reauth ? "needs-auth" : "error");
-      setError(err instanceof AuthError ? t(authErrorKey(err.code)) : t("settings.delete.failed"));
+      setError(err instanceof AuthError ? t(err.code === "network" ? "settings.delete.offline" : authErrorKey(err.code)) : t("settings.delete.failed"));
     }
   };
 
@@ -59,6 +60,7 @@ export function ResumeDeletionPrompt() {
 
   useEffect(() => {
     if (phase === "needs-auth") (passwordRef.current ?? first.current)?.focus();
+    if (phase === "error") first.current?.focus(); // "Try again"
   }, [phase]);
 
   const finish = () => {
@@ -73,7 +75,7 @@ export function ResumeDeletionPrompt() {
 
   return createPortal(
     <div className="dialog-backdrop">
-      <div className="dialog" role="alertdialog" aria-modal="true" aria-labelledby="resume-t" aria-describedby="resume-d" ref={dialog} onKeyDown={onKeyDown}>
+      <div className="dialog" role="alertdialog" aria-modal="true" aria-labelledby="resume-t" aria-describedby="resume-d" aria-busy={phase === "working"} tabIndex={-1} ref={dialog} onKeyDown={onKeyDown}>
         <h2 id="resume-t">{t("settings.resume.title")}</h2>
         <p id="resume-d">{t("settings.resume.body")}</p>
         {phase === "needs-auth" && !google && (
@@ -105,7 +107,7 @@ export function ResumeDeletionPrompt() {
             {t("account.signOut")}
           </button>
           <button className="btn btn-danger" type="button" ref={first} disabled={phase === "working"} aria-busy={phase === "working"} onClick={finish}>
-            {phase === "working" ? t("settings.resume.working") : t("settings.resume.finish")}
+            {phase === "working" ? t("settings.resume.working") : phase === "error" ? t("settings.resume.retry") : t("settings.resume.finish")}
           </button>
         </div>
       </div>

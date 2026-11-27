@@ -19,6 +19,12 @@ export const FUTURE_SLACK_MS = 5 * 60_000;
 /** Same window as the sync (src/firebase/sync.ts MAX_AGE_DAYS / MAX_AHEAD_DAYS): older days can never be stored. */
 export const MAX_AGE_DAYS = 799;
 export const MAX_AHEAD_DAYS = 2;
+/** Kept events per day: a day doc holds at most 3000 events/eventIds (rules) and 1 MiB. */
+export const MAX_EVENTS_PER_DAY = 2500;
+/** An event's `at` must lie within this many days of its `day` (time zones span about ±14 h). */
+export const AT_DAY_SLACK_DAYS = 2;
+/** Session ids the app writes besides random UUIDs. */
+export const KNOWN_SESSION_IDS: readonly string[] = ["dictionary"];
 
 export interface ExportFileV1 {
   format: typeof EXPORT_FORMAT;
@@ -36,7 +42,7 @@ export interface ExportSource {
   now?: () => number;
 }
 
-export type ImportRejection = "too-large" | "unreadable" | "not-json" | "wrong-format" | "wrong-version" | "too-many";
+export type ImportRejection = "too-large" | "unreadable" | "not-json" | "wrong-format" | "wrong-version" | "newer-version" | "too-many";
 export type ParseResult = { ok: true; events: LearningEvent[]; dropped: number } | { ok: false; reason: ImportRejection };
 
 function byAtSeq(a: LearningEvent, b: LearningEvent): number {
@@ -85,7 +91,25 @@ export async function exportData(src: ExportSource): Promise<Blob> {
 // Strict objects: an unknown key (including "__proto__") fails the event. Lengths are capped so a
 // hostile file cannot make us hold huge strings, and zod never recurses into unknown keys.
 
-const Id = z.string().min(1).max(64).regex(/^[A-Za-z0-9_-]+$/);
+// Every value that can become a Firestore key or doc content must be exactly what the app itself
+// writes, or one bad event would make every later sync fail (no reserved "__x__" names, bounded
+// matchingBest keys, bounded day docs).
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const Id = z.string().regex(UUID_RE);
+const SessionId = z.string().refine((s) => UUID_RE.test(s) || KNOWN_SESSION_IDS.includes(s));
+
+/** Exactly the keys `matchingKey()` (src/games/matching/MatchingGame.tsx) produces. */
+let matchingKeyRe: RegExp | undefined;
+function matchingKeyPattern(): RegExp {
+  if (!matchingKeyRe) {
+    const topics = loadContent().topics.map((t) => t.id.replace(/[^a-z0-9-]/gi, "")).join("|");
+    matchingKeyRe = new RegExp(`^(all|smart|weak|saved|topic:(${topics})):(4|6|8)$`);
+  }
+  return matchingKeyRe;
+}
+export function isValidMatchingKey(key: string): boolean {
+  return matchingKeyPattern().test(key);
+}
 const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const Small = z.number().int().min(0).max(10_000);
 
@@ -102,7 +126,7 @@ const base = {
   seq: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
   at: z.number().int().min(0).max(8.64e15),
   day: Day,
-  sessionId: z.string().min(1).max(100),
+  sessionId: SessionId,
 };
 const TermIdS = z.string().min(1).max(100);
 
@@ -113,7 +137,7 @@ const EventSchema = z.discriminatedUnion("kind", [
     kind: z.literal("session"),
     game: z.enum(["flashcards", "choice", "matching", "typing"]),
     matchingTimeMs: z.number().int().min(0).max(86_400_000).optional(),
-    matchingKey: z.string().max(200).optional(),
+    matchingKey: z.string().max(64).refine(isValidMatchingKey).optional(),
   }),
   z.strictObject({ ...base, kind: z.literal("bookmark"), termId: TermIdS, on: z.boolean() }),
 ]);
@@ -140,6 +164,14 @@ function copyEvent(e: z.infer<typeof EventSchema>): LearningEvent {
     out[k] = v !== null && typeof v === "object" ? { ...(v as object) } : v;
   }
   return out as unknown as LearningEvent;
+}
+
+/** `at` within ±2 days of the local `day` it claims (UTC midnight of that date as the anchor). */
+function atMatchesDay(at: number, day: string): boolean {
+  const [y, m, d] = day.split("-").map(Number) as [number, number, number];
+  const start = Date.UTC(y, m - 1, d);
+  const slack = AT_DAY_SLACK_DAYS * 86_400_000;
+  return at >= start - slack && at < start + 86_400_000 + slack;
 }
 
 function own(obj: object, key: string): unknown {
@@ -176,7 +208,11 @@ export async function parseImport(file: Blob, opts: ParseOptions = {}): Promise<
   if (raw === null || typeof raw !== "object" || Array.isArray(raw) || own(raw, "format") !== EXPORT_FORMAT) {
     return { ok: false, reason: "wrong-format" };
   }
-  if (own(raw, "schemaVersion") !== EXPORT_SCHEMA_VERSION) return { ok: false, reason: "wrong-version" };
+  const version = own(raw, "schemaVersion");
+  if (version !== EXPORT_SCHEMA_VERSION) {
+    const newer = typeof version === "number" && Number.isInteger(version) && version > EXPORT_SCHEMA_VERSION;
+    return { ok: false, reason: newer ? "newer-version" : "wrong-version" };
+  }
   const events = own(raw, "events");
   if (Array.isArray(events) && events.length > MAX_IMPORT_EVENTS) return { ok: false, reason: "too-many" };
   const header = Header.safeParse(raw);
@@ -189,6 +225,7 @@ export async function parseImport(file: Blob, opts: ParseOptions = {}): Promise<
   const newest = addDays(today, MAX_AHEAD_DAYS);
 
   const out: LearningEvent[] = [];
+  const perDay = new Map<string, number>();
   let dropped = 0;
   for (const item of header.data.events) {
     let parsed: ReturnType<typeof EventSchema.safeParse>;
@@ -208,11 +245,14 @@ export async function parseImport(file: Blob, opts: ParseOptions = {}): Promise<
       isRealDay(e.day) &&
       e.day >= oldest &&
       e.day <= newest &&
-      (e.kind === "session" || termIds.has(e.termId));
+      atMatchesDay(e.at, e.day) &&
+      (e.kind === "session" ? e.matchingKey === undefined || e.game === "matching" : termIds.has(e.termId)) &&
+      (perDay.get(e.day) ?? 0) < MAX_EVENTS_PER_DAY;
     if (!valid) {
       dropped++;
       continue;
     }
+    perDay.set(e.day, (perDay.get(e.day) ?? 0) + 1);
     out.push(copyEvent(e));
   }
   return { ok: true, events: out, dropped };

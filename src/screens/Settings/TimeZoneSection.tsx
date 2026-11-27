@@ -29,13 +29,16 @@ export interface TimeZoneSectionProps {
   uiLanguage: string;
   /** Server time (ms) of the last change; the next one is allowed 24 h later. Null: never / guest. */
   changedAt: number | null;
-  /** Account still loading its stamp: changes wait. */
+  /** Account still loading its stamp, or a change in flight: changes wait. */
   loading: boolean;
+  /** The account's profile could not be read: the stamp is unknown, so changes wait for a retry. */
+  loadError?: boolean;
+  onRetry?(): void;
   onChange(tz: string): void;
 }
 
 /** Port of the mockup's time-zone block: live clock, canonical labels, device shortcut, 24 h lock. */
-export function TimeZoneSection({ timeZone, uiLanguage, changedAt, loading, onChange }: TimeZoneSectionProps) {
+export function TimeZoneSection({ timeZone, uiLanguage, changedAt, loading, loadError = false, onRetry, onChange }: TimeZoneSectionProps) {
   const { t } = useTranslation();
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -56,7 +59,7 @@ export function TimeZoneSection({ timeZone, uiLanguage, changedAt, loading, onCh
   const locale = uiLanguage === "vi" ? "vi-VN" : "en-GB";
   const nextAllowed = changedAt === null ? null : changedAt + TZ_LOCK_MS;
   const locked = nextAllowed !== null && nextAllowed > now.getTime();
-  const disabled = locked || loading;
+  const disabled = locked || loading || loadError;
   const clock = new Intl.DateTimeFormat("en-GB", { timeZone: value, hour: "2-digit", minute: "2-digit" }).format(now);
   const date = new Intl.DateTimeFormat(locale, { timeZone: value, weekday: "long", day: "numeric", month: "long" }).format(now);
   const nextText =
@@ -105,6 +108,17 @@ export function TimeZoneSection({ timeZone, uiLanguage, changedAt, loading, onCh
             </button>
           )}
         </div>
+        {loadError && (
+          <div className="tz-warn tz-error" role="alert">
+            <Icon name="alert" size="sm" />
+            <span>
+              {t("settings.tz.loadFailed")}{" "}
+              <button className="link-btn" type="button" onClick={onRetry}>
+                {t("settings.tz.retry")}
+              </button>
+            </span>
+          </div>
+        )}
         {locked && (
           <p className="tz-warn tz-locked" id="tz-locked" data-testid="tz-locked">
             <Icon name="clock" size="sm" />

@@ -1,8 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "../../auth/AuthProvider";
 import { getFirebase } from "../../firebase/app";
 import { useLearningStore } from "../../local/LearningProvider";
 import type { Prefs } from "../../local/store";
+import { createSettingsSaver } from "./settingsSaver";
+
+export { TimeZoneLockedError, TimeZoneOfflineError } from "./settingsSaver";
 
 const loadProfile = () => import("../../firebase/profile");
 
@@ -12,107 +15,100 @@ export interface RemoteProfile {
   displayName: string | null;
 }
 
-export class TimeZoneLockedError extends Error {
-  constructor(cause?: unknown) {
-    super("time zone changed less than 24 hours ago", cause === undefined ? undefined : { cause });
-    this.name = "TimeZoneLockedError";
-  }
-}
-
-export interface SaveOptions {
-  displayName?: string;
-  timezoneChanged?: boolean;
-}
-
 async function readRemote(uid: string): Promise<RemoteProfile | null> {
   const fb = await getFirebase();
-  if (!fb) return null;
+  if (!fb) throw new Error("firebase unavailable");
   const { readProfileWithStamp } = await loadProfile();
   const res = await readProfileWithStamp(fb.db, uid);
   return res ? { timezoneChangedAt: res.timezoneChangedAt, displayName: res.profile.displayName ?? null } : null;
 }
 
-function code(err: unknown): string {
-  return err && typeof err === "object" && "code" in err && typeof err.code === "string" ? err.code : "";
-}
+type RemoteState = { uid: string; profile: RemoteProfile | null; error: boolean };
 
 /**
- * Settings persistence. A verified account writes the FULL profile to Firestore first (the rules
- * need every required key; the zone change is stamped with the server time), then applies the
- * change to this device's prefs. A guest (or an unverified account, which cannot write) saves the
- * prefs locally only. Saves run one at a time, in order.
+ * Settings persistence. A verified account goes through createSettingsSaver (optimistic local
+ * prefs + a bounded profile write; transactional, non-optimistic zone changes). A guest, or an
+ * unverified account (the rules refuse its writes), saves the prefs locally only.
  */
 export function useSettingsSaver() {
   const store = useLearningStore();
   const auth = useAuth();
   const uid = auth.status === "signed-in" && auth.verified ? (auth.user?.uid ?? null) : null;
-  const [remote, setRemote] = useState<{ uid: string; profile: RemoteProfile } | null>(null);
-  const chain = useRef<Promise<unknown>>(Promise.resolve());
-
-  const refresh = useCallback(async () => {
-    if (!uid) return;
-    const p = await readRemote(uid);
-    if (p) setRemote({ uid, profile: p });
-  }, [uid]);
+  const [remote, setRemote] = useState<RemoteState | null>(null);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     if (!uid) return;
     let alive = true;
     readRemote(uid)
-      .then((p) => {
-        if (alive && p) setRemote({ uid, profile: p });
+      .then((profile) => {
+        if (alive) setRemote({ uid, profile, error: false });
       })
-      .catch((err: unknown) => console.warn("settings: profile read failed", err));
+      .catch((err: unknown) => {
+        console.warn("settings: profile read failed", err);
+        if (alive) setRemote({ uid, profile: null, error: true });
+      });
     return () => {
       alive = false;
     };
-  }, [uid]);
+  }, [uid, reload]);
 
-  const profile = remote && remote.uid === uid ? remote.profile : null;
+  const mine = remote && remote.uid === uid ? remote : null;
+  const profile = mine?.profile ?? null;
+  const loadError = mine?.error ?? false;
 
+  const retry = useCallback(() => setReload((n) => n + 1), []);
+
+  const saver = useMemo(() => {
+    if (!uid) return null;
+    return createSettingsSaver({
+      store,
+      async writeProfile(p, opts) {
+        const fb = await getFirebase();
+        if (!fb) throw new Error("firebase unavailable");
+        const { saveProfile } = await loadProfile();
+        await saveProfile(fb.db, uid, p, opts);
+      },
+      onZoneCommitted: () => setReload((n) => n + 1), // the server's stamp is the truth
+    });
+  }, [uid, store]);
+
+  // The saver holds the latest known name (M5): the remote profile's, else the auth profile's.
+  const knownName = profile?.displayName ?? auth.user?.displayName ?? null;
+  useEffect(() => {
+    saver?.setKnownName(knownName);
+  }, [saver, knownName]);
+
+  /** Resolves "saved", or "pending" when the account write waits for a connection. */
   const save = useCallback(
-    (patch: Partial<Prefs>, opts: SaveOptions = {}): Promise<void> => {
-      const run = async () => {
-        if (uid) {
-          const fb = await getFirebase();
-          if (!fb) throw new Error("firebase unavailable");
-          const { saveProfile } = await loadProfile();
-          const next = { ...store.getSnapshot(), ...patch };
-          const displayName = opts.displayName ?? profile?.displayName ?? auth.user?.displayName ?? null;
-          try {
-            await saveProfile(
-              fb.db,
-              uid,
-              { displayName, uiLanguage: next.uiLanguage, translationLanguage: next.translationLanguage, timezone: next.timeZone, dailyGoalXp: next.dailyGoalXp },
-              { timezoneChanged: !!opts.timezoneChanged },
-            );
-          } catch (err) {
-            if (opts.timezoneChanged && code(err) === "permission-denied") {
-              await refresh().catch(() => undefined);
-              throw new TimeZoneLockedError(err);
-            }
-            throw err;
-          }
-          if (opts.timezoneChanged || opts.displayName !== undefined) {
-            setRemote({
-              uid,
-              profile: {
-                timezoneChangedAt: opts.timezoneChanged ? Date.now() : (profile?.timezoneChangedAt ?? null),
-                displayName: opts.displayName ?? profile?.displayName ?? null,
-              },
-            });
-            // The server's stamp is the truth; read it back.
-            if (opts.timezoneChanged) void refresh().catch(() => undefined);
-          }
-        }
+    async (patch: Partial<Prefs>, opts: { displayName?: string } = {}): Promise<"saved" | "pending"> => {
+      if (!saver) {
         if (Object.keys(patch).length > 0) await store.setPrefs(patch);
-      };
-      const p = chain.current.then(run, run);
-      chain.current = p.catch(() => undefined);
-      return p;
+        return "saved";
+      }
+      return saver.save(patch, opts);
     },
-    [uid, store, profile, auth.user?.displayName, refresh],
+    [saver, store],
   );
 
-  return { save, profile, account: uid !== null, loading: uid !== null && profile === null };
+  const changeTimeZone = useCallback(
+    async (tz: string): Promise<void> => {
+      if (!saver) {
+        await store.setPrefs({ timeZone: tz });
+        return;
+      }
+      await saver.changeTimeZone(tz);
+    },
+    [saver, store],
+  );
+
+  return {
+    save,
+    changeTimeZone,
+    profile,
+    account: uid !== null,
+    loading: uid !== null && mine === null,
+    loadError: uid !== null && loadError,
+    retry,
+  };
 }

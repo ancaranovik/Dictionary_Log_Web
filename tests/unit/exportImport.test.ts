@@ -10,6 +10,7 @@ import {
   EXPORT_FORMAT,
   MAX_IMPORT_BYTES,
   MAX_IMPORT_EVENTS,
+  MAX_EVENTS_PER_DAY,
   exportData,
   exportFileName,
   importEvents,
@@ -18,8 +19,9 @@ import {
   type ExportFileV1,
 } from "../../src/data/exportImport";
 
+const SID = "5f0c3a1e-7b2d-4c8e-9a6f-1d2e3f4a5b6c";
 const choice = (termId: string, correct = true): NewEvent =>
-  ({ kind: "answer", sessionId: "s1", termId: termId as never, result: { game: "choice", correct, comboStep: 0 } }) as NewEvent;
+  ({ kind: "answer", sessionId: SID, termId: termId as never, result: { game: "choice", correct, comboStep: 0 } }) as NewEvent;
 
 const stores: LearningStore[] = [];
 
@@ -43,11 +45,11 @@ function rawEvent(over: Partial<Record<string, unknown>> = {}): Record<string, u
   n += 1;
   return {
     id: `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
-    deviceId: "dev-1",
+    deviceId: "9b1c2d3e-4f5a-4b6c-8d7e-0f1a2b3c4d5e",
     seq: n,
     at: NOW - 60_000,
     day: TODAY,
-    sessionId: "s1",
+    sessionId: SID,
     kind: "answer",
     termId: "demurrage",
     result: { game: "choice", correct: true, comboStep: 0 },
@@ -79,9 +81,9 @@ describe("export / import", () => {
     const a = await guestStore();
     await a.record(choice("demurrage"));
     await a.record(choice("aisle", false));
-    await a.record({ kind: "answer", sessionId: "s1", termId: "arbitrage" as never, result: { game: "typing", outcome: "first-try", comboStep: 1 } } as NewEvent);
-    await a.record({ kind: "bookmark", sessionId: "s1", termId: "aisle" as never, on: true } as NewEvent);
-    await a.record({ kind: "session", sessionId: "s1", game: "choice" } as NewEvent);
+    await a.record({ kind: "answer", sessionId: SID, termId: "arbitrage" as never, result: { game: "typing", outcome: "first-try", comboStep: 1 } } as NewEvent);
+    await a.record({ kind: "bookmark", sessionId: "dictionary", termId: "aisle" as never, on: true } as NewEvent);
+    await a.record({ kind: "session", sessionId: SID, game: "matching", matchingTimeMs: 41_000, matchingKey: "topic:customs:6" } as NewEvent);
     const before = a.getSnapshot();
 
     const blob = await exportData({ owner: "guest", prefs: before });
@@ -114,7 +116,9 @@ describe("export / import", () => {
 
   it('import rejects a file with format "other"', async () => {
     expect(await parseImport(exportFile([rawEvent()], { format: "other" }))).toEqual({ ok: false, reason: "wrong-format" });
-    expect(await parseImport(exportFile([rawEvent()], { schemaVersion: 2 }))).toEqual({ ok: false, reason: "wrong-version" });
+    expect(await parseImport(exportFile([rawEvent()], { schemaVersion: 2 }))).toEqual({ ok: false, reason: "newer-version" });
+    expect(await parseImport(exportFile([rawEvent()], { schemaVersion: "1" }))).toEqual({ ok: false, reason: "wrong-version" });
+    expect(await parseImport(exportFile([rawEvent()], { schemaVersion: 0 }))).toEqual({ ok: false, reason: "wrong-version" });
     expect(await parseImport(fileOf("not json {"))).toEqual({ ok: false, reason: "not-json" });
     expect(await parseImport(fileOf([1, 2, 3]))).toEqual({ ok: false, reason: "wrong-format" });
     expect(await parseImport(fileOf(null))).toEqual({ ok: false, reason: "wrong-format" });
@@ -223,5 +227,47 @@ describe("export / import", () => {
     const blob = await exportData({ owner: "u1", prefs: store.getSnapshot(), remoteEvents: () => Promise.resolve(remote) });
     const file = JSON.parse(await readBlobText(blob)) as ExportFileV1;
     expect(file.events.map((e) => e.id).sort()).toEqual([remote[0]!.id, local[0]!.id].sort());
+  });
+});
+
+describe("import never accepts events the sync could not store", () => {
+  const uuid = (i: number) => `11111111-2222-4333-8444-${String(i).padStart(12, "0")}`;
+  const session = (over: Record<string, unknown>) =>
+    rawEvent({ kind: "session", game: "matching", termId: undefined, result: undefined, matchingTimeMs: 30_000, ...over });
+
+  it("keeps only matching keys the app itself produces (201 distinct keys, a reserved __x__ key)", async () => {
+    const valid = ["all:4", "smart:6", "weak:8", "saved:6", "topic:customs:4", "topic:docs:8"];
+    const forged = Array.from({ length: 201 - valid.length }, (_, i) => `forged-${i}`);
+    const events = [...valid, ...forged].map((k) => session({ matchingKey: k }));
+    events.push(session({ matchingKey: "__name__" }));
+    events.push(session({ matchingKey: "all:6", game: "choice" })); // only matching sessions carry a key
+    events.push(session({ matchingKey: "topic:nowhere:6" }));
+    const res = await parseImport(exportFile(events));
+    if (!res.ok) throw new Error(res.reason);
+    expect(res.events.map((e) => (e as { matchingKey?: string }).matchingKey)).toEqual(valid);
+    expect(res.dropped).toBe(events.length - valid.length);
+  });
+
+  it("caps one day at 2,500 events (2,600 → 2,500 kept, 100 dropped)", async () => {
+    const events = Array.from({ length: 2600 }, (_, i) => rawEvent({ id: uuid(i) }));
+    const res = await parseImport(exportFile(events));
+    if (!res.ok) throw new Error(res.reason);
+    expect(res.events).toHaveLength(MAX_EVENTS_PER_DAY);
+    expect(res.dropped).toBe(100);
+  });
+
+  it("drops an event whose time is far from its day (at = 0 with today's day)", async () => {
+    const res = await parseImport(exportFile([rawEvent({ at: 0 }), rawEvent()]));
+    if (!res.ok) throw new Error(res.reason);
+    expect(res.dropped).toBe(1);
+  });
+
+  it("drops non-UUID ids, device ids and session ids", async () => {
+    const res = await parseImport(
+      exportFile([rawEvent({ id: "not-a-uuid" }), rawEvent({ deviceId: "__dev__" }), rawEvent({ sessionId: "s1" }), rawEvent({ sessionId: "dictionary" }), rawEvent()]),
+    );
+    if (!res.ok) throw new Error(res.reason);
+    expect(res.dropped).toBe(3);
+    expect(res.events).toHaveLength(2);
   });
 });

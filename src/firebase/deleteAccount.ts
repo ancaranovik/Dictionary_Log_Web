@@ -6,7 +6,7 @@ import {
   reauthenticateWithPopup,
 } from "firebase/auth";
 import type { Auth, User } from "firebase/auth";
-import { collection, deleteDoc, doc, getDocs, limit, query, writeBatch } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDocFromServer, getDocsFromServer, limit, query, writeBatch } from "firebase/firestore";
 import type { Firestore } from "firebase/firestore";
 import { clearOwnerData, clearPendingDeletion, deleteOwnerEvents, getPendingDeletion, setPendingDeletion } from "../local/wipe";
 import { AuthError, mapAuthError } from "./authErrors";
@@ -38,11 +38,29 @@ export interface DeleteOptions {
   purge?: (db: Firestore, uid: string) => Promise<void>;
 }
 
-/** Deletes days/* (≤ 400 per batch, querying again until none are left), then learning, then the profile. */
+function firestoreCode(err: unknown): string {
+  return err && typeof err === "object" && "code" in err && typeof err.code === "string" ? err.code : "";
+}
+
+/**
+ * Server reads only (never the offline cache, which could look empty and leave orphaned day docs).
+ * Without a connection the deletion stops with AuthError("network") and nothing is deleted.
+ */
+async function fromServer<T>(read: () => Promise<T>): Promise<T> {
+  try {
+    return await read();
+  } catch (err) {
+    const code = firestoreCode(err);
+    if (code === "permission-denied" || code === "unauthenticated") throw err;
+    throw new AuthError("network", err);
+  }
+}
+
+/** Deletes days/* (≤ 400 per batch, querying the SERVER again until none are left), then learning, then the profile. */
 export async function purgeRemote(db: Firestore, uid: string, opts: PurgeOptions = {}): Promise<void> {
   const size = opts.batchSize ?? DELETE_BATCH;
   for (;;) {
-    const snap = await getDocs(query(collection(db, daysPath(uid)), limit(size)));
+    const snap = await fromServer(() => getDocsFromServer(query(collection(db, daysPath(uid)), limit(size))));
     if (snap.empty) break;
     const batch = writeBatch(db);
     for (const d of snap.docs) batch.delete(d.ref);
@@ -81,7 +99,8 @@ async function finish(h: Handles, user: User, opts: DeleteOptions): Promise<void
   await deleteOwnerEvents(uid);
   await opts.quiesce?.();
   // An unverified email account can't have written anything (the rules require verification).
-  const { claims } = await user.getIdTokenResult();
+  // A fresh token: on resume the cached one may predate the email verification.
+  const { claims } = await user.getIdTokenResult(true);
   const provider = (claims.firebase as { sign_in_provider?: unknown } | undefined)?.sign_in_provider;
   const verified = claims.email_verified === true || provider === "google.com"; // the rules' isOwner test
   if (verified) await (opts.purge ?? purgeRemote)(h.db, uid);
@@ -90,6 +109,8 @@ async function finish(h: Handles, user: User, opts: DeleteOptions): Promise<void
   } catch (err) {
     throw mapAuthError(err); // "requires-recent-login": the marker stays; re-authenticate and resume
   }
+  // From here only local data is left: the next start wipes it even with nobody signed in.
+  await setPendingDeletion(uid, "auth-deleted");
   await clearOwnerData(uid);
   await clearPendingDeletion();
 }
@@ -108,6 +129,8 @@ export async function deleteAccount(opts: DeleteOptions): Promise<void> {
   const user = h.auth.currentUser;
   if (!user) throw new AuthError("unavailable");
   await reauthenticate(user, opts.password);
+  // Offline? Stop before anything changes: no marker, no deleted queue rows, no partial purge.
+  await fromServer(() => getDocFromServer(doc(h.db, profilePath(user.uid))));
   await setPendingDeletion(user.uid);
   await finish(h, user, opts);
 }

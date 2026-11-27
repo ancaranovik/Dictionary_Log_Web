@@ -1,18 +1,53 @@
 import { openDb } from "./db";
 import type { Owner } from "./db";
 
-/** IndexedDB meta key of an account deletion that started but has not finished (value: the uid). */
+/** IndexedDB meta key of an account deletion that started but has not finished. */
 export const PENDING_DELETION_KEY = "pendingDeletion";
 
-export async function setPendingDeletion(uid: string): Promise<void> {
-  const db = await openDb();
-  await db.put("meta", uid, PENDING_DELETION_KEY);
+/**
+ * - "started": re-authenticated; Firestore data and the auth user may still exist. Finished at the
+ *   next start signed in as that uid (resumePendingDeletion).
+ * - "auth-deleted": the auth user is gone; only this browser's copy of its data may remain. Cleared
+ *   at the next start whoever is signed in (finishLocalWipe).
+ */
+export type DeletionStage = "started" | "auth-deleted";
+export interface DeletionMarker {
+  uid: string;
+  stage: DeletionStage;
 }
 
-export async function getPendingDeletion(): Promise<string | null> {
+export async function setPendingDeletion(uid: string, stage: DeletionStage = "started"): Promise<void> {
   const db = await openDb();
-  const v = await db.get("meta", PENDING_DELETION_KEY);
-  return typeof v === "string" && v ? v : null;
+  await db.put("meta", { uid, stage } satisfies DeletionMarker, PENDING_DELETION_KEY);
+}
+
+export async function readDeletionMarker(): Promise<DeletionMarker | null> {
+  const db = await openDb();
+  const v: unknown = await db.get("meta", PENDING_DELETION_KEY);
+  if (typeof v === "string" && v) return { uid: v, stage: "started" }; // first marker format
+  if (v && typeof v === "object") {
+    const { uid, stage } = v as Partial<DeletionMarker>;
+    if (typeof uid === "string" && uid && (stage === "started" || stage === "auth-deleted")) return { uid, stage };
+  }
+  return null;
+}
+
+/** The uid whose deletion still has to be finished while signed in (stage "started"). */
+export async function getPendingDeletion(): Promise<string | null> {
+  const m = await readDeletionMarker();
+  return m?.stage === "started" ? m.uid : null;
+}
+
+/**
+ * App start: a deletion whose auth user is already gone but whose local wipe did not run (tab
+ * closed in between) is completed here, signed in or not. Returns the uid it wiped, if any.
+ */
+export async function finishLocalWipe(): Promise<string | null> {
+  const m = await readDeletionMarker();
+  if (m?.stage !== "auth-deleted") return null;
+  await clearOwnerData(m.uid);
+  await clearPendingDeletion();
+  return m.uid;
 }
 
 export async function clearPendingDeletion(): Promise<void> {

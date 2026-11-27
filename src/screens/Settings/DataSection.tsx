@@ -45,7 +45,8 @@ export function DataSection({ owner, synced }: { owner: Owner; /** A verified ac
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } catch (err) {
       console.warn("export failed", err);
-      setMessage({ kind: "error", text: t("settings.data.exportFailed") });
+      const offline = (err as { code?: unknown } | null)?.code === "offline";
+      setMessage({ kind: "error", text: t(offline ? "settings.data.exportOffline" : "settings.data.exportFailed") });
     } finally {
       setBusy(null);
     }
