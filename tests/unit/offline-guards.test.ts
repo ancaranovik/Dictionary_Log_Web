@@ -42,7 +42,7 @@ const user = {
   uid: "u1",
   email: "u1@example.com",
   providerData: [{ providerId: "password" }],
-  getIdTokenResult: vi.fn(() => Promise.resolve({ claims: { email_verified: true } })),
+  getIdTokenResult: vi.fn<(force?: boolean) => Promise<{ claims: Record<string, unknown> }>>(() => Promise.resolve({ claims: { email_verified: true } as Record<string, unknown> })),
 };
 const handles = { auth: { currentUser: user }, db: {} } as never;
 
@@ -114,6 +114,33 @@ describe("offline guards", () => {
     await deleteAccount({ password: "pw", handles });
     expect(stages).toEqual([{ uid: "u1", stage: "started" }]);
     expect(user.getIdTokenResult).toHaveBeenCalledWith(true); // fresh claims before skipping a purge
+    expect(await readDeletionMarker()).toBeNull();
+  });
+});
+
+describe("unverified accounts and token refresh", () => {
+  it("an unverified email account skips the server preflight and the purge, then deletes the user and wipes local data", async () => {
+    const store = await createLearningStore("u1", { timeZone: "UTC" });
+    await store.setPrefs({ dailyGoalXp: 120 });
+    await store.record({ kind: "answer", sessionId: "s", termId: "aisle" as never, result: { game: "choice", correct: true, comboStep: 0 } } as never);
+    store.dispose();
+    user.getIdTokenResult.mockResolvedValueOnce({ claims: { email_verified: false, firebase: { sign_in_provider: "password" } } });
+    au.deleteUser.mockResolvedValue(undefined);
+
+    await deleteAccount({ password: "pw", handles });
+    expect(user.getIdTokenResult).toHaveBeenCalledWith(true);
+    expect(fs.getDocFromServer).not.toHaveBeenCalled();
+    expect(fs.getDocsFromServer).not.toHaveBeenCalled();
+    expect(fs.deleteDoc).not.toHaveBeenCalled();
+    expect(au.deleteUser).toHaveBeenCalledOnce();
+    expect(await pending("u1")).toHaveLength(0);
+    expect(await readDeletionMarker()).toBeNull();
+  });
+
+  it("a token refresh that fails offline is the 'network' (offline) error, and nothing changes", async () => {
+    user.getIdTokenResult.mockRejectedValueOnce(Object.assign(new Error("net"), { code: "auth/network-request-failed" }));
+    await expect(deleteAccount({ password: "pw", handles })).rejects.toMatchObject({ code: "network" });
+    expect(au.deleteUser).not.toHaveBeenCalled();
     expect(await readDeletionMarker()).toBeNull();
   });
 });

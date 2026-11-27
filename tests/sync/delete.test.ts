@@ -205,3 +205,19 @@ describe("account deletion", () => {
     expect(await getPendingDeletion()).toBeNull();
   });
 });
+
+describe("unverified account deletion", () => {
+  it("an unverified email account can delete itself (no remote data, auth user gone, local data wiped)", async () => {
+    const { user } = await createUserWithEmailAndPassword(auth, "unverified@example.com", PASSWORD);
+    const uid = user.uid;
+    await seedLocal(uid);
+    expect(await localState(uid)).toMatchObject({ queued: 1, snapshot: true, prefs: true });
+
+    await deleteAccount({ password: PASSWORD, handles: { auth, db } });
+
+    expect(await authUserExists(uid)).toBe(false);
+    expect(await remoteState(uid)).toEqual({ profile: false, learning: false, days: 0 });
+    expect(await localState(uid)).toEqual({ queued: 0, snapshot: false, prefs: false, guestQueued: 1 });
+    expect(await getPendingDeletion()).toBeNull();
+  });
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AuthError, authErrorKey, mapAuthError } from "../../src/firebase/authErrors";
+import { AuthError, authErrorKey, deleteErrorKey, mapAuthError } from "../../src/firebase/authErrors";
 import en from "../../src/i18n/en.json";
 import vi from "../../src/i18n/vi.json";
 
@@ -48,5 +48,13 @@ describe("auth error mapping", () => {
     }
     // The generic message never says which part was wrong.
     expect(errorsEn["invalid-credentials"]).toBe("Email or password is incorrect.");
+  });
+});
+
+describe("account deletion errors", () => {
+  it("an offline token refresh shows the offline message; other auth errors keep theirs", () => {
+    expect(deleteErrorKey(mapAuthError({ code: "auth/network-request-failed" }))).toBe("settings.delete.offline");
+    expect(deleteErrorKey(mapAuthError({ code: "auth/wrong-password" }))).toBe("auth.errors.invalid-credentials");
+    expect(deleteErrorKey(new Error("boom"))).toBe("settings.delete.failed");
   });
 });

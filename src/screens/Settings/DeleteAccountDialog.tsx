@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { AuthError, authErrorKey } from "../../firebase/authErrors";
+import { deleteErrorKey } from "../../firebase/authErrors";
 import { useSession } from "../../session/SessionProvider";
 import { useModal } from "../../ui/useModal";
 
@@ -46,7 +46,7 @@ export function DeleteAccountDialog({ google, onClose, onDeleted }: { google: bo
       onDeleted();
     } catch (err) {
       console.warn("account deletion failed", err);
-      setError(err instanceof AuthError ? t(err.code === "network" ? "settings.delete.offline" : authErrorKey(err.code)) : t("settings.delete.failed"));
+      setError(t(deleteErrorKey(err)));
       setBusy(false);
     }
   };

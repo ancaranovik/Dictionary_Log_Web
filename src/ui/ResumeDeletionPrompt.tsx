@@ -3,7 +3,8 @@ import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../auth/AuthProvider";
-import { AuthError, authErrorKey, signOut } from "../firebase/auth";
+import { AuthError, signOut } from "../firebase/auth";
+import { deleteErrorKey } from "../firebase/authErrors";
 import { useSession } from "../session/SessionProvider";
 import { showToast } from "./Toast";
 import { useModal } from "./useModal";
@@ -46,7 +47,7 @@ export function ResumeDeletionPrompt() {
         return;
       }
       setPhase(opts.password !== undefined || opts.reauth ? "needs-auth" : "error");
-      setError(err instanceof AuthError ? t(err.code === "network" ? "settings.delete.offline" : authErrorKey(err.code)) : t("settings.delete.failed"));
+      setError(t(deleteErrorKey(err)));
     }
   };
 

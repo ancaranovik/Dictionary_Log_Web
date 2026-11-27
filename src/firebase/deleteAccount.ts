@@ -92,7 +92,22 @@ async function reauthenticate(user: User, password?: string): Promise<void> {
 }
 
 /** Steps 3–5, shared by a fresh deletion and a resumed one. The marker must already be written. */
-async function finish(h: Handles, user: User, opts: DeleteOptions): Promise<void> {
+/**
+ * The rules' isOwner test (email_verified, or a Google sign-in) on a FRESH token: a cached one may
+ * predate the verification. Offline, the refresh fails as AuthError("network").
+ */
+export async function verifiedNow(user: Pick<User, "getIdTokenResult">): Promise<boolean> {
+  let claims: Record<string, unknown>;
+  try {
+    ({ claims } = await user.getIdTokenResult(true));
+  } catch (err) {
+    throw mapAuthError(err);
+  }
+  const provider = (claims.firebase as { sign_in_provider?: unknown } | undefined)?.sign_in_provider;
+  return claims.email_verified === true || provider === "google.com";
+}
+
+async function finish(h: Handles, user: User, opts: DeleteOptions, verifiedKnown?: boolean): Promise<void> {
   const uid = user.uid;
   // Queued events would be re-sent by the sync and re-create the docs: drop them first, then let
   // any flush already in flight settle before the purge.
@@ -100,9 +115,7 @@ async function finish(h: Handles, user: User, opts: DeleteOptions): Promise<void
   await opts.quiesce?.();
   // An unverified email account can't have written anything (the rules require verification).
   // A fresh token: on resume the cached one may predate the email verification.
-  const { claims } = await user.getIdTokenResult(true);
-  const provider = (claims.firebase as { sign_in_provider?: unknown } | undefined)?.sign_in_provider;
-  const verified = claims.email_verified === true || provider === "google.com"; // the rules' isOwner test
+  const verified = verifiedKnown ?? (await verifiedNow(user));
   if (verified) await (opts.purge ?? purgeRemote)(h.db, uid);
   try {
     await deleteUser(user);
@@ -130,9 +143,12 @@ export async function deleteAccount(opts: DeleteOptions): Promise<void> {
   if (!user) throw new AuthError("unavailable");
   await reauthenticate(user, opts.password);
   // Offline? Stop before anything changes: no marker, no deleted queue rows, no partial purge.
-  await fromServer(() => getDocFromServer(doc(h.db, profilePath(user.uid))));
+  // An unverified email account can't read or write Firestore (the rules) and so has no remote data:
+  // it skips the preflight and the purge, and goes straight to deleteUser and the local wipe.
+  const verified = await verifiedNow(user);
+  if (verified) await fromServer(() => getDocFromServer(doc(h.db, profilePath(user.uid))));
   await setPendingDeletion(user.uid);
-  await finish(h, user, opts);
+  await finish(h, user, opts, verified);
 }
 
 export type ResumeResult = "none" | "deleted";

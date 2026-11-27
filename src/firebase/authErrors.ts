@@ -52,3 +52,9 @@ export function mapAuthError(err: unknown): AuthError {
 export function authErrorKey(code: AuthErrorCode): string {
   return `auth.errors.${code}`;
 }
+
+/** The i18n key shown when deleting the account failed: offline gets its own "nothing was deleted" message. */
+export function deleteErrorKey(err: unknown): string {
+  if (!(err instanceof AuthError)) return "settings.delete.failed";
+  return err.code === "network" ? "settings.delete.offline" : authErrorKey(err.code);
+}
