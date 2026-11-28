@@ -19,6 +19,8 @@ select.input { appearance: none; padding-right: 40px; background: var(--surface)
 .field-error { font-size: var(--fs-sm); font-weight: 600; color: var(--rose-ink); min-height: 0; }
 .field-error:empty { display: none; }
 .field-help { font-size: var(--fs-sm); color: var(--text-muted); }
+.data-note { display: flex; gap: 8px; align-items: flex-start; font-size: var(--fs-sm); color: var(--text); margin: 0; }
+.data-note svg { flex: none; margin-top: 2px; color: var(--rose-ink); }
 .input-wrap { position: relative; }
 .input-wrap .input { padding-right: 52px; }
 .reveal { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border: 0; background: transparent; color: var(--text-muted); border-radius: var(--r-sm); display: grid; place-items: center; }

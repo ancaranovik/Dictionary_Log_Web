@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { getFirebase } from "../../firebase/app";
-import { useLearningStore } from "../../local/LearningProvider";
+import { useLearning, useLearningStore } from "../../local/LearningProvider";
 import type { Owner } from "../../local/queue";
 import type { LearningEvent } from "../../learning/types";
 import { useSession } from "../../session/SessionProvider";
@@ -17,6 +17,7 @@ type Message = { kind: "ok" | "error"; text: string } | null;
 export function DataSection({ owner, synced }: { owner: Owner; /** A verified account: its history is in Firestore. */ synced: boolean }) {
   const { t } = useTranslation();
   const store = useLearningStore();
+  const { quarantinedCount } = useLearning();
   const session = useSession();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState<"export" | "import" | null>(null);
@@ -99,6 +100,12 @@ export function DataSection({ owner, synced }: { owner: Owner; /** A verified ac
             {busy === "export" ? t("settings.data.exporting") : t("settings.data.export")}
           </button>
         </div>
+        {owner !== "guest" && quarantinedCount > 0 && (
+          <p className="data-note" data-testid="data-quarantined">
+            <Icon name="alert" size="sm" />
+            <span>{t("settings.data.quarantined", { count: quarantinedCount })}</span>
+          </p>
+        )}
         <div className="danger-row">
           <span>{t("settings.data.importText")}</span>
           <button className="btn btn-secondary" type="button" disabled={busy !== null} aria-busy={busy === "import"} onClick={() => input.current?.click()}>

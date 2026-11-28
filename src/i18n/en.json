@@ -488,6 +488,8 @@
       "skipped_one": "{{count}} skipped",
       "skipped_other": "{{count}} skipped",
       "sep": ", ",
+      "quarantined_one": "{{count}} answer couldn't be saved to your account. It's kept on this device and included when you export.",
+      "quarantined_other": "{{count}} answers couldn't be saved to your account. They're kept on this device and included when you export.",
       "reject": {
         "too-large": "That file is larger than 10 MB, so it can't be an export from this app.",
         "unreadable": "Couldn't read that file. Try again, or choose another file.",
