@@ -77,7 +77,8 @@ Plan: `docs/superpowers/plans/2026-11-27-logistics-glossary.md`. The detailed pe
 - M6: A write the server permanently rejects is quarantined (bisection), so one bad event can't stall an account. A no-op probe first tells account/rules failures (status "error", nothing quarantined) from bad events. Each flush stops after 20 quarantined events or 60 rejected transactions to protect the Spark quota. Settings → Your data shows the count with "Try again".
 - M6: Sign-in and onboarding load lazily (entry chunk 589 kB; the rest is React and the router). Resilience e2e: Firebase unreachable (guest and signed-in), offline then online, tab closed mid-session.
 - M6: Deploy workflow: on push to `main`, all suites (unit, rules, sync, e2e, emulator e2e) then a build with `VITE_BASE=/<repo>/` published via GitHub Pages Actions. It refuses an emulator build. A local build under `/logistics-glossary/` was smoke-tested.
-- M6 final numbers: unit 230, rules 33, sync 41, e2e 100 (+4 skips), emulator e2e 18.
+- M6 final numbers: unit 234, rules 33, sync 41, e2e 100 (+4 skips), emulator e2e 18.
+- Final whole-branch review (2026-11-28, independent, most capable model): 0 Critical; all 5 Review Focus items pass. Fixed: background retries now back off while sync is in "error" (protects the shared Spark read quota), and older browsers that only know legacy zone names (e.g. Europe/Kiev) no longer fail to start. 10 minors deferred (listed in the ledger, "Final: minor").
 - Deferred minors (6.1a review): no back-off while sync status is "error" (retries every 60 s, ≤62 transactions each); a device clock >2 days ahead quarantines valid events (recover with Try again); status says "synced" while quarantined answers exist (count shown in Settings); quarantine count is stale in other open tabs.
 - Commands: `npm run emulators`, `npm run test:rules`, `npm run test:sync`, `npm run test:e2e:emulator` (need Java 21; first run downloads the emulator jars).
 
