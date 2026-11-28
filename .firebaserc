@@ -1,1 +1,6 @@
-{ "projects": { "default": "demo-lgx" } }
+{
+  "projects": {
+    "default": "demo-lgx",
+    "prod": "logistics-glossary"
+  }
+}

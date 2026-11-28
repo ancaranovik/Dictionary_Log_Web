@@ -38,7 +38,7 @@ Plan: `docs/superpowers/plans/2026-11-27-logistics-glossary.md`. The detailed pe
 | 2 Learning engine | ✅ done 2026-11-27 | tag `m2-engine` |
 | 3 Local persistence | ✅ done 2026-11-27 | tag `m3-local` |
 | 4 Screens and games | ✅ done 2026-11-27 | tag `m4-screens` |
-| 5 Firebase | ✅ code done 2026-11-28 (5.1–5.5); ⏸ 5.6 waits for the user (real Firebase project) | tag `m5-firebase-code` |
+| 5 Firebase | ✅ code done 2026-11-28 (5.1–5.5); 🔄 5.6: real project `logistics-glossary` created, web config in `.env.production`; waiting on the user for rules deploy, 2nd owner, API-key restriction, GitHub repo name | tag `m5-firebase-code` |
 | 6 Hardening and release | ⏳ | |
 
 ## Decisions made during implementation

@@ -44,10 +44,11 @@ Run these in PowerShell inside `D:\Work\Web_Dictionary`:
 ```powershell
 nvm use 22.23.5
 npx firebase login
-npx firebase deploy --only firestore:rules --project <PROJECT_ID>
+npx firebase deploy --only firestore:rules --project prod
 ```
 
 - `firebase login` opens a browser for you to sign in. It's **your** action; I won't log in on your behalf.
+- `prod` is the alias for the `logistics-glossary` project in `.firebaserc`. The `default` project stays the emulator (`demo-lgx`), so a stray command can never touch the real project by accident.
 - Expected result: `Deploy complete!`.
 - Afterwards you can run `nvm use 18.20.8` to switch back.
 
