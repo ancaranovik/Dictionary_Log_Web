@@ -18,7 +18,8 @@ Plan: `docs/superpowers/plans/2026-11-27-logistics-glossary.md`. The detailed pe
 | 2 Learning engine | Subagent-driven |
 | 3 Local persistence | Subagent-driven |
 | 4 Screens and games | Native + UI/UX review |
-| 5 Firebase | Subagent-driven |
+| 5 Firebase | ✅ code done 2026-11-28; 5.6 done by the user (project `logistics-glossary`, sign-in methods, Firestore in asia-southeast1, 2nd owner, rules deployed). **API-key restriction (setup step 7) is deferred until after the GitHub Pages deploy; remind the user then.** | tag `m5-firebase-code` |
+| 6 Resilience and deploy | ✅ 6.1 done 2026-11-28 (quarantine, systemic probe, per-flush budget, Try again, lazy auth/onboarding, resilience e2e). ⏸ 6.2 written (`.github/workflows/deploy.yml`) but not pushed: waiting on the user for the GitHub repository, push permission and a test email for the production smoke test. | tag `m6-resilience` |
 | 6 Hardening and release | Native + independent final review |
 
 **Rules**
@@ -73,7 +74,11 @@ Plan: `docs/superpowers/plans/2026-11-27-logistics-glossary.md`. The detailed pe
 - M5: Accounts: email/password with verification (verification read from the ID token) and Google popup. Sign-out clears the account's local cache except unsynced events. Guest import: automatic for a new account, an Add/Discard prompt for an existing one.
 - M5: Settings, Export/Import (zod-validated; hostile files are rejected or filtered, so they can't block sync) and account deletion (re-auth → server-only reads → purge every day doc → learning → profile → auth user → local wipe; resumable; unverified accounts skip the purge).
 - M5: Every task got an independent review (most capable model for rules, sync, auth and deletion). Fix rounds: 5.1 ×1, 5.2 ×1, 5.4 ×1, 5.5 ×2.
-- Carried into M6 (Task 6.1 resilience): quarantine a poison batch so one rejected write can't stall a queue forever; refresh status after a drop-only flush; offline edge cases in settings and verification; a per-day cap that counts existing events; lazy-load auth/onboarding (main chunk ~612 kB).
+- M6: A write the server permanently rejects is quarantined (bisection), so one bad event can't stall an account. A no-op probe first tells account/rules failures (status "error", nothing quarantined) from bad events. Each flush stops after 20 quarantined events or 60 rejected transactions to protect the Spark quota. Settings → Your data shows the count with "Try again".
+- M6: Sign-in and onboarding load lazily (entry chunk 589 kB; the rest is React and the router). Resilience e2e: Firebase unreachable (guest and signed-in), offline then online, tab closed mid-session.
+- M6: Deploy workflow: on push to `main`, all suites (unit, rules, sync, e2e, emulator e2e) then a build with `VITE_BASE=/<repo>/` published via GitHub Pages Actions. It refuses an emulator build. A local build under `/logistics-glossary/` was smoke-tested.
+- M6 final numbers: unit 230, rules 33, sync 41, e2e 100 (+4 skips), emulator e2e 18.
+- Deferred minors (6.1a review): no back-off while sync status is "error" (retries every 60 s, ≤62 transactions each); a device clock >2 days ahead quarantines valid events (recover with Try again); status says "synced" while quarantined answers exist (count shown in Settings); quarantine count is stale in other open tabs.
 - Commands: `npm run emulators`, `npm run test:rules`, `npm run test:sync`, `npm run test:e2e:emulator` (need Java 21; first run downloads the emulator jars).
 
 ## Commands (Node 22)

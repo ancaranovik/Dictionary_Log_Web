@@ -1,0 +1,82 @@
+name: Deploy to GitHub Pages
+# Every push to main: the full test suite (incl. Security Rules and sync against the local emulators),
+# then a production build published to GitHub Pages. Nothing here touches the real Firebase project.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      # The emulators run as project demo-lgx (demo-* projects never reach real Firebase).
+      - run: npm run test:rules
+      - run: npm run test:sync
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+        env:
+          CI: "true"
+      - run: npm run test:e2e:emulator
+        env:
+          CI: "true"
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Refuse an emulator build
+        run: |
+          if [ -n "${VITE_USE_EMULATORS:-}" ] || grep -q '^VITE_USE_EMULATORS' .env.production; then
+            echo "VITE_USE_EMULATORS must never be set for the production build" >&2
+            exit 1
+          fi
+      # Pages serves the site under /<repository name>/.
+      - run: npm run build
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+      - run: npm run check:bundle
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
