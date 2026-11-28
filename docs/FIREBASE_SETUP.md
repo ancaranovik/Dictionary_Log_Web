@@ -53,6 +53,8 @@ npx firebase deploy --only firestore:rules --project prod
 - Afterwards you can run `nvm use 18.20.8` to switch back.
 
 ## 7. Restrict the API key (do this last, once the site works)
+
+> **Deferred (user decision, 2026-11-28):** do this step only **after the site is deployed to GitHub Pages** (Task 6.2), once the final `https://<user>.github.io/<repo>/` address works. Claude will remind you after the deploy.
 1. Open https://console.cloud.google.com → choose the same project → **APIs & Services → Credentials**.
 2. Open the key named **Browser key (auto created by Firebase)**.
 3. **Application restrictions → Websites**, then add:
