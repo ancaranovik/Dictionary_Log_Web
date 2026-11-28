@@ -6,7 +6,7 @@ Plan: `docs/superpowers/plans/2026-11-27-logistics-glossary.md`. The detailed pe
 1. Read `CLAUDE.md`, this file, then the plan.
 2. Use Node 22 for this project. The global default stays Node 18 for other projects. Either:
    - run `nvm use 22.23.5` in a terminal before working (`nvm use 18.20.8` switches back), or
-   - prefix commands with the Node 22 folder: `PATH="/c/Users/minhl/AppData/Local/nvm/v22.23.5:$PATH"` (bash).
+   - prefix commands with the Node 22 folder: `PATH="/c/Users/<you>/AppData/Local/nvm/v22.23.5:$PATH"` (bash).
 3. Continue at the first milestone below that isn't ✅.
 
 ## Execution strategy (agreed 2026-11-27)
