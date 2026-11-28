@@ -12,6 +12,7 @@ import {
   quarantined,
   quarantinedCount,
   reassignOwner,
+  releaseQuarantine,
 } from "../../src/local/queue";
 import { createLearningStore } from "../../src/local/store";
 import type { LearningEvent } from "../../src/learning/types";
@@ -132,5 +133,17 @@ describe("event queue", () => {
     expect(store.getSnapshot().quarantinedCount).toBe(1);
     expect(store.getSnapshot().pendingCount).toBe(1);
     store.dispose();
+  });
+
+  it("releaseQuarantine moves only that owner's quarantined rows back to pending", async () => {
+    const a = await enqueue(ev(1), "uidA");
+    const b = await enqueue(ev(2), "uidB");
+    await quarantine([a.id], "uidA");
+    await quarantine([b.id], "uidB");
+    expect(await releaseQuarantine("uidA")).toBe(2 - 1);
+    expect((await pending("uidA")).map((e) => e.id)).toEqual([a.id]);
+    expect(await quarantinedCount("uidA")).toBe(0);
+    expect(await quarantinedCount("uidB")).toBe(1);
+    expect(await releaseQuarantine("uidA")).toBe(0);
   });
 });

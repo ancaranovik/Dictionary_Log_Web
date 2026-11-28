@@ -99,6 +99,26 @@ export async function quarantine(ids: readonly string[], owner: Owner, reason = 
   return n;
 }
 
+/**
+ * "Try again": moves every quarantined event of `owner` back into its pending queue (one
+ * transaction), so the next flush retries it; one still rejected is simply quarantined again.
+ * Returns how many moved.
+ */
+export async function releaseQuarantine(owner: Owner): Promise<number> {
+  const db = await openDb();
+  const tx = db.transaction("events", "readwrite", { durability: "strict" });
+  let n = 0;
+  let cursor = await tx.store.index("byOwner").openCursor(quarantineOwner(owner));
+  while (cursor) {
+    const { id, event } = cursor.value;
+    await cursor.update({ id, event, owner });
+    n++;
+    cursor = await cursor.continue();
+  }
+  await tx.done;
+  return n;
+}
+
 /** `owner`'s quarantined events, ordered by (at, seq). */
 export async function quarantined(owner: Owner): Promise<LearningEvent[]> {
   const db = await openDb();

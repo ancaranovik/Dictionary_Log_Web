@@ -16,20 +16,40 @@ import type { LearningStore, NewEvent } from "../../src/local/store";
 const UID = "alice";
 
 let env: RulesTestEnvironment;
+/**
+ * A second emulator-only project (demo- prefix: never a real one) whose rules allow every read
+ * and deny every write: a rules/app mismatch that would reject EVERY event, not one bad event.
+ */
+let readOnlyEnv: RulesTestEnvironment;
+const READ_ONLY_RULES = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}`;
 
 beforeAll(async () => {
   env = await initializeTestEnvironment({
     projectId: "demo-lgx",
     firestore: { rules: readFileSync(resolve(__dirname, "../../firestore.rules"), "utf8"), host: "127.0.0.1", port: 8080 },
   });
+  readOnlyEnv = await initializeTestEnvironment({
+    projectId: "demo-lgx-readonly",
+    firestore: { rules: READ_ONLY_RULES, host: "127.0.0.1", port: 8080 },
+  });
 });
 
 beforeEach(async () => {
   await env.clearFirestore();
+  await readOnlyEnv.clearFirestore();
 });
 
 afterAll(async () => {
   await env.cleanup();
+  await readOnlyEnv.cleanup();
 });
 
 function verifiedDb(uid = UID): Firestore {
@@ -216,6 +236,48 @@ describe("poison-batch quarantine", () => {
     expect(await dev.queue.pending(UID)).toHaveLength(4);
     expect(await dev.queue.quarantined(UID)).toHaveLength(0);
     expect(dev.store.getSnapshot().syncStatus).toBe("error");
+  });
+
+  it("a systemic rejection (rules deny every write, reads work) quarantines nothing: events stay pending, status error, one log", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    const db = readOnlyEnv.authenticatedContext(UID, { email_verified: true }).firestore() as unknown as Firestore;
+    const dev = await makeDevice(db);
+    for (let i = 0; i < 6; i++) await dev.store.record(choice(`t${i}`));
+    await onDay(dev, utcToday(), poisoned());
+    await dev.store.refreshCounts();
+
+    const res = await dev.sync.flush();
+
+    expect(res).toEqual({ applied: 0, skippedDuplicates: 0, droppedTooOld: 0, quarantined: 0 });
+    expect(await dev.queue.quarantined(UID)).toHaveLength(0);
+    expect(await dev.queue.pending(UID)).toHaveLength(7);
+    expect(dev.store.getSnapshot().syncStatus).toBe("error");
+    expect(dev.store.getSnapshot().quarantinedCount).toBe(0);
+    expect(err.mock.calls.filter((c) => String(c[0]).startsWith("sync:"))).toHaveLength(1);
+  });
+
+  it("releasing the quarantine retries the events: good ones sync, a still-bad one is quarantined again", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const dev = await makeDevice();
+    const today = utcToday();
+    const good = await onDay(dev, today, choice("t1"));
+    const bad = await onDay(dev, today, poisoned());
+    // As if an earlier failure had quarantined both.
+    await dev.queue.quarantine([good.id, bad.id], UID);
+    await dev.store.refreshCounts();
+    expect(dev.store.getSnapshot().quarantinedCount).toBe(2);
+
+    expect(await dev.queue.releaseQuarantine(UID)).toBe(2);
+    expect((await dev.queue.pending(UID)).map((e) => e.id)).toEqual([good.id, bad.id]);
+    const res = await dev.sync.flush();
+
+    expect(res.applied).toBe(1);
+    expect(res.quarantined).toBe(1);
+    expect((await readDay(dev.db, today))?.eventIds).toEqual([good.id]);
+    expect((await dev.queue.quarantined(UID)).map((e) => e.id)).toEqual([bad.id]);
+    expect(dev.store.getSnapshot().quarantinedCount).toBe(1);
+    expect(dev.store.getSnapshot().pendingCount).toBe(0);
   });
 
   it("quarantined events are included in the export", async () => {

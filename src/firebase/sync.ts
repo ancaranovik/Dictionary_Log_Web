@@ -80,6 +80,19 @@ const FATAL_CODES = new Set(["permission-denied", "unauthenticated", "invalid-ar
  */
 const CONTENT_CODES = new Set(["permission-denied", "invalid-argument"]);
 
+/**
+ * The probe transaction (an unchanged rewrite of the current docs) was rejected too: the cause is
+ * the account or the rules, not the events. Carries the Firestore code, so it reports as "error".
+ */
+class SystemicRejection extends Error {
+  constructor(
+    readonly code: string,
+    readonly original: unknown,
+  ) {
+    super(`sync: writes are rejected for every event (${code}); nothing quarantined`);
+  }
+}
+
 /** A batch the server permanently rejects because of its content: bisect it, quarantine singles. */
 class BatchRejected extends Error {
   constructor(
@@ -220,8 +233,33 @@ export function createSync({ db, uid, store }: SyncDeps): Sync {
     return { applied, skipped: batch.length - applied, state: next.state, days: next.days };
   }
 
+  /**
+   * One transaction that rewrites the CURRENT learning doc (and today's day doc, if it exists)
+   * unchanged, i.e. a write that no event can have broken. If even this is rejected with a
+   * FATAL code (or fails the SDK's validation), every event would be rejected: the problem is
+   * account- or rules-level (or the remote doc is already invalid), so nothing may be quarantined.
+   * A missing learning doc is probed by writing an empty state (what the first commit would
+   * create anyway). Transient failures propagate as themselves ("offline").
+   */
+  async function probeWritable(today: string): Promise<void> {
+    try {
+      await runTransaction(db, async (tx) => {
+        const learnSnap = await tx.get(learningRef);
+        const daySnap = await tx.get(dayRef(today));
+        tx.set(learningRef, learnSnap.exists() ? learnSnap.data() : stripUndefined(pick(emptyState() as unknown as Record<string, unknown>, STATE_KEYS)));
+        if (daySnap.exists()) tx.set(dayRef(today), daySnap.data());
+      });
+    } catch (err) {
+      const code = errorCode(err);
+      if (FATAL_CODES.has(code)) throw new SystemicRejection(code, err);
+      throw err;
+    }
+  }
+
   /** Mutable progress of one flush; earlier commits stay real when a later step throws. */
   interface FlushProgress {
+    /** Set once the probe transaction succeeded in this flush (at most one probe per flush). */
+    probed: boolean;
     result: FlushResult;
     /** The remote state after the latest committed transaction. */
     state: LearningState | null;
@@ -242,6 +280,12 @@ export function createSync({ db, uid, store }: SyncDeps): Sync {
       out = await commitBatch(batch, today);
     } catch (err) {
       if (!(err instanceof BatchRejected)) throw err;
+      // Before anything is quarantined, prove that the account can write at all. Done at the
+      // first rejection of the flush, so a systemic failure costs one probe and no bisection.
+      if (!p.probed) {
+        await probeWritable(today); // throws SystemicRejection: the flush stops, nothing quarantined
+        p.probed = true;
+      }
       const [only] = batch;
       if (batch.length === 1 && only) {
         console.warn(`sync: the server rejected event ${only.id} (${err.code}); kept on this device, not synced`, err.original);
@@ -293,7 +337,7 @@ export function createSync({ db, uid, store }: SyncDeps): Sync {
   }
 
   async function doFlush(): Promise<FlushResult> {
-    const p: FlushProgress = { result: { ...ZERO }, state: null, seenDays: {} };
+    const p: FlushProgress = { probed: false, result: { ...ZERO }, state: null, seenDays: {} };
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       store.setSyncStatus("offline");
       return p.result;
@@ -337,7 +381,8 @@ export function createSync({ db, uid, store }: SyncDeps): Sync {
   function reportFailure(err: unknown, what: string): void {
     const code = errorCode(err);
     if (FATAL_CODES.has(code)) {
-      console.error(`sync: ${what} failed: ${code}`, err);
+      // One log per failed flush (a SystemicRejection carries the probe's original error).
+      console.error(`sync: ${what} failed: ${code}`, err instanceof SystemicRejection ? err.original : err);
       store.setSyncStatus("error");
     } else {
       store.setSyncStatus("offline");
