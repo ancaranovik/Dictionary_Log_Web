@@ -58,7 +58,7 @@ npx firebase deploy --only firestore:rules --project prod
 1. Open https://console.cloud.google.com → choose the same project → **APIs & Services → Credentials**.
 2. Open the key named **Browser key (auto created by Firebase)**.
 3. **Application restrictions → Websites**, then add:
-   - `https://<your-github-username>.github.io/*`
+   - `https://ancaranovik.github.io/*`
    - `http://localhost:*/*`
 4. Save.
 

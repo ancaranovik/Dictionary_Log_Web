@@ -10,8 +10,8 @@ For whoever looks after the site after hand-off. The app is designed to need alm
 ## Accounts and places
 | What | Where |
 |---|---|
-| Code | the GitHub repository (branch `main`) |
-| Live site | `https://<github-user>.github.io/<repo>/` (after Task 6.2) |
+| Code | https://github.com/ancaranovik/Dictionary_Log_Web (branch `main`) |
+| Live site | https://ancaranovik.github.io/Dictionary_Log_Web/ |
 | Firebase project | `logistics-glossary`: https://console.firebase.google.com |
 | Web config | `.env.production` (public values) |
 | Security Rules | `firestore.rules` (deployed with the command below) |
@@ -30,7 +30,7 @@ For whoever looks after the site after hand-off. The app is designed to need alm
 | `npm run build` then `npm run check:bundle` | Production build, plus a check that Firebase isn't in the main bundle |
 
 ## Deploying
-- **The site:** GitHub Actions builds and publishes to GitHub Pages on every push to `main` (see `.github/workflows/deploy.yml`, added in Task 6.2).
+- **The site:** GitHub Actions builds and publishes to GitHub Pages on every push to `main` (see `.github/workflows/deploy.yml`). Pages source: **GitHub Actions**..
 - **The Security Rules** (only when `firestore.rules` changes):
   ```powershell
   npx firebase login

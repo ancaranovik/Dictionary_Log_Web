@@ -19,7 +19,7 @@ Plan: `docs/superpowers/plans/2026-11-27-logistics-glossary.md`. The detailed pe
 | 3 Local persistence | Subagent-driven |
 | 4 Screens and games | Native + UI/UX review |
 | 5 Firebase | ✅ code done 2026-11-28; 5.6 done by the user (project `logistics-glossary`, sign-in methods, Firestore in asia-southeast1, 2nd owner, rules deployed). **API-key restriction (setup step 7) is deferred until after the GitHub Pages deploy; remind the user then.** | tag `m5-firebase-code` |
-| 6 Resilience and deploy | ✅ 6.1 done 2026-11-28 (quarantine, systemic probe, per-flush budget, Try again, lazy auth/onboarding, resilience e2e). ⏸ 6.2 written (`.github/workflows/deploy.yml`) but not pushed: waiting on the user for the GitHub repository, push permission and a test email for the production smoke test. | tag `m6-resilience` |
+| 6 Resilience and deploy | ✅ 6.1 done 2026-11-28 (quarantine, systemic probe, per-flush budget, Try again, lazy auth/onboarding, resilience e2e). ✅ 6.2 deployed 2026-11-28 to https://ancaranovik.github.io/Dictionary_Log_Web/ (repo `ancaranovik/Dictionary_Log_Web`, Pages via Actions). Smoke: every route loads without errors; sign-in reaches Firebase. Still open: a real-account smoke test (needs a test email), and setup step 7 (API-key restriction) by the user. | tag `m6-resilience` |
 | 6 Hardening and release | Native + independent final review |
 
 **Rules**
