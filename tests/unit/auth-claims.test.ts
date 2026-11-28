@@ -51,4 +51,26 @@ describe("verified comes from the ID token (what the rules read)", () => {
     expect((await toAuthUser(user as never)).verified).toBe(false);
     expect(getIdTokenResult).toHaveBeenCalledTimes(1);
   });
+
+  it("stale token and the forced refresh fails (offline): keep the token's answer, verified=false", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const getIdTokenResult = vi.fn(async (force?: boolean) => {
+      if (force) throw Object.assign(new Error("offline"), { code: "auth/network-request-failed" });
+      return { claims: { email_verified: false, firebase: { sign_in_provider: "password" } } as Claims };
+    });
+    const user = { uid: "u1", email: "a@b.co", displayName: null, emailVerified: true, providerData: [{ providerId: "password" }], getIdTokenResult };
+    expect((await toAuthUser(user as never)).verified).toBe(false);
+    expect(getIdTokenResult).toHaveBeenCalledTimes(2);
+  });
+
+  it("no token result at all (offline, expired token): fall back to the user record", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const getIdTokenResult = vi.fn(async () => {
+      throw Object.assign(new Error("offline"), { code: "auth/network-request-failed" });
+    });
+    const mk = (emailVerified: boolean) =>
+      ({ uid: "u1", email: "a@b.co", displayName: null, emailVerified, providerData: [{ providerId: "password" }], getIdTokenResult }) as never;
+    expect((await toAuthUser(mk(true))).verified).toBe(true);
+    expect((await toAuthUser(mk(false))).verified).toBe(false);
+  });
 });

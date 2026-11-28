@@ -41,15 +41,32 @@ export function isVerified(user: AuthUser | null): boolean {
  * the cached token is not (verified in another tab, then reloaded), the token is refreshed once.
  */
 export async function toAuthUser(u: User): Promise<AuthUser> {
-  let verified: boolean;
+  let first: Awaited<ReturnType<User["getIdTokenResult"]>>;
   try {
-    verified = claimsVerified((await u.getIdTokenResult()).claims);
-    if (!verified && u.emailVerified) verified = claimsVerified((await u.getIdTokenResult(true)).claims);
+    first = await u.getIdTokenResult();
   } catch (err) {
-    // Offline with an expired token: nothing can sync now anyway; trust the user record.
+    // NO token result could be read at all (offline with an expired token). Trade-off: we trust
+    // the user record. Nothing can reach Firestore now anyway; if the record is ahead of the token,
+    // the first sync fails with permission-denied (status "error", nothing quarantined: the reads
+    // fail too) until a fresh token is read. The alternative (verified=false) would send a
+    // verified learner back to the "verify your email" banner every time they open the app offline.
     console.warn("auth: could not read the ID token", err);
-    verified = u.emailVerified;
+    return snapshot(u, u.emailVerified);
   }
+  let verified = claimsVerified(first.claims);
+  if (!verified && u.emailVerified) {
+    try {
+      verified = claimsVerified((await u.getIdTokenResult(true)).claims);
+    } catch (err) {
+      // The token we HAVE says unverified, and the rules read that token: keep verified=false
+      // rather than trusting the record. A later reload/sign-in event refreshes it.
+      console.warn("auth: could not refresh the ID token; keeping its email_verified=false", err);
+    }
+  }
+  return snapshot(u, verified);
+}
+
+function snapshot(u: User, verified: boolean): AuthUser {
   return {
     uid: u.uid,
     email: u.email,
