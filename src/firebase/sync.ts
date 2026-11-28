@@ -43,6 +43,12 @@ export const MAX_AGE_DAYS = 799;
 export const MAX_AHEAD_DAYS = 2;
 export const FLUSH_EVERY_MS = 60_000;
 /**
+ * While sync is in "error" (every write rejected), background retries back off exponentially
+ * from FLUSH_EVERY_MS up to this cap, so a tab left open can't burn the project's shared Spark
+ * read quota. Going online, a new answer or "Try again" still flush immediately.
+ */
+export const ERROR_BACKOFF_MAX_MS = 60 * 60_000;
+/**
  * Per-flush budget for poison handling (Spark read quota is shared by the whole project). When a
  * flush has quarantined this many events, or has seen this many rejected transactions, it stops:
  * the rest stay pending, the status is "error", and the next flush (or "Try again") resumes.
@@ -463,13 +469,33 @@ export function createSync({ db, uid, store }: SyncDeps): Sync {
       if (stopped || debounce !== undefined) return;
       debounce = setTimeout(() => {
         debounce = undefined;
-        if (!stopped) void flush();
+        if (!stopped) void flush().then(noteOutcome, noteOutcome);
       }, DEBOUNCE_MS);
     };
 
-    void pull().then(() => (stopped ? undefined : flush()));
+    // Background back-off (ERROR_BACKOFF_MAX_MS): consecutive "error" flushes push the next
+    // interval retry out; any other outcome resets it.
+    let errorStreak = 0;
+    let retryAt = 0;
+    const noteOutcome = (): void => {
+      if (store.getSnapshot().syncStatus === "error") {
+        errorStreak += 1;
+        retryAt = Date.now() + Math.min(FLUSH_EVERY_MS * 2 ** (errorStreak - 1), ERROR_BACKOFF_MAX_MS);
+      } else {
+        errorStreak = 0;
+        retryAt = 0;
+      }
+    };
 
-    const onOnline = (): void => trigger();
+    void pull()
+      .then(() => (stopped ? undefined : flush()))
+      .then(noteOutcome, noteOutcome);
+
+    const onOnline = (): void => {
+      errorStreak = 0;
+      retryAt = 0;
+      trigger();
+    };
     // Best effort only: correctness never depends on this request completing.
     const onVisibility = (): void => {
       if (!stopped && document.visibilityState === "hidden") void flush();
@@ -478,7 +504,7 @@ export function createSync({ db, uid, store }: SyncDeps): Sync {
     if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisibility);
 
     const interval = setInterval(() => {
-      if (store.getSnapshot().pendingCount > 0) trigger();
+      if (store.getSnapshot().pendingCount > 0 && Date.now() >= retryAt) trigger();
     }, FLUSH_EVERY_MS);
 
     let lastCount = store.getSnapshot().pendingCount;

@@ -1,3 +1,4 @@
+import { runtimeTimeZone } from "../../learning/day";
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -48,7 +49,7 @@ export function HomeScreen() {
     e.preventDefault();
     navigate(`/dictionary${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ""}`, { viewTransition: true });
   };
-  const dateText = new Intl.DateTimeFormat(i18n.language === "en" ? "en-GB" : i18n.language, { weekday: "long", day: "numeric", month: "long", timeZone: snap.timeZone }).format(new Date());
+  const dateText = new Intl.DateTimeFormat(i18n.language === "en" ? "en-GB" : i18n.language, { weekday: "long", day: "numeric", month: "long", timeZone: runtimeTimeZone(snap.timeZone) }).format(new Date());
 
   return (
     <div>

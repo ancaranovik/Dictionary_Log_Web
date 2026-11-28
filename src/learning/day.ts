@@ -31,13 +31,37 @@ export function tzLabel(tz: string): string {
   return (TZ_ALIASES[tz] ?? tz).replace(/_/g, " ");
 }
 
+const runtimeNames = new Map<string, string>();
+
+/**
+ * A spelling of `tz` this browser's Intl accepts. We always STORE the canonical name, but an
+ * older ICU (before 72) rejects e.g. "Europe/Kyiv" and only knows "Europe/Kiev": try the
+ * canonical name first, then its legacy aliases. Throws RangeError when no spelling works.
+ */
+export function runtimeTimeZone(tz: string): string {
+  const known = runtimeNames.get(tz);
+  if (known) return known;
+  const canonical = TZ_ALIASES[tz] ?? tz;
+  const candidates = [canonical, tz, ...Object.keys(TZ_ALIASES).filter((k) => TZ_ALIASES[k] === canonical)];
+  for (const name of new Set(candidates)) {
+    try {
+      new Intl.DateTimeFormat("en", { timeZone: name });
+      runtimeNames.set(tz, name);
+      return name;
+    } catch {
+      // try the next spelling
+    }
+  }
+  throw new RangeError(`Invalid time zone: ${tz}`);
+}
+
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
 function formatterFor(timeZone: string): Intl.DateTimeFormat {
   let f = formatters.get(timeZone);
   if (!f) {
     f = new Intl.DateTimeFormat("en-US", {
-      timeZone,
+      timeZone: runtimeTimeZone(timeZone),
       year: "numeric",
       month: "2-digit",
       day: "2-digit",

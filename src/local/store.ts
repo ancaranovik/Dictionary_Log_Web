@@ -1,7 +1,7 @@
 import { applyEvent, applyEvents } from "../learning/engine";
 import type { ApplyOutcome, EngineCtx } from "../learning/engine";
 import { SCORING } from "../learning/scoring.config";
-import { TZ_ALIASES, localDay } from "../learning/day";
+import { TZ_ALIASES, localDay, runtimeTimeZone } from "../learning/day";
 import { emptyState } from "../learning/types";
 import type { DayDoc, DistributiveOmit, LearningEvent, LearningState } from "../learning/types";
 import { openDb } from "./db";
@@ -74,12 +74,11 @@ function deviceTimeZone(): string {
 /**
  * The canonical IANA name to STORE (project rule): legacy aliases such as "Asia/Saigon" become
  * "Asia/Ho_Chi_Minh" even when the runtime's own zone list only knows the legacy name.
- * Throws RangeError for a zone Intl cannot use.
+ * Throws RangeError for a zone Intl cannot use under any spelling (see runtimeTimeZone).
  */
 function validTimeZone(tz: string): string {
-  const canonical = TZ_ALIASES[tz] ?? tz;
-  new Intl.DateTimeFormat("en", { timeZone: canonical }); // throws RangeError if invalid
-  return canonical;
+  runtimeTimeZone(tz); // throws RangeError if no spelling of the zone is usable here
+  return TZ_ALIASES[tz] ?? tz;
 }
 
 function defaultUiLanguage(): UiLanguage {
