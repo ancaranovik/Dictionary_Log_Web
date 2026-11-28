@@ -42,6 +42,15 @@ export const BATCH_SIZE = 200;
 export const MAX_AGE_DAYS = 799;
 export const MAX_AHEAD_DAYS = 2;
 export const FLUSH_EVERY_MS = 60_000;
+/**
+ * Per-flush budget for poison handling (Spark read quota is shared by the whole project). When a
+ * flush has quarantined this many events, or has seen this many rejected transactions, it stops:
+ * the rest stay pending, the status is "error", and the next flush (or "Try again") resumes.
+ * A real poison event costs about 2·log2(200) ≈ 16 rejected transactions, so a few such events
+ * still sync in one flush, while a mass rejection costs at most ~60 transactions per flush.
+ */
+export const QUARANTINE_BUDGET_PER_FLUSH = 20;
+export const REJECTED_TX_BUDGET_PER_FLUSH = 60;
 export const FLUSH_AT_PENDING = 10;
 const DEBOUNCE_MS = 300;
 
@@ -90,6 +99,14 @@ class SystemicRejection extends Error {
     readonly original: unknown,
   ) {
     super(`sync: writes are rejected for every event (${code}); nothing quarantined`);
+  }
+}
+
+/** The flush spent its poison-handling budget: stop, keep the rest pending, report "error". */
+class BudgetExhausted extends Error {
+  readonly code = "budget-exhausted";
+  constructor(what: string) {
+    super(`sync: stopped after ${what}; the remaining events stay pending`);
   }
 }
 
@@ -179,7 +196,8 @@ export function createSync({ db, uid, store }: SyncDeps): Sync {
           // Thrown after the reads by our own code or by the SDK's write validation (e.g. a
           // reserved "__x__" field name): deterministic for this content; retrying cannot help.
           const code = errorCode(err);
-          throw new BatchRejected(code === "unknown" ? "invalid-argument" : code, err);
+          // An error without a Firestore code is our own (an engine bug): say so in the row's reason.
+          throw new BatchRejected(code === "unknown" ? "client-error" : code, err);
         }
       });
     } catch (err) {
@@ -246,8 +264,14 @@ export function createSync({ db, uid, store }: SyncDeps): Sync {
       await runTransaction(db, async (tx) => {
         const learnSnap = await tx.get(learningRef);
         const daySnap = await tx.get(dayRef(today));
-        tx.set(learningRef, learnSnap.exists() ? learnSnap.data() : stripUndefined(pick(emptyState() as unknown as Record<string, unknown>, STATE_KEYS)));
-        if (daySnap.exists()) tx.set(dayRef(today), daySnap.data());
+        // The same normalised shapes a real commit writes (toState/toDay + pick), so the probe
+        // passes exactly when a commit of an innocent event would.
+        tx.set(learningRef, stripUndefined(pick(toState(learnSnap.data()) as unknown as Record<string, unknown>, STATE_KEYS)));
+        if (daySnap.exists()) {
+          const data = daySnap.data();
+          const events = Array.isArray(data.events) ? (data.events as unknown[]) : [];
+          tx.set(dayRef(today), stripUndefined({ ...pick(toDay(today, data) as unknown as Record<string, unknown>, DAY_KEYS), events }));
+        }
       });
     } catch (err) {
       const code = errorCode(err);
@@ -260,6 +284,8 @@ export function createSync({ db, uid, store }: SyncDeps): Sync {
   interface FlushProgress {
     /** Set once the probe transaction succeeded in this flush (at most one probe per flush). */
     probed: boolean;
+    /** Transactions rejected for their content in this flush (the bisection's failed nodes). */
+    rejectedTx: number;
     result: FlushResult;
     /** The remote state after the latest committed transaction. */
     state: LearningState | null;
@@ -280,14 +306,17 @@ export function createSync({ db, uid, store }: SyncDeps): Sync {
       out = await commitBatch(batch, today);
     } catch (err) {
       if (!(err instanceof BatchRejected)) throw err;
+      p.rejectedTx++;
       // Before anything is quarantined, prove that the account can write at all. Done at the
       // first rejection of the flush, so a systemic failure costs one probe and no bisection.
       if (!p.probed) {
         await probeWritable(today); // throws SystemicRejection: the flush stops, nothing quarantined
         p.probed = true;
       }
+      if (p.rejectedTx >= REJECTED_TX_BUDGET_PER_FLUSH) throw new BudgetExhausted(`${p.rejectedTx} rejected transactions`);
       const [only] = batch;
       if (batch.length === 1 && only) {
+        if (p.result.quarantined >= QUARANTINE_BUDGET_PER_FLUSH) throw new BudgetExhausted(`${p.result.quarantined} quarantined events`);
         console.warn(`sync: the server rejected event ${only.id} (${err.code}); kept on this device, not synced`, err.original);
         p.result.quarantined += await quarantine([only.id], uid, err.code);
         return;
@@ -337,7 +366,7 @@ export function createSync({ db, uid, store }: SyncDeps): Sync {
   }
 
   async function doFlush(): Promise<FlushResult> {
-    const p: FlushProgress = { probed: false, result: { ...ZERO }, state: null, seenDays: {} };
+    const p: FlushProgress = { probed: false, rejectedTx: 0, result: { ...ZERO }, state: null, seenDays: {} };
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       store.setSyncStatus("offline");
       return p.result;
@@ -380,7 +409,7 @@ export function createSync({ db, uid, store }: SyncDeps): Sync {
 
   function reportFailure(err: unknown, what: string): void {
     const code = errorCode(err);
-    if (FATAL_CODES.has(code)) {
+    if (FATAL_CODES.has(code) || err instanceof BudgetExhausted) {
       // One log per failed flush (a SystemicRejection carries the probe's original error).
       console.error(`sync: ${what} failed: ${code}`, err instanceof SystemicRejection ? err.original : err);
       store.setSyncStatus("error");

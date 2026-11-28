@@ -15,6 +15,19 @@ import type { LearningStore, NewEvent } from "../../src/local/store";
 
 const UID = "alice";
 
+// Counts every runTransaction the sync makes (pass-through: behaviour is unchanged).
+const tx = vi.hoisted(() => ({ count: 0 }));
+vi.mock("firebase/firestore", async (importOriginal) => {
+  const real = await importOriginal<typeof import("firebase/firestore")>();
+  return {
+    ...real,
+    runTransaction: ((...args: Parameters<typeof real.runTransaction>) => {
+      tx.count++;
+      return real.runTransaction(...args);
+    }) as typeof real.runTransaction,
+  };
+});
+
 let env: RulesTestEnvironment;
 /**
  * A second emulator-only project (demo- prefix: never a real one) whose rules allow every read
@@ -278,6 +291,43 @@ describe("poison-batch quarantine", () => {
     expect((await dev.queue.quarantined(UID)).map((e) => e.id)).toEqual([bad.id]);
     expect(dev.store.getSnapshot().quarantinedCount).toBe(1);
     expect(dev.store.getSnapshot().pendingCount).toBe(0);
+  });
+
+  it("every event rejected while the probe passes: the flush stops at its budget, the rest stay pending, status error", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { QUARANTINE_BUDGET_PER_FLUSH, REJECTED_TX_BUDGET_PER_FLUSH } = await import("../../src/firebase/sync");
+    const dev = await makeDevice();
+    const today = utcToday();
+    const full = addDays(today, -4);
+    const ids = Array.from({ length: 3000 }, (_, i) => `seed-${i}`);
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const adb = ctx.firestore() as unknown as Firestore;
+      await setDoc(doc(adb, `users/${UID}/days/${full}`), { day: full, eventIds: ids, events: ids.map((id) => ({ id })) });
+    });
+    // 60 events for a day doc that is already full: each one is rejected; the probe (an
+    // unchanged rewrite of learning + today) still passes.
+    for (let i = 0; i < 60; i++) await onDay(dev, full, choice(`f${i}`));
+    await dev.store.refreshCounts();
+
+    tx.count = 0;
+    const res = await dev.sync.flush();
+    const used = tx.count;
+
+    expect(res.applied).toBe(0);
+    expect(res.quarantined).toBe(QUARANTINE_BUDGET_PER_FLUSH);
+    expect(await dev.queue.quarantined(UID)).toHaveLength(QUARANTINE_BUDGET_PER_FLUSH);
+    expect(await dev.queue.pending(UID)).toHaveLength(60 - QUARANTINE_BUDGET_PER_FLUSH);
+    // Rejected commits + the commits made + one probe.
+    expect(used).toBeLessThanOrEqual(REJECTED_TX_BUDGET_PER_FLUSH + 2);
+    expect(dev.store.getSnapshot().syncStatus).toBe("error");
+    expect(dev.store.getSnapshot().pendingCount).toBe(60 - QUARANTINE_BUDGET_PER_FLUSH);
+    expect(err.mock.calls.filter((c) => String(c[0]).startsWith("sync:"))).toHaveLength(1);
+
+    // The next flush resumes where this one stopped (bounded again).
+    tx.count = 0;
+    expect((await dev.sync.flush()).quarantined).toBe(QUARANTINE_BUDGET_PER_FLUSH);
+    expect(tx.count).toBeLessThanOrEqual(REJECTED_TX_BUDGET_PER_FLUSH + 2);
   });
 
   it("quarantined events are included in the export", async () => {

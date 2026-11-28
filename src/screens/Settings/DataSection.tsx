@@ -61,8 +61,11 @@ export function DataSection({ owner, synced }: { owner: Owner; /** A verified ac
     try {
       const n = await releaseQuarantine(owner);
       await store.refreshCounts();
-      setMessage({ kind: "ok", text: t("settings.data.retrying", { count: n }) });
-      void session.syncNow().catch(() => undefined);
+      // n = 0: another tab already released them; the refreshed count hides the note, say nothing.
+      if (n > 0) {
+        setMessage({ kind: "ok", text: t("settings.data.retrying", { count: n }) });
+        void session.syncNow().catch(() => undefined);
+      }
     } catch (err) {
       console.warn("retry failed", err);
       setMessage({ kind: "error", text: t("settings.data.retryFailed") });

@@ -61,6 +61,17 @@ describe("Settings → Your data: answers the server rejected", () => {
     store.dispose();
   });
 
+  it("Try again with nothing left to release (another tab did it) announces nothing", async () => {
+    const store = await show("en", 1);
+    const { releaseQuarantine } = await import("../../src/local/queue");
+    await releaseQuarantine("uidA"); // the other tab
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(screen.queryByTestId("data-quarantined")).toBeNull());
+    expect(screen.getByTestId("data-message").textContent).toBe("");
+    expect(syncNow).not.toHaveBeenCalled();
+    store.dispose();
+  });
+
   it("Try again moves the answers back to the queue, starts a sync and announces it", async () => {
     const store = await show("en", 2);
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
