@@ -2,8 +2,6 @@ import { createHashRouter, Outlet, ScrollRestoration } from "react-router";
 import { Shell } from "./ui/Shell";
 import { Placeholder } from "./screens/Placeholder";
 import { ToastHost } from "./ui/Toast";
-import { AuthScreen } from "./screens/Auth/AuthScreen";
-import { OnboardingScreen } from "./screens/Onboarding/OnboardingScreen";
 import { SessionGate } from "./session/SessionGate";
 import { DictionaryScreen } from "./screens/Dictionary/DictionaryScreen";
 import { PracticeScreen } from "./screens/Practice/PracticeScreen";
@@ -39,8 +37,9 @@ export const routes = [
       },
       { path: "play/:game", element: <PlayRoute /> },
       { path: "summary", element: <SummaryScreen /> },
-      { path: "auth", element: <AuthScreen /> },
-      { path: "onboarding", element: <OnboardingScreen /> },
+      // Lazy: sign-in and onboarding are visited once per account, so they stay out of the entry chunk.
+      { path: "auth", lazy: () => import("./screens/Auth/AuthScreen").then((m) => ({ Component: m.AuthScreen })) },
+      { path: "onboarding", lazy: () => import("./screens/Onboarding/OnboardingScreen").then((m) => ({ Component: m.OnboardingScreen })) },
       { path: "*", element: <Placeholder title="Page not found" /> },
     ],
   },
