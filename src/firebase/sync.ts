@@ -1,11 +1,11 @@
 import { doc, getDoc, runTransaction } from "firebase/firestore";
-import type { DocumentData, Firestore } from "firebase/firestore";
+import type { DocumentData, Firestore, Transaction } from "firebase/firestore";
 import { applyEvents } from "../learning/engine";
 import type { EngineCtx } from "../learning/engine";
 import { addDays } from "../learning/day";
 import { emptyState } from "../learning/types";
 import type { DayDoc, LearningEvent, LearningState } from "../learning/types";
-import { markSynced, pending } from "../local/queue";
+import { markSynced, pending, quarantine } from "../local/queue";
 import type { LearningStore } from "../local/store";
 import { dayPath, learningPath } from "./paths";
 
@@ -19,6 +19,8 @@ export interface FlushResult {
   skippedDuplicates: number;
   /** Events too old for the rules' day window; removed from the queue, never written. */
   droppedTooOld: number;
+  /** Events the server permanently rejected; moved to this device's quarantine, never retried. */
+  quarantined: number;
 }
 
 export interface SyncDeps {
@@ -64,10 +66,29 @@ const DAY_KEYS = [
   "eventIds",
 ] as const satisfies readonly (keyof DayDoc)[];
 
-const ZERO: FlushResult = { applied: 0, skippedDuplicates: 0, droppedTooOld: 0 };
+const ZERO: FlushResult = { applied: 0, skippedDuplicates: 0, droppedTooOld: 0, quarantined: 0 };
 
 /** Codes that retrying cannot fix: surface them as "error". Everything else is "offline". */
 const FATAL_CODES = new Set(["permission-denied", "unauthenticated", "invalid-argument"]);
+
+/**
+ * Codes that, once the transaction's READS succeeded, can only mean the server refuses what this
+ * batch writes (a rules validation, a reserved field name, a document over the size limit). The
+ * reads need the same `isOwner` as the writes, so an account-level denial (unverified or signed
+ * out) fails at the reads and is never blamed on the events. "unauthenticated" is always
+ * account-level.
+ */
+const CONTENT_CODES = new Set(["permission-denied", "invalid-argument"]);
+
+/** A batch the server permanently rejects because of its content: bisect it, quarantine singles. */
+class BatchRejected extends Error {
+  constructor(
+    readonly code: string,
+    readonly original: unknown,
+  ) {
+    super(`batch rejected: ${code}`);
+  }
+}
 
 /**
  * Firestore rejects `undefined`; drop such keys (deeply) instead of writing them.
@@ -124,58 +145,159 @@ export function createSync({ db, uid, store }: SyncDeps): Sync {
   const learningRef = doc(db, learningPath(uid));
   const dayRef = (day: string) => doc(db, dayPath(uid, day));
 
-  /** One transaction: read learning + the batch's days (+ today), apply, write. */
-  function commitBatch(batch: LearningEvent[], today: string): Promise<BatchOutcome> {
+  /**
+   * One transaction: read learning + the batch's days (+ today), apply, write. Rejects with
+   * BatchRejected when the failure is caused by the batch's content (see CONTENT_CODES); any
+   * other error (network, account-level) passes through unchanged.
+   */
+  async function commitBatch(batch: LearningEvent[], today: string): Promise<BatchOutcome> {
     const days = [...new Set([...batch.map((e) => e.day), today])].sort();
-    // The callback may run several times (contention); only the committed run's result is returned.
-    return runTransaction(db, async (tx) => {
-      const learnSnap = await tx.get(learningRef);
-      const daySnaps = await Promise.all(days.map((d) => tx.get(dayRef(d))));
-
-      const ctxDays: Record<string, DayDoc> = {};
-      const history: Record<string, unknown[]> = {};
-      days.forEach((d, i) => {
-        const data = daySnaps[i]?.data();
-        ctxDays[d] = toDay(d, data);
-        history[d] = Array.isArray(data?.events) ? (data.events as unknown[]) : [];
+    let readsOk = false;
+    try {
+      // The callback may run several times (contention); only the committed run's result is returned.
+      return await runTransaction(db, async (tx) => {
+        readsOk = false;
+        const learnSnap = await tx.get(learningRef);
+        const daySnaps = await Promise.all(days.map((d) => tx.get(dayRef(d))));
+        readsOk = true;
+        try {
+          return applyAndWrite(tx, batch, days, learnSnap.data(), daySnaps.map((d) => d.data()));
+        } catch (err) {
+          // Thrown after the reads by our own code or by the SDK's write validation (e.g. a
+          // reserved "__x__" field name): deterministic for this content; retrying cannot help.
+          const code = errorCode(err);
+          throw new BatchRejected(code === "unknown" ? "invalid-argument" : code, err);
+        }
       });
-      const ctx: EngineCtx = {
-        state: toState(learnSnap.data()),
-        days: ctxDays,
-        dailyGoalXp: store.getSnapshot().dailyGoalXp,
-      };
+    } catch (err) {
+      if (err instanceof BatchRejected) throw err;
+      const code = errorCode(err);
+      if (readsOk && CONTENT_CODES.has(code)) throw new BatchRejected(code, err);
+      throw err;
+    }
+  }
 
-      // applyEvents skips every id already in days[ev.day].eventIds: that is the dedupe.
-      const next = applyEvents(ctx, batch).ctx;
-
-      const byId = new Map(batch.map((e) => [e.id, e]));
-      let applied = 0;
-      for (const d of days) {
-        const before = ctxDays[d]?.eventIds.length ?? 0;
-        const after = next.days[d];
-        if (!after || after.eventIds.length === before) continue;
-        const added = after.eventIds.slice(before).map((id) => byId.get(id));
-        applied += added.length;
-        tx.set(
-          dayRef(d),
-          stripUndefined({ ...pick(after as unknown as Record<string, unknown>, DAY_KEYS), events: [...(history[d] ?? []), ...added] }),
-        );
-      }
-      if (applied > 0) {
-        tx.set(learningRef, stripUndefined(pick(next.state as unknown as Record<string, unknown>, STATE_KEYS)));
-      }
-      return { applied, skipped: batch.length - applied, state: next.state, days: next.days };
+  /** The transaction body after the reads: apply the batch, queue the writes, return the outcome. */
+  function applyAndWrite(
+    tx: Transaction,
+    batch: LearningEvent[],
+    days: string[],
+    learnData: DocumentData | undefined,
+    dayData: (DocumentData | undefined)[],
+  ): BatchOutcome {
+    const ctxDays: Record<string, DayDoc> = {};
+    const history: Record<string, unknown[]> = {};
+    days.forEach((d, i) => {
+      const data = dayData[i];
+      ctxDays[d] = toDay(d, data);
+      history[d] = Array.isArray(data?.events) ? (data.events as unknown[]) : [];
     });
+    const ctx: EngineCtx = {
+      state: toState(learnData),
+      days: ctxDays,
+      dailyGoalXp: store.getSnapshot().dailyGoalXp,
+    };
+
+    // applyEvents skips every id already in days[ev.day].eventIds: that is the dedupe.
+    const next = applyEvents(ctx, batch).ctx;
+
+    const byId = new Map(batch.map((e) => [e.id, e]));
+    let applied = 0;
+    for (const d of days) {
+      const before = ctxDays[d]?.eventIds.length ?? 0;
+      const after = next.days[d];
+      if (!after || after.eventIds.length === before) continue;
+      const added = after.eventIds.slice(before).map((id) => byId.get(id));
+      applied += added.length;
+      tx.set(
+        dayRef(d),
+        stripUndefined({ ...pick(after as unknown as Record<string, unknown>, DAY_KEYS), events: [...(history[d] ?? []), ...added] }),
+      );
+    }
+    if (applied > 0) {
+      tx.set(learningRef, stripUndefined(pick(next.state as unknown as Record<string, unknown>, STATE_KEYS)));
+    }
+    return { applied, skipped: batch.length - applied, state: next.state, days: next.days };
+  }
+
+  /** Mutable progress of one flush; earlier commits stay real when a later step throws. */
+  interface FlushProgress {
+    result: FlushResult;
+    /** The remote state after the latest committed transaction. */
+    state: LearningState | null;
+    seenDays: Record<string, DayDoc>;
+  }
+
+  /**
+   * Commits `batch`. When the server rejects its content, bisects it (left half first, so events
+   * still apply in queue order) down to single events and quarantines each single event that is
+   * still rejected. A rejected single event leaves the pending queue at once, so it is never
+   * retried in this flush (nor automatically later). Transactions: one per node of the bisection
+   * tree, so at most 2n − 1 for a batch of n, about 2·k·log2(n) when k events are poisoned.
+   * Network and account-level errors propagate and stop the flush (the events stay pending).
+   */
+  async function commitOrBisect(batch: LearningEvent[], today: string, p: FlushProgress): Promise<void> {
+    let out: BatchOutcome;
+    try {
+      out = await commitBatch(batch, today);
+    } catch (err) {
+      if (!(err instanceof BatchRejected)) throw err;
+      const [only] = batch;
+      if (batch.length === 1 && only) {
+        console.warn(`sync: the server rejected event ${only.id} (${err.code}); kept on this device, not synced`, err.original);
+        p.result.quarantined += await quarantine([only.id], uid, err.code);
+        return;
+      }
+      const mid = Math.ceil(batch.length / 2);
+      await commitOrBisect(batch.slice(0, mid), today, p);
+      await commitOrBisect(batch.slice(mid), today, p);
+      return;
+    }
+    // Only after the commit. Duplicates are already in Firestore, so they are synced too.
+    // A crash before this line re-sends the batch, and the eventIds dedupe skips it.
+    await markSynced(batch.map((e) => e.id));
+    p.result.applied += out.applied;
+    p.result.skippedDuplicates += out.skipped;
+    p.state = out.state;
+    Object.assign(p.seenDays, out.days);
+  }
+
+  /** Remote learning + today, as pull() reads them. Throws on failure. */
+  async function readRemoteBase(): Promise<{ state: LearningState; days: Record<string, DayDoc> }> {
+    const today = store.getSnapshot().today;
+    const [learnSnap, daySnap] = await Promise.all([getDoc(learningRef), getDoc(dayRef(today))]);
+    return { state: toState(learnSnap.data()), days: { [today]: toDay(today, daySnap.data()) } };
+  }
+
+  /**
+   * Brings the store up to date after a flush. With a commit, the committed remote state is the
+   * new base. Without one, a flush that still changed the queue (dropped or quarantined events)
+   * must refresh the counts, or pendingCount stays high and the 60 s interval keeps re-flushing.
+   * After a quarantine (when `online`) the remote base is re-read too, so the rejected events'
+   * local effect leaves the display; if that read fails, only the counts are refreshed.
+   */
+  async function settle(p: FlushProgress, online: boolean): Promise<void> {
+    if (p.state) {
+      await store.setBase({ state: p.state, days: p.seenDays });
+      return;
+    }
+    if (online && p.result.quarantined > 0) {
+      try {
+        await store.setBase(await readRemoteBase());
+        return;
+      } catch {
+        // fall through to the local refresh
+      }
+    }
+    if (p.result.quarantined > 0 || p.result.droppedTooOld > 0) await store.refreshCounts();
   }
 
   async function doFlush(): Promise<FlushResult> {
-    const result: FlushResult = { ...ZERO };
+    const p: FlushProgress = { result: { ...ZERO }, state: null, seenDays: {} };
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       store.setSyncStatus("offline");
-      return result;
+      return p.result;
     }
-    let state: LearningState | null = null;
-    const seenDays: Record<string, DayDoc> = {};
     let warned = false;
     try {
       for (;;) {
@@ -191,30 +313,24 @@ export function createSync({ db, uid, store }: SyncDeps): Sync {
             warned = true;
           }
           await markSynced(tooOld.map((e) => e.id));
-          result.droppedTooOld += tooOld.length;
+          p.result.droppedTooOld += tooOld.length;
         }
         // Future-dated events (device clock ahead) stay queued until their day is in range.
         const ready = queued.filter((e) => e.day >= oldest && e.day <= newest);
         if (ready.length === 0) break;
 
-        const batch = ready.slice(0, BATCH_SIZE);
-        const out = await commitBatch(batch, store.getSnapshot().today);
-        // Only after the commit. Duplicates are already in Firestore, so they are synced too.
-        // A crash before this line re-sends the batch, and the eventIds dedupe skips it.
-        await markSynced(batch.map((e) => e.id));
-        result.applied += out.applied;
-        result.skippedDuplicates += out.skipped;
-        state = out.state;
-        Object.assign(seenDays, out.days);
+        // Unless an error propagates, every event of the batch leaves the pending queue here
+        // (synced or quarantined), so the loop always makes progress.
+        await commitOrBisect(ready.slice(0, BATCH_SIZE), store.getSnapshot().today, p);
       }
-      if (state) await store.setBase({ state, days: seenDays });
+      await settle(p, true);
       store.setSyncStatus(store.getSnapshot().pendingCount > 0 ? "pending" : "synced");
-      return result;
+      return p.result;
     } catch (err) {
       reportFailure(err, "flush");
-      // Partial progress (earlier committed batches) is real: report it.
-      if (state) await store.setBase({ state, days: seenDays }).catch(() => undefined);
-      return { ...result };
+      // Partial progress (earlier commits, drops, quarantines) is real: report it.
+      await settle(p, false).catch(() => undefined);
+      return { ...p.result };
     }
   }
 

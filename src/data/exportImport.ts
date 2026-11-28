@@ -3,7 +3,7 @@ import { loadContent } from "../content/load";
 import { addDays, localDay } from "../learning/day";
 import { emptyState } from "../learning/types";
 import type { LearningEvent } from "../learning/types";
-import { allEvents, enqueueExisting, pending } from "../local/queue";
+import { allEvents, enqueueExisting, pending, quarantined } from "../local/queue";
 import type { Owner } from "../local/queue";
 import type { LearningStore, Prefs } from "../local/store";
 
@@ -65,10 +65,13 @@ export function exportFileName(at: number, timeZone: string): string {
   return `lgx-learning-${localDay(at, timeZone)}.json`;
 }
 
-/** Guest: this browser's events. Account: the synced history plus still-pending events, deduped by id. */
+/**
+ * Guest: this browser's events. Account: the synced history plus still-pending events plus the
+ * events the server rejected (quarantined on this device), deduped by id, so nothing is lost.
+ */
 export async function exportData(src: ExportSource): Promise<Blob> {
   const now = (src.now ?? Date.now)();
-  const local = src.owner === "guest" ? await allEvents("guest") : await pending(src.owner);
+  const local = src.owner === "guest" ? await allEvents("guest") : [...(await pending(src.owner)), ...(await quarantined(src.owner))];
   const remote = src.owner !== "guest" && src.remoteEvents ? await src.remoteEvents() : [];
   const byId = new Map<string, LearningEvent>();
   for (const e of [...remote, ...local]) if (!byId.has(e.id)) byId.set(e.id, e);

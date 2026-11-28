@@ -7,7 +7,11 @@ export type Owner = "guest" | (string & {});
 /** One row per learning event. Synced rows are deleted, so there is no status flag. */
 export interface QueuedEvent {
   event: LearningEvent;
+  /** The owner, or `quarantine:<owner>` for an event the server permanently rejected. */
   owner: Owner;
+  /** Set on quarantined rows: when, and the Firestore error code that rejected the event. */
+  quarantinedAt?: number;
+  reason?: string;
 }
 
 export interface LgxDB extends DBSchema {

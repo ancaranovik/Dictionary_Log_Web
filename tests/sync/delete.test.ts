@@ -17,7 +17,7 @@ import { collection, connectFirestoreEmulator, doc, getDoc, getDocs, getFirestor
 import { addDays } from "../../src/learning/day";
 import { closeDb, openDb } from "../../src/local/db";
 import { createLearningStore, type NewEvent } from "../../src/local/store";
-import { pending } from "../../src/local/queue";
+import { pending, quarantine, quarantined } from "../../src/local/queue";
 import { getPendingDeletion } from "../../src/local/wipe";
 import { deleteAccount, purgeRemote, resumePendingDeletion } from "../../src/firebase/deleteAccount";
 
@@ -147,6 +147,23 @@ describe("account deletion", () => {
     expect(auth.currentUser).toBeNull();
     expect(await localState(uid)).toEqual({ queued: 0, snapshot: false, prefs: false, guestQueued: 1 });
     expect(await getPendingDeletion()).toBeNull();
+  });
+
+  it("deleteAccount also removes the account's quarantined events (and only those)", async () => {
+    const uid = await verifiedUser("quarantine@example.com");
+    await seed(uid, 2);
+    await seedLocal(uid);
+    const account = await createLearningStore(uid, { timeZone: "UTC" });
+    await account.record(choice("pallet"));
+    account.dispose();
+    const rows = await pending(uid);
+    await quarantine([rows[rows.length - 1]?.id ?? ""], uid);
+    expect(await quarantined(uid)).toHaveLength(1);
+
+    await deleteAccount({ password: PASSWORD, handles: { auth, db } });
+
+    expect(await quarantined(uid)).toHaveLength(0);
+    expect(await localState(uid)).toEqual({ queued: 0, snapshot: false, prefs: false, guestQueued: 1 });
   });
 
   it("deletes days in batches of at most 400 until none are left", async () => {

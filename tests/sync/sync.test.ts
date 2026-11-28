@@ -163,7 +163,7 @@ describe("sync service", () => {
 
     const res: FlushResult = await dev.sync.flush();
 
-    expect(res).toEqual({ applied: 12, skippedDuplicates: 0, droppedTooOld: 0 });
+    expect(res).toEqual({ applied: 12, skippedDuplicates: 0, droppedTooOld: 0, quarantined: 0 });
     expect(await dev.queue.pending(UID)).toHaveLength(0);
     expect(await readLearning(dev.db)).toEqual(expected.state);
     const day = await readDay(dev.db, today);
@@ -239,7 +239,7 @@ describe("sync service", () => {
     expect(await dev.queue.pending(UID)).toHaveLength(7);
     const second = await dev.sync.flush();
 
-    expect(second).toEqual({ applied: 0, skippedDuplicates: 7, droppedTooOld: 0 });
+    expect(second).toEqual({ applied: 0, skippedDuplicates: 7, droppedTooOld: 0, quarantined: 0 });
     expect(await dev.queue.pending(UID)).toHaveLength(0);
     expect(await readLearning(dev.db)).toEqual(learningBefore);
     expect(await readDay(dev.db, today)).toEqual(dayBefore);
@@ -285,7 +285,7 @@ describe("sync service", () => {
     await terminate((dev.db as unknown as { _delegate?: Firestore })._delegate ?? dev.db);
     const res = await running;
 
-    expect(res).toEqual({ applied: 0, skippedDuplicates: 0, droppedTooOld: 0 });
+    expect(res).toEqual({ applied: 0, skippedDuplicates: 0, droppedTooOld: 0, quarantined: 0 });
     expect(await dev.queue.pending(UID)).toHaveLength(5);
     expect(dev.store.getSnapshot().syncStatus).toBe("offline");
     expect(dev.store.getSnapshot().pendingCount).toBe(5);
@@ -363,7 +363,7 @@ describe("sync service", () => {
 
     const res = await dev.sync.flush();
 
-    expect(res).toEqual({ applied: 2, skippedDuplicates: 0, droppedTooOld: 2 });
+    expect(res).toEqual({ applied: 2, skippedDuplicates: 0, droppedTooOld: 2, quarantined: 0 });
     expect(warn).toHaveBeenCalledTimes(1);
     expect(await dev.queue.pending(UID)).toHaveLength(0);
     expect(await readDay(dev.db, old1)).toBeUndefined();

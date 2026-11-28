@@ -70,6 +70,47 @@ export async function pending(owner: Owner): Promise<LearningEvent[]> {
   return rows.map((r) => r.event).sort(byAtSeq);
 }
 
+/**
+ * The owner key under which `owner`'s quarantined events are kept. A quarantined row is out of
+ * `pending(owner)` (so the sync never retries it automatically) but is never deleted, except
+ * together with the owner's other local data (account deletion). Firebase uids contain no ":".
+ */
+export function quarantineOwner(owner: Owner): string {
+  return `quarantine:${owner}`;
+}
+
+/**
+ * Moves the given events of `owner` out of its pending queue into its quarantine (one
+ * transaction). Ids that are not `owner`'s pending rows (already synced, another owner's,
+ * already quarantined) are left alone. Returns how many moved.
+ */
+export async function quarantine(ids: readonly string[], owner: Owner, reason = "rejected"): Promise<number> {
+  const db = await openDb();
+  const tx = db.transaction("events", "readwrite", { durability: "strict" });
+  const at = Date.now();
+  let n = 0;
+  for (const id of ids) {
+    const row = await tx.store.get(id);
+    if (!row || row.owner !== owner) continue;
+    await tx.store.put({ ...row, owner: quarantineOwner(owner), quarantinedAt: at, reason });
+    n++;
+  }
+  await tx.done;
+  return n;
+}
+
+/** `owner`'s quarantined events, ordered by (at, seq). */
+export async function quarantined(owner: Owner): Promise<LearningEvent[]> {
+  const db = await openDb();
+  const rows = await db.getAllFromIndex("events", "byOwner", quarantineOwner(owner));
+  return rows.map((r) => r.event).sort(byAtSeq);
+}
+
+export async function quarantinedCount(owner: Owner): Promise<number> {
+  const db = await openDb();
+  return db.countFromIndex("events", "byOwner", quarantineOwner(owner));
+}
+
 /** Same set as `pending` (synced rows are deleted); used for guest history export. */
 export function allEvents(owner: Owner): Promise<LearningEvent[]> {
   return pending(owner);

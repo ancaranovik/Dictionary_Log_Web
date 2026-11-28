@@ -140,7 +140,7 @@ describe("guest import", () => {
 
     const res = await dev.guestImport.importGuestProgress({ db: dev.db, uid: UID, store: dev.account, decision: "auto" });
 
-    expect(res).toEqual({ kind: "added", count: 6, flush: { applied: 6, skippedDuplicates: 0, droppedTooOld: 0 } });
+    expect(res).toEqual({ kind: "added", count: 6, flush: { applied: 6, skippedDuplicates: 0, droppedTooOld: 0, quarantined: 0 } });
     // Replayed through the engine, not copied: the daily cap holds on the account too.
     const remote = (await readLearning(dev.db)) as LearningState;
     expect(remote).toEqual(expected.state);
@@ -174,7 +174,7 @@ describe("guest import", () => {
     expect(await dev.queue.pending("guest")).toHaveLength(6);
 
     const added = await dev.guestImport.importGuestProgress({ db: dev.db, uid: UID, store: dev.account, decision: "add" });
-    expect(added).toEqual({ kind: "added", count: 6, flush: { applied: 6, skippedDuplicates: 0, droppedTooOld: 0 } });
+    expect(added).toEqual({ kind: "added", count: 6, flush: { applied: 6, skippedDuplicates: 0, droppedTooOld: 0, quarantined: 0 } });
 
     const union = applyEvents(freshCtx(), [...accountEvents, ...guestEvents]).ctx;
     const remote = (await readLearning(dev.db)) as LearningState;
@@ -186,7 +186,7 @@ describe("guest import", () => {
     expect(await dev.guestImport.importGuestProgress({ db: dev.db, uid: UID, store: dev.account, decision: "add" })).toEqual({ kind: "none" });
     for (const ev of guestEvents) await dev.putRaw(ev, "guest");
     const again = await dev.guestImport.importGuestProgress({ db: dev.db, uid: UID, store: dev.account, decision: "add" });
-    expect(again).toEqual({ kind: "added", count: 6, flush: { applied: 0, skippedDuplicates: 6, droppedTooOld: 0 } });
+    expect(again).toEqual({ kind: "added", count: 6, flush: { applied: 0, skippedDuplicates: 6, droppedTooOld: 0, quarantined: 0 } });
     expect(await readLearning(dev.db)).toEqual(remote);
   });
 

@@ -8,8 +8,12 @@ import {
   enqueue,
   markSynced,
   pending,
+  quarantine,
+  quarantined,
+  quarantinedCount,
   reassignOwner,
 } from "../../src/local/queue";
+import { createLearningStore } from "../../src/local/store";
 import type { LearningEvent } from "../../src/learning/types";
 
 type NewEvent = Parameters<typeof enqueue>[0];
@@ -104,5 +108,29 @@ describe("event queue", () => {
     const early2 = await enqueue(ev(100), "guest");
     const list = await pending("guest");
     expect(list.map((e) => e.id)).toEqual([early1.id, early2.id, late.id]);
+  });
+
+  it("quarantine moves an owner's rows out of pending, keeps them, and never touches other owners", async () => {
+    const a = await enqueue(ev(1), "uidA");
+    const b = await enqueue(ev(2), "uidA");
+    const other = await enqueue(ev(3), "uidB");
+    await quarantine([a.id, other.id], "uidA"); // other.id belongs to uidB: left alone
+    expect((await pending("uidA")).map((e) => e.id)).toEqual([b.id]);
+    expect((await quarantined("uidA")).map((e) => e.id)).toEqual([a.id]);
+    expect(await quarantinedCount("uidA")).toBe(1);
+    expect(await pending("uidB")).toHaveLength(1);
+    expect(await quarantinedCount("uidB")).toBe(0);
+    // markSynced for an id that was quarantined does not happen by accident: the row is still there.
+    expect(await quarantined("uidA")).toHaveLength(1);
+  });
+
+  it("the store snapshot reports quarantinedCount", async () => {
+    const a = await enqueue(ev(1), "uidA");
+    await enqueue(ev(2), "uidA");
+    await quarantine([a.id], "uidA");
+    const store = await createLearningStore("uidA", { timeZone: "UTC" });
+    expect(store.getSnapshot().quarantinedCount).toBe(1);
+    expect(store.getSnapshot().pendingCount).toBe(1);
+    store.dispose();
   });
 });

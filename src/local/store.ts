@@ -6,7 +6,7 @@ import { emptyState } from "../learning/types";
 import type { DayDoc, DistributiveOmit, LearningEvent, LearningState } from "../learning/types";
 import { openDb } from "./db";
 import type { Owner } from "./db";
-import { enqueue, pending } from "./queue";
+import { enqueue, pending, quarantinedCount } from "./queue";
 
 export type SyncStatus = "guest" | "synced" | "pending" | "offline" | "error" | "unverified";
 
@@ -33,6 +33,8 @@ export interface Prefs {
 export interface LearningSnapshot extends Base, Prefs {
   today: string;
   pendingCount: number;
+  /** Events the server permanently rejected: kept on this device (and exported), never synced. */
+  quarantinedCount: number;
   syncStatus: SyncStatus;
 }
 
@@ -41,6 +43,11 @@ export interface LearningStore {
   subscribe(cb: () => void): () => void;
   record(e: NewEvent): Promise<ApplyOutcome>;
   setBase(remote: Base): Promise<void>;
+  /**
+   * Re-reads pendingCount and quarantinedCount from the queue (after a flush that changed the
+   * queue without a new remote base: it only dropped or quarantined events). State is unchanged.
+   */
+  refreshCounts(): Promise<void>;
   /** Serialised; canonicalises the time zone and rejects an invalid one without changing state. */
   setPrefs(patch: Partial<Prefs>): Promise<void>;
   setTimeZone(tz: string): Promise<void>;
@@ -155,6 +162,7 @@ export async function createLearningStore(
   const pendingEvents = await pending(owner);
   let derived: EngineCtx = applyEvents({ ...base, dailyGoalXp: prefs.dailyGoalXp }, pendingEvents).ctx;
   let pendingCount = pendingEvents.length;
+  let quarantined = owner === "guest" ? 0 : await quarantinedCount(owner);
   let remoteStatus: SyncStatus | null = null;
 
   const listeners = new Set<() => void>();
@@ -174,6 +182,7 @@ export async function createLearningStore(
     ...prefs,
     today: localDay(now(), prefs.timeZone),
     pendingCount,
+    quarantinedCount: quarantined,
     syncStatus: statusNow(),
   });
 
@@ -244,7 +253,16 @@ export async function createLearningStore(
         const rest = await pending(owner);
         derived = applyEvents({ ...remote, dailyGoalXp: prefs.dailyGoalXp }, rest).ctx;
         pendingCount = rest.length;
+        if (owner !== "guest") quarantined = await quarantinedCount(owner);
         await saveSnapshot();
+        invalidate();
+      });
+    },
+
+    refreshCounts() {
+      return serial(async () => {
+        pendingCount = (await pending(owner)).length;
+        if (owner !== "guest") quarantined = await quarantinedCount(owner);
         invalidate();
       });
     },
