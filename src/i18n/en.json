@@ -488,6 +488,10 @@
       "skipped_one": "{{count}} skipped",
       "skipped_other": "{{count}} skipped",
       "sep": ", ",
+      "retry": "Try again",
+      "retrying_one": "Trying again to save {{count}} answer to your account.",
+      "retrying_other": "Trying again to save {{count}} answers to your account.",
+      "retryFailed": "Couldn't try again. Reload the page, then try once more.",
       "quarantined_one": "{{count}} answer couldn't be saved to your account. It's kept on this device and included when you export.",
       "quarantined_other": "{{count}} answers couldn't be saved to your account. They're kept on this device and included when you export.",
       "reject": {

@@ -3,6 +3,7 @@ import type { ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { getFirebase } from "../../firebase/app";
 import { useLearning, useLearningStore } from "../../local/LearningProvider";
+import { releaseQuarantine } from "../../local/queue";
 import type { Owner } from "../../local/queue";
 import type { LearningEvent } from "../../learning/types";
 import { useSession } from "../../session/SessionProvider";
@@ -20,7 +21,7 @@ export function DataSection({ owner, synced }: { owner: Owner; /** A verified ac
   const { quarantinedCount } = useLearning();
   const session = useSession();
   const input = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState<"export" | "import" | null>(null);
+  const [busy, setBusy] = useState<"export" | "import" | "retry" | null>(null);
   const [message, setMessage] = useState<Message>(null);
 
   const remoteEvents = async (): Promise<LearningEvent[]> => {
@@ -48,6 +49,23 @@ export function DataSection({ owner, synced }: { owner: Owner; /** A verified ac
       console.warn("export failed", err);
       const offline = (err as { code?: unknown } | null)?.code === "offline";
       setMessage({ kind: "error", text: t(offline ? "settings.data.exportOffline" : "settings.data.exportFailed") });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  /** "Try again": back into the pending queue, then a sync; one still rejected is quarantined again. */
+  const onRetry = async () => {
+    setBusy("retry");
+    setMessage(null);
+    try {
+      const n = await releaseQuarantine(owner);
+      await store.refreshCounts();
+      setMessage({ kind: "ok", text: t("settings.data.retrying", { count: n }) });
+      void session.syncNow().catch(() => undefined);
+    } catch (err) {
+      console.warn("retry failed", err);
+      setMessage({ kind: "error", text: t("settings.data.retryFailed") });
     } finally {
       setBusy(null);
     }
@@ -101,10 +119,15 @@ export function DataSection({ owner, synced }: { owner: Owner; /** A verified ac
           </button>
         </div>
         {owner !== "guest" && quarantinedCount > 0 && (
-          <p className="data-note" data-testid="data-quarantined">
-            <Icon name="alert" size="sm" />
-            <span>{t("settings.data.quarantined", { count: quarantinedCount })}</span>
-          </p>
+          <div className="danger-row" data-testid="data-quarantined">
+            <p className="data-note">
+              <Icon name="alert" size="sm" />
+              <span>{t("settings.data.quarantined", { count: quarantinedCount })}</span>
+            </p>
+            <button className="btn btn-secondary" type="button" disabled={busy !== null} aria-busy={busy === "retry"} onClick={() => void onRetry()}>
+              {t("settings.data.retry")}
+            </button>
+          </div>
         )}
         <div className="danger-row">
           <span>{t("settings.data.importText")}</span>

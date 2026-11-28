@@ -479,6 +479,9 @@
       "skipped_one": "bỏ qua {{count}} câu không hợp lệ",
       "skipped_other": "bỏ qua {{count}} câu không hợp lệ",
       "sep": ", ",
+      "retry": "Thử lại",
+      "retrying_other": "Đang thử lưu lại {{count}} câu trả lời vào tài khoản.",
+      "retryFailed": "Chưa thử lại được. Hãy tải lại trang rồi thử lần nữa.",
       "quarantined_other": "{{count}} câu trả lời chưa lưu được vào tài khoản, nhưng vẫn được giữ trên thiết bị này và có trong tệp xuất.",
       "reject": {
         "too-large": "Tệp này lớn hơn 10 MB nên không phải tệp xuất từ ứng dụng này.",

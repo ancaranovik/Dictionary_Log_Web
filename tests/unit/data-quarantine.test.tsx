@@ -1,11 +1,15 @@
 import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const syncNow = vi.fn(async () => undefined);
+vi.mock("../../src/session/SessionProvider", () => ({ useSession: () => ({ syncNow }) }));
+
 import { AppProviders } from "../../src/AppProviders";
 import { createI18n } from "../../src/i18n";
 import { closeDb } from "../../src/local/db";
-import { enqueue, quarantine } from "../../src/local/queue";
+import { enqueue, pending, quarantine, quarantinedCount } from "../../src/local/queue";
 import { createLearningStore } from "../../src/local/store";
 import { DataSection } from "../../src/screens/Settings/DataSection";
 
@@ -18,6 +22,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   cleanup();
+  syncNow.mockClear();
   await closeDb();
 });
 
@@ -53,6 +58,19 @@ describe("Settings → Your data: answers the server rejected", () => {
   it("shows nothing when every answer was saved", async () => {
     const store = await show("en", 0);
     expect(screen.queryByTestId("data-quarantined")).toBeNull();
+    store.dispose();
+  });
+
+  it("Try again moves the answers back to the queue, starts a sync and announces it", async () => {
+    const store = await show("en", 2);
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(screen.getByTestId("data-message").textContent).toContain("Trying again to save 2 answers"));
+    expect(screen.getByTestId("data-message").getAttribute("role")).toBe("status");
+    expect(syncNow).toHaveBeenCalledTimes(1);
+    expect(await pending("uidA")).toHaveLength(2);
+    expect(await quarantinedCount("uidA")).toBe(0);
+    await waitFor(() => expect(screen.queryByTestId("data-quarantined")).toBeNull());
+    expect(store.getSnapshot().pendingCount).toBe(2);
     store.dispose();
   });
 });
